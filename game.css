@@ -297,6 +297,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .botanical {
   z-index: 1;
   filter: drop-shadow(0 2px 2px #01271f85);
+  transition: filter .34s ease-out;
 }
 .water-contact {
   z-index: 0;
@@ -389,7 +390,6 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 .corolla { --piece-image: url("./assets/flower-reference.svg#corolla"); }
 .stamens { --piece-image: url("./assets/flower-reference.svg#stamens"); }
-.corolla, .stamens { transition: filter .36s ease-out; }
 
 .round-loss {
   position: absolute;
@@ -435,13 +435,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 
 .game[data-phase="lost"] .bloom-light { opacity: 0; }
 .game[data-phase="lost"] .water-contact { opacity: .75; }
-.game[data-phase="lost"] .botanical { animation: bloom-flinch .32s ease-out; }
-.game[data-phase="lost"] :is(.corolla, .petal:not(.torn) + .petal-art) {
-  filter: brightness(.86) saturate(.76) hue-rotate(-10deg);
-  transition-duration: .34s;
+.game[data-phase="lost"] .botanical {
+  animation: bloom-flinch .32s ease-out;
+  filter: grayscale(1) drop-shadow(0 2px 2px #01271f85);
 }
-.game[data-phase="lost"] .stamens { filter: brightness(.66) saturate(.62); }
-.game[data-phase="lost"] .petal.trap + .petal-art { animation: trap-coral .62s ease-out; }
 
 @media (prefers-reduced-motion: no-preference) {
   .pond-motion { display: block; }
@@ -521,10 +518,6 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 @keyframes bloom-flinch {
   0%, 100% { transform: none; }
   33% { transform: translate(-.8%, .18%) rotate(-.55deg); }
-}
-@keyframes trap-coral {
-  0%, 100% { filter: brightness(.86) saturate(.76) hue-rotate(-10deg); }
-  25% { filter: sepia(.36) hue-rotate(327deg) saturate(1.18) brightness(.99) drop-shadow(0 0 4px #e58d7a99); }
 }
 @keyframes reveal-loss {
   from { opacity: 0; }

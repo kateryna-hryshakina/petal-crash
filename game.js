@@ -209,7 +209,6 @@ function render() {
     const torn = !!round && round.safe.has(i);
     petal.disabled = !active || round.safe.has(i);
     petal.classList.toggle('torn', torn);
-    petal.classList.toggle('trap', round?.broken === i);
     reflections[i].classList.toggle('is-clear', torn);
   });
   waterlines.forEach(line => {
@@ -356,7 +355,6 @@ function pluck(index, keyboard) {
 
   const trap = index === round.trap;
   if (trap) {
-    round.broken = index;
     state.phase = 'lost';
     status.textContent = 'Round lost. You lost ' + credits(round.stake) + ' credits.';
     play([[204, 52, 0, 0.33], [392, 96, 0.035, 0.2]]);
@@ -395,7 +393,7 @@ action.addEventListener('click', event => {
     pressWakes.replaceChildren();
     state.balance -= stake();
     const trap = crypto.getRandomValues(new Uint8Array(1))[0] % petals.length;
-    state.round = { stake: stake(), trap, safe: new Set(), broken: -1 };
+    state.round = { stake: stake(), trap, safe: new Set() };
     state.phase = 'playing';
     status.textContent = 'Choose an outer petal';
     play([[290, 480, 0, 0.2]]);
