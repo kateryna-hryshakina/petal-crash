@@ -132,6 +132,9 @@ const petals = petalGeometry.map(({ outline }, i) => {
   slot.style.setProperty('--out-y', 11.5 * offsetY + '%');
   slot.style.setProperty('--root', `${50 + 110 * offsetX}% ${50 + 110 * offsetY}%`);
   slot.style.setProperty('--axis', Math.atan2(x, -y) * 180 / Math.PI + 'deg');
+  slot.style.setProperty('--sway-cycle', (4.6 + i * .31) + 's');
+  slot.style.setProperty('--sway-delay', (-i * .73) + 's');
+  slot.style.setProperty('--sway-turn', i % 2 === 0 ? '1.8deg' : '-1.55deg');
   const petal = document.createElement('button');
   petal.type = 'button';
   petal.className = 'petal';
@@ -250,7 +253,7 @@ function showSafePick(index) {
   if (reducedMotion.matches) return;
   petalWake(index, 191, '14%', 360);
   const [x, y] = directions[index];
-  const frame = byId('flower').getBoundingClientRect();
+  const frame = document.querySelector('.flower-float').getBoundingClientRect();
   const coin = document.querySelector('.balance .coin').getBoundingClientRect();
   const startX = frame.left + frame.width * (.5 + 205 * x / flowerFrame.width);
   const startY = frame.top + frame.height * (.5 + 205 * y / flowerFrame.height);

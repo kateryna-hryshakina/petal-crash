@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=golden-win">
-  <script src="./game.js?v=golden-win" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <link rel="stylesheet" href="./game.css?v=petal-sway">
+  <script src="./game.js?v=petal-sway" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -153,46 +153,48 @@
           <strong id="round-result-title"></strong>
           <span id="round-result-amount"></span>
         </div>
-        <div class="bloom-light" aria-hidden="true"></div>
-        <div class="water-contact" aria-hidden="true">
-          <div class="petal-reflections" id="petal-reflections"></div>
-          <svg class="flower-waterline" viewBox="45 398 850 810">
-            <defs>
-              <linearGradient id="contact-glint">
-                <stop stop-color="#81d6be" stop-opacity="0"/>
-                <stop offset=".36" stop-color="#bce6d5" stop-opacity=".64"/>
-                <stop offset=".65" stop-color="#8edcca" stop-opacity=".43"/>
-                <stop offset="1" stop-color="#81d6be" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <g data-waterline="1">
-              <path d="M669 518C703 505 741 505 763 516C776 522 778 553 774 584"/>
-              <path class="echo" d="M688 508C731 496 761 500 774 517C785 533 786 557 782 574"/>
-            </g>
-            <g data-waterline="2">
-              <path d="M804 725C838 745 861 773 886 800Q900 814 875 839"/>
-              <path class="echo" d="M840 744Q871 771 892 796Q908 813 893 827"/>
-            </g>
-            <g data-waterline="4">
-              <path d="M391 1128C412 1159 443 1181 465 1199Q474 1207 485 1195C502 1180 521 1163 530 1148"/>
-              <path class="echo" d="M427 1181Q448 1198 468 1207Q477 1212 496 1196"/>
-            </g>
-            <g data-waterline="5">
-              <path d="M162 1026C155 1056 161 1083 170 1091Q200 1100 254 1087"/>
-              <path class="echo" d="M155 1057Q153 1081 164 1097Q193 1107 224 1101"/>
-            </g>
-            <g data-waterline="7">
-              <path d="M174 609C159 583 155 549 162 527C168 512 194 510 221 508"/>
-              <path class="echo" d="M160 597Q148 560 154 534Q158 510 187 507"/>
-            </g>
-          </svg>
-        </div>
-        <div class="press-wakes" id="press-wakes" aria-hidden="true"></div>
-        <div class="botanical">
-          <div class="petals" id="petals" role="group" aria-label="Outer petals"></div>
-          <div class="heart" id="heart" aria-hidden="true">
-            <span class="corolla"></span>
-            <span class="stamens"></span>
+        <div class="flower-float">
+          <div class="bloom-light" aria-hidden="true"></div>
+          <div class="water-contact" aria-hidden="true">
+            <div class="petal-reflections" id="petal-reflections"></div>
+            <svg class="flower-waterline" viewBox="45 398 850 810">
+              <defs>
+                <linearGradient id="contact-glint">
+                  <stop stop-color="#81d6be" stop-opacity="0"/>
+                  <stop offset=".36" stop-color="#bce6d5" stop-opacity=".64"/>
+                  <stop offset=".65" stop-color="#8edcca" stop-opacity=".43"/>
+                  <stop offset="1" stop-color="#81d6be" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g data-waterline="1">
+                <path d="M669 518C703 505 741 505 763 516C776 522 778 553 774 584"/>
+                <path class="echo" d="M688 508C731 496 761 500 774 517C785 533 786 557 782 574"/>
+              </g>
+              <g data-waterline="2">
+                <path d="M804 725C838 745 861 773 886 800Q900 814 875 839"/>
+                <path class="echo" d="M840 744Q871 771 892 796Q908 813 893 827"/>
+              </g>
+              <g data-waterline="4">
+                <path d="M391 1128C412 1159 443 1181 465 1199Q474 1207 485 1195C502 1180 521 1163 530 1148"/>
+                <path class="echo" d="M427 1181Q448 1198 468 1207Q477 1212 496 1196"/>
+              </g>
+              <g data-waterline="5">
+                <path d="M162 1026C155 1056 161 1083 170 1091Q200 1100 254 1087"/>
+                <path class="echo" d="M155 1057Q153 1081 164 1097Q193 1107 224 1101"/>
+              </g>
+              <g data-waterline="7">
+                <path d="M174 609C159 583 155 549 162 527C168 512 194 510 221 508"/>
+                <path class="echo" d="M160 597Q148 560 154 534Q158 510 187 507"/>
+              </g>
+            </svg>
+          </div>
+          <div class="press-wakes" id="press-wakes" aria-hidden="true"></div>
+          <div class="botanical">
+            <div class="petals" id="petals" role="group" aria-label="Outer petals"></div>
+            <div class="heart" id="heart" aria-hidden="true">
+              <span class="corolla"></span>
+              <span class="stamens"></span>
+            </div>
           </div>
         </div>
       </div>
