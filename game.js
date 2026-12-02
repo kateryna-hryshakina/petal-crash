@@ -79,25 +79,16 @@ const credits = amount => numberFormat.format(amount / unit);
 const stake = () => stakes[state.stakeIndex] * unit;
 
 const pondOffset = byId('pond-swell-offset');
-const pondRefraction = byId('pond-refraction');
 let pondFrame = 0;
 let lastPondPaint = -Infinity;
-let lossSwell = 0;
 
 function paintPond(time) {
   // The filtered water needs fewer updates than the controls and floating leaves.
   if (time - lastPondPaint >= 30) {
-    const elapsed = time - lastPondPaint;
-    const targetSwell = state.phase === 'lost' ? 1 : 0;
-    lossSwell += (targetSwell - lossSwell) * (1 - Math.exp(-elapsed / 460));
-    const x = -1 - 77 * Math.cos(2 * Math.PI * time / 12000)
-      + lossSwell * 23 * Math.sin(2 * Math.PI * time / 5400);
-    const y = -1.5 + 58.5 * Math.cos(2 * Math.PI * time / 17000)
-      + lossSwell * 17 * Math.sin(2 * Math.PI * time / 7100);
+    const x = -1 - 77 * Math.cos(2 * Math.PI * time / 12000);
+    const y = -1.5 + 58.5 * Math.cos(2 * Math.PI * time / 17000);
     pondOffset.setAttribute('dx', x.toFixed(2));
     pondOffset.setAttribute('dy', y.toFixed(2));
-    const scale = (16 + lossSwell * (11 + 3 * Math.sin(time / 680))).toFixed(2);
-    if (pondRefraction.getAttribute('scale') !== scale) pondRefraction.setAttribute('scale', scale);
     lastPondPaint = time;
   }
   pondFrame = requestAnimationFrame(paintPond);
@@ -356,6 +347,93 @@ function finish(automatic) {
   play([[440, 460, 0, 0.22], [587, 610, 0.07, 0.23], [784, 810, 0.15, 0.31]]);
 }
 
+const lossClip = byId('loss-clip');
+const lossMotion = byId('loss-motion');
+const lossStage = lossMotion.parentElement;
+let lossPlayback = null;
+
+function prepareLossClip() {
+  if (reducedMotion.matches || lossClip.hasAttribute('src')) return;
+  lossClip.preload = 'auto';
+  lossClip.src = './assets/loss-motion.mp4';
+}
+
+function stopLossMotion() {
+  if (lossPlayback) cancelAnimationFrame(lossPlayback.frame);
+  lossPlayback = null;
+  lossClip.pause();
+  lossMotion.hidden = true;
+  lossStage.style.removeProperty('--loss-live-opacity');
+}
+
+function playLossMotion() {
+  if (reducedMotion.matches) return;
+  prepareLossClip();
+  const { width, height } = lossMotion;
+  const packed = document.createElement('canvas');
+  packed.width = width * 2;
+  packed.height = height;
+  const input = packed.getContext('2d', { willReadFrequently: true });
+  const output = lossMotion.getContext('2d');
+  if (!input || !output) return;
+  const frame = output.createImageData(width, height);
+  const playback = { frame: 0, started: performance.now() };
+  lossPlayback = playback;
+  let previousFrame = -1;
+
+  function paintLossFrame() {
+    if (lossPlayback !== playback || state.phase !== 'lost') return;
+    if (reducedMotion.matches) {
+      stopLossMotion();
+      return;
+    }
+    if (lossClip.ended) {
+      lossMotion.hidden = true;
+      return;
+    }
+
+    const time = lossClip.currentTime;
+    const frameNumber = Math.floor(time * 15);
+    if (lossClip.readyState >= 2 && frameNumber !== previousFrame) {
+      previousFrame = frameNumber;
+      // The right half of each frame carries the alpha matte for the filmed bud and ripples.
+      input.drawImage(lossClip, 0, 0);
+      let pixels;
+      try {
+        pixels = input.getImageData(0, 0, width * 2, height).data;
+      } catch {
+        // File previews may block canvas reads. The flower can still close using CSS.
+        stopLossMotion();
+        return;
+      }
+      for (let row = 0; row < height; row++) {
+        const from = row * width * 8;
+        const to = row * width * 4;
+        frame.data.set(pixels.subarray(from, from + width * 4), to);
+        for (let x = 0; x < width; x++) {
+          const alpha = pixels[from + (width + x) * 4];
+          frame.data[to + x * 4 + 3] = alpha < 7 ? 0 : alpha;
+        }
+      }
+      output.putImageData(frame, 0, 0);
+      lossMotion.hidden = false;
+      const liveOpacity = 1 - Math.min(1, Math.max(0, (time - 1.15) / .4));
+      lossStage.style.setProperty('--loss-live-opacity', liveOpacity);
+    }
+    playback.frame = requestAnimationFrame(paintLossFrame);
+  }
+
+  if (lossClip.readyState) lossClip.currentTime = 0;
+  lossClip.play().then(() => {
+    if (lossPlayback !== playback) return;
+    if (performance.now() - playback.started > 1150) {
+      stopLossMotion();
+      return;
+    }
+    playback.frame = requestAnimationFrame(paintLossFrame);
+  }).catch(() => {});
+}
+
 function focusNext(index) {
   for (let offset = 1; offset <= petals.length; offset++) {
     const petal = petals[(index + offset) % petals.length];
@@ -388,7 +466,8 @@ function pluck(index, keyboard) {
   }
 
   render();
-  if (!trap) showSafePick(index);
+  if (trap) playLossMotion();
+  else showSafePick(index);
   if (keyboard) {
     if (state.phase === 'playing') focusNext(index);
     else action.focus();
@@ -396,6 +475,7 @@ function pluck(index, keyboard) {
 }
 
 action.addEventListener('click', event => {
+  if (state.phase === 'lost') stopLossMotion();
   if (state.phase === 'playing') {
     if (state.round.safe.size === 0) return;
     finish(false);
@@ -507,4 +587,4 @@ document.addEventListener('visibilitychange', syncPondMotion);
 reducedMotion.addEventListener('change', syncPondMotion);
 syncPondMotion();
 render();
-showLoadingScreen();
+showLoadingScreen().then(prepareLossClip);
