@@ -1,0 +1,495 @@
+'use strict';
+
+const byId = id => document.getElementById(id);
+
+// Petal tips and hit outlines in the original reference coordinates.
+const flowerFrame = { left: 45, top: 398, width: 850, height: 810 };
+const flowerCenter = [470, 803];
+const petalGeometry = [
+  { tip: [470, 414], outline: [[470, 414], [482, 422], [507, 442], [530, 465], [549, 491], [563, 518], [570,
+    542], [572, 570], [567, 601], [559, 628], [553, 657], [390, 659], [380, 635], [373, 609], [369, 583],
+    [367, 552], [371, 524], [382, 496], [399, 469], [423, 447], [449, 430]] },
+  { tip: [755, 528], outline: [[755, 528], [761, 536], [760, 565], [758, 598], [750, 627], [738, 654], [721,
+    680], [700, 701], [673, 724], [639, 738], [599, 753], [530, 678], [569, 626], [589, 591], [616, 561],
+    [645, 541], [674, 527], [705, 519], [736, 520]] },
+  { tip: [879, 809], outline: [[875, 802], [879, 809], [872, 817], [850, 841], [827, 866], [800, 887], [775,
+    899], [745, 906], [717, 907], [688, 904], [655, 892], [621, 873], [591, 846], [595, 766], [625, 742],
+    [655, 723], [687, 711], [717, 706], [744, 705], [770, 711], [796, 727], [821, 750], [849, 775]] },
+  { tip: [755, 1083], outline: [[755, 1083], [746, 1087], [719, 1085], [688, 1082], [656, 1076], [624,
+    1064], [594, 1046], [571, 1024], [550, 993], [530, 962], [512, 913], [588, 856], [629, 875], [661, 888],
+    [695, 910], [721, 934], [738, 958], [751, 983], [760, 1013], [764, 1042], [760, 1070]] },
+  { tip: [470, 1193], outline: [[470, 1193], [463, 1188], [440, 1169], [416, 1145], [397, 1120], [382,
+    1095], [371, 1069], [365, 1041], [367, 1016], [374, 990], [383, 965], [397, 937], [418, 903], [519,
+    903], [537, 937], [552, 967], [562, 997], [568, 1025], [568, 1055], [561, 1084], [545, 1114], [522,
+    1144], [500, 1167], [481, 1186]] },
+  { tip: [175, 1084], outline: [[175, 1084], [171, 1076], [169, 1050], [168, 1020], [172, 993], [182, 965],
+    [200, 937], [226, 913], [253, 895], [284, 880], [322, 868], [366, 855], [430, 918], [411, 950], [395,
+    981], [378, 1008], [357, 1033], [329, 1054], [305, 1067], [275, 1077], [243, 1082], [211, 1086], [185,
+    1086]] },
+  { tip: [55, 807], outline: [[55, 807], [64, 797], [88, 773], [114, 747], [139, 727], [165, 714], [194,
+    708], [222, 707], [248, 712], [277, 724], [304, 738], [339, 761], [358, 844], [330, 865], [299, 881],
+    [271, 891], [242, 900], [214, 906], [186, 907], [157, 901], [132, 889], [106, 869], [83, 843], [60,
+    820]] },
+  { tip: [172, 530], outline: [[172, 530], [179, 525], [208, 519], [241, 516], [268, 520], [297, 528], [325,
+    543], [352, 564], [373, 588], [391, 617], [404, 651], [413, 689], [340, 755], [302, 739], [273, 721],
+    [245, 700], [221, 678], [202, 654], [186, 626], [175, 597], [170, 566]] },
+];
+const heartOutline = [
+  [474, 587], [482, 595], [496, 612], [508, 629], [521, 646], [527, 643], [566, 625], [575, 658], [580,
+  668], [596, 662], [613, 659], [633, 664], [626, 676], [621, 693], [617, 712], [609, 729], [602, 741],
+  [626, 745], [659, 752], [646, 763], [637, 773], [651, 780], [662, 792], [673, 806], [678, 815], [666,
+  819], [655, 826], [636, 843], [620, 855], [609, 862], [627, 880], [631, 890], [615, 892], [593, 890],
+  [592, 899], [594, 922], [596, 938], [586, 941], [563, 933], [544, 925], [534, 919], [522, 932], [511,
+  947], [497, 959], [484, 969], [475, 976], [464, 965], [445, 949], [434, 934], [422, 915], [413, 920],
+  [389, 932], [368, 941], [353, 943], [348, 934], [350, 908], [342, 897], [322, 896], [313, 893], [320,
+  876], [333, 862], [319, 858], [301, 849], [279, 836], [255, 821], [251, 818], [260, 805], [270, 793],
+  [282, 783], [296, 777], [289, 771], [273, 759], [287, 750], [305, 748], [317, 748], [332, 750], [322,
+  737], [315, 720], [311, 702], [307, 681], [302, 665], [318, 661], [335, 660], [353, 663], [365, 669],
+  [368, 650], [375, 625], [382, 622], [398, 633], [420, 646], [429, 639], [445, 617], [460, 602]
+];
+
+function flowerPolygon(outline) {
+  const { left, top, width, height } = flowerFrame;
+  const points = outline.map(([x, y]) =>
+    `${100 * (x - left) / width}% ${100 * (y - top) / height}%`);
+  return `polygon(${points.join(', ')})`;
+}
+
+const stakes = [1, 2, 5, 10, 20, 50, 100, 250];
+const unit = 3500;
+const openingBalance = 1000 * unit;
+const safeCount = petalGeometry.length - 1;
+const returnPercent = 99;
+const state = { balance: openingBalance, stakeIndex: 3, phase: 'ready', round: null, muted: false };
+const game = document.querySelector('.game');
+const action = byId('action');
+const sound = byId('sound');
+const multiplier = byId('multiplier');
+const multiplierValue = byId('multiplier-value');
+const trail = byId('trail');
+const status = byId('status');
+const pressWakes = byId('press-wakes');
+const rewardParticles = byId('reward-particles');
+const roundLoss = byId('round-loss');
+const lossAmount = byId('loss-amount');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const credits = amount => numberFormat.format(amount / unit);
+const stake = () => stakes[state.stakeIndex] * unit;
+
+const pondOffset = byId('pond-swell-offset');
+let pondFrame = 0;
+let lastPondPaint = -Infinity;
+
+function paintPond(time) {
+  // The filtered water needs fewer updates than the controls and floating leaves.
+  if (time - lastPondPaint >= 30) {
+    const x = -1 - 77 * Math.cos(2 * Math.PI * time / 12000);
+    const y = -1.5 + 58.5 * Math.cos(2 * Math.PI * time / 17000);
+    pondOffset.setAttribute('dx', x.toFixed(2));
+    pondOffset.setAttribute('dy', y.toFixed(2));
+    lastPondPaint = time;
+  }
+  pondFrame = requestAnimationFrame(paintPond);
+}
+
+function syncPondMotion() {
+  if (document.hidden || reducedMotion.matches) {
+    cancelAnimationFrame(pondFrame);
+    pondFrame = 0;
+  } else if (!pondFrame) {
+    pondFrame = requestAnimationFrame(paintPond);
+  }
+}
+
+const directions = petalGeometry.map(({ tip: [x, y] }) => {
+  const dx = x - flowerCenter[0];
+  const dy = y - flowerCenter[1];
+  const length = Math.hypot(dx, dy);
+  return [dx / length, dy / length];
+});
+const reflectionLayer = byId('petal-reflections');
+const reflections = directions.map(([x, y], i) => {
+  const reflection = document.createElement('span');
+  reflection.className = 'petal-reflection';
+  reflection.style.setProperty('--piece-image', `url("./assets/flower-reference.svg#petal-${i + 1}")`);
+  reflection.style.setProperty('--reflection-x', 100 * 23 * x / flowerFrame.width + '%');
+  reflection.style.setProperty('--reflection-y', 100 * 23 * y / flowerFrame.height + '%');
+  reflectionLayer.append(reflection);
+  return reflection;
+});
+const waterlines = document.querySelectorAll('[data-waterline]');
+const petals = petalGeometry.map(({ outline }, i) => {
+  const slot = document.createElement('div');
+  slot.className = 'petal-slot';
+  slot.style.setProperty('--outline', flowerPolygon(outline));
+  slot.style.setProperty('--piece-image', `url("./assets/flower-reference.svg#petal-${i + 1}")`);
+  const [x, y] = directions[i];
+  const offsetX = 100 * x / flowerFrame.width;
+  const offsetY = 100 * y / flowerFrame.height;
+  slot.style.setProperty('--out-x', 11.5 * offsetX + '%');
+  slot.style.setProperty('--out-y', 11.5 * offsetY + '%');
+  slot.style.setProperty('--root', `${50 + 110 * offsetX}% ${50 + 110 * offsetY}%`);
+  slot.style.setProperty('--axis', Math.atan2(x, -y) * 180 / Math.PI + 'deg');
+  const petal = document.createElement('button');
+  petal.type = 'button';
+  petal.className = 'petal';
+  petal.setAttribute('aria-label', 'Petal ' + (i + 1));
+  petal.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0 && !petal.disabled) pressWater(i);
+  });
+  petal.addEventListener('keydown', event => {
+    if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) pressWater(i);
+  });
+  petal.addEventListener('click', event => pluck(i, event.detail === 0));
+  const art = document.createElement('span');
+  art.className = 'petal-art';
+  art.setAttribute('aria-hidden', 'true');
+  slot.append(petal, art);
+  byId('petals').append(slot);
+  return petal;
+});
+byId('heart').style.setProperty('--heart-outline', flowerPolygon(heartOutline));
+for (const step of [0, 2, 4, safeCount]) {
+  const marker = document.createElement('span');
+  marker.style.setProperty('--at', 100 * step / safeCount + '%');
+  marker.textContent = numberFormat.format(factor(step)) + '×';
+  byId('trail-labels').append(marker);
+}
+
+const percentFormat = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
+const oddsMultiplierFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+for (let step = 1; step <= safeCount; step++) {
+  const row = byId('odds-rows').insertRow();
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  heading.textContent = step;
+  row.append(heading);
+  row.insertCell().textContent = percentFormat.format(reachChance(step));
+  row.insertCell().textContent = oddsMultiplierFormat.format(factor(step)) + '×';
+}
+byId('rules-rtp').textContent = percentFormat.format(returnPercent / 100) + ' RTP';
+byId('rules-return-factor').textContent = numberFormat.format(returnPercent / 100);
+
+function reachChance(step) {
+  return (petals.length - step) / petals.length;
+}
+
+function factor(step) {
+  return step ? returnPercent / (100 * reachChance(step)) : 1;
+}
+
+function payout(round) {
+  const step = round.safe.size;
+  return step ? round.stake * returnPercent * petals.length / (100 * (petals.length - step)) : 0;
+}
+
+function render() {
+  const { round, phase } = state;
+  const count = round?.safe.size ?? 0;
+  const active = phase === 'playing';
+  const refill = !active && state.balance < unit;
+  byId('balance').textContent = credits(state.balance);
+  byId('stake').textContent = stakes[state.stakeIndex];
+  multiplierValue.textContent = numberFormat.format(phase === 'lost' ? 0 : factor(count));
+  game.dataset.phase = phase;
+  roundLoss.hidden = phase !== 'lost';
+  if (phase === 'lost') lossAmount.textContent = '−' + credits(round.stake) + ' credits';
+  byId('less').disabled = active || state.stakeIndex === 0;
+  byId('more').disabled = active || state.stakeIndex === stakes.length - 1;
+  byId('action-label').textContent = active ? 'Cash Out' : refill ? 'Refill Credits' : 'Play';
+  byId('action-detail').hidden = !active || count === 0;
+  if (active && count) byId('action-detail').textContent = credits(payout(round));
+  action.disabled = active ? count === 0 : !refill && stake() > state.balance;
+  action.dataset.cash = active;
+  trail.setAttribute('aria-valuenow', count);
+  trail.setAttribute('aria-valuetext', count + ' of ' + safeCount);
+  trail.style.setProperty('--progress', 100 * count / safeCount + '%');
+  petals.forEach((petal, i) => {
+    const torn = !!round && round.safe.has(i);
+    petal.disabled = !active || round.safe.has(i);
+    petal.classList.toggle('torn', torn);
+    petal.classList.toggle('trap', round?.broken === i);
+    reflections[i].classList.toggle('is-clear', torn);
+  });
+  waterlines.forEach(line => {
+    line.classList.toggle('is-clear', reflections[line.dataset.waterline].classList.contains('is-clear'));
+  });
+}
+
+function pulse(element, className) {
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+}
+
+function petalWake(index, radius, size, delay) {
+  const [x, y] = directions[index];
+  const wake = document.createElement('i');
+  wake.className = 'petal-wake';
+  wake.style.left = 50 + 100 * radius * x / flowerFrame.width + '%';
+  wake.style.top = 50 + 100 * radius * y / flowerFrame.height + '%';
+  wake.style.width = size;
+  wake.style.animationDelay = delay + 'ms';
+  wake.style.setProperty('--wave-angle', Math.atan2(x, -y) * 180 / Math.PI + 'deg');
+  wake.addEventListener('animationend', () => wake.remove(), { once: true });
+  pressWakes.append(wake);
+}
+
+function pressWater(index) {
+  if (reducedMotion.matches) return;
+  petalWake(index, 365, '12%', 0);
+  pulse(reflections[index], 'disturbed');
+}
+
+function showSafePick(index) {
+  if (reducedMotion.matches) return;
+  petalWake(index, 191, '14%', 360);
+  const [x, y] = directions[index];
+  const frame = byId('flower').getBoundingClientRect();
+  const coin = document.querySelector('.balance .coin').getBoundingClientRect();
+  const startX = frame.left + frame.width * (.5 + 205 * x / flowerFrame.width);
+  const startY = frame.top + frame.height * (.5 + 205 * y / flowerFrame.height);
+  const targetX = coin.left + coin.width / 2;
+  const targetY = coin.top + coin.height / 2;
+  for (let i = 0; i < 4; i++) {
+    const particle = document.createElement('i');
+    const spread = (i - 1.5) * 5;
+    const left = startX - y * spread;
+    const top = startY + x * spread;
+    const dx = targetX - left;
+    const dy = targetY - top;
+    particle.className = 'credit-particle';
+    particle.style.left = left + 'px';
+    particle.style.top = top + 'px';
+    particle.style.animationDelay = 150 + i * 56 + 'ms';
+    particle.style.setProperty('--to-x', dx + 'px');
+    particle.style.setProperty('--to-y', dy + 'px');
+    particle.style.setProperty('--curve-x', .43 * dx + y * 9 + 'px');
+    particle.style.setProperty('--curve-y', .43 * dy + x * 9 - 12 + 'px');
+    particle.addEventListener('animationend', () => particle.remove(), { once: true });
+    rewardParticles.append(particle);
+  }
+}
+
+let audioContext;
+let pondGain;
+
+function startPondAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context || state.muted) return false;
+  try {
+    audioContext ??= new Context();
+    if (audioContext.state !== 'running') void audioContext.resume().catch(() => {});
+    if (pondGain) return true;
+
+    const duration = 10;
+    const buffer = audioContext.createBuffer(1, audioContext.sampleRate * duration, audioContext.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      const time = i / audioContext.sampleRate;
+      const swell = .32 + .1 * Math.sin(2 * Math.PI * time / 5) + .078 * Math.sin(2 * Math.PI * time / 2);
+      samples[i] = (Math.random() * 2 - 1) * swell;
+    }
+
+    const noise = audioContext.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+    const waterTone = audioContext.createBiquadFilter();
+    waterTone.type = 'bandpass';
+    waterTone.frequency.value = 560;
+    waterTone.Q.value = .48;
+    pondGain = audioContext.createGain();
+    pondGain.gain.value = 0;
+    pondGain.gain.setTargetAtTime(.055, audioContext.currentTime, .34);
+    noise.connect(waterTone).connect(pondGain).connect(audioContext.destination);
+    noise.start();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function play(notes) {
+  if (!startPondAudio()) return;
+  try {
+    for (const [frequency, end, offset, duration] of notes) {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime + offset;
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, now);
+      oscillator.frequency.exponentialRampToValueAtTime(end, now + duration);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.083, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration);
+    }
+  } catch {
+    // Audio is optional for the game loop.
+  }
+}
+
+function finish(automatic) {
+  const amount = payout(state.round);
+  state.balance += amount;
+  state.phase = 'won';
+  status.textContent = (automatic ? 'All seven petals! ' : '') + 'You won ' + credits(amount) + ' credits.';
+  play([[440, 460, 0, 0.22], [587, 610, 0.07, 0.23], [784, 810, 0.15, 0.31]]);
+}
+
+function focusNext(index) {
+  for (let offset = 1; offset <= petals.length; offset++) {
+    const petal = petals[(index + offset) % petals.length];
+    if (!petal.disabled) {
+      petal.focus();
+      return;
+    }
+  }
+}
+
+function pluck(index, keyboard) {
+  const { round, phase } = state;
+  if (phase !== 'playing' || round.safe.has(index)) return;
+
+  const trap = index === round.trap;
+  if (trap) {
+    round.broken = index;
+    state.phase = 'lost';
+    status.textContent = 'Round lost. You lost ' + credits(round.stake) + ' credits.';
+    play([[204, 52, 0, 0.33], [392, 96, 0.035, 0.2]]);
+  } else {
+    round.safe.add(index);
+    if (round.safe.size === safeCount) {
+      finish(true);
+    } else {
+      const pitch = 430 * 1.12 ** round.safe.size;
+      play([[pitch, pitch * 1.3, 0, 0.17]]);
+      status.textContent = 'Pluck another petal or cash out';
+    }
+    pulse(multiplier, 'bump');
+  }
+
+  render();
+  if (!trap) showSafePick(index);
+  if (keyboard) {
+    if (state.phase === 'playing') focusNext(index);
+    else action.focus();
+  }
+}
+
+action.addEventListener('click', event => {
+  if (state.phase === 'playing') {
+    if (state.round.safe.size === 0) return;
+    finish(false);
+  } else if (state.balance < unit) {
+    state.balance = openingBalance;
+    state.round = null;
+    state.phase = 'ready';
+    status.textContent = 'Demo credits refilled';
+  } else {
+    if (stake() > state.balance) return;
+    rewardParticles.replaceChildren();
+    pressWakes.replaceChildren();
+    state.balance -= stake();
+    const trap = crypto.getRandomValues(new Uint8Array(1))[0] % petals.length;
+    state.round = { stake: stake(), trap, safe: new Set(), broken: -1 };
+    state.phase = 'playing';
+    status.textContent = 'Choose an outer petal';
+    play([[290, 480, 0, 0.2]]);
+  }
+  render();
+  if (event.detail === 0 && state.phase === 'playing') focusNext(-1);
+});
+
+function changeStake(step) {
+  if (state.phase === 'playing') return;
+  state.stakeIndex = Math.max(0, Math.min(stakes.length - 1, state.stakeIndex + step));
+  if (state.balance >= unit) {
+    if (stake() > state.balance) status.textContent = 'Lower your stake to start a round';
+    else status.textContent = 'Choose a stake and press Play';
+  }
+  render();
+}
+
+async function showLoadingScreen() {
+  const screen = byId('loading-screen');
+  const logo = byId('loading-logo');
+  const track = byId('loading-progress');
+  const started = performance.now();
+  let pondReadyAt = started;
+  let completed = 0;
+  let loading = true;
+  let deadline;
+  const pond = new Image();
+  pond.src = byId('pond-photo').getAttribute('href');
+  const flower = new Image();
+  flower.src = './assets/flower-reference.svg';
+  const assets = [
+    logo.decode(),
+    pond.decode().then(() => {
+      if (!loading) return;
+      screen.classList.add('pond-ready');
+      pondReadyAt = performance.now();
+    }),
+    flower.decode(),
+    document.querySelector('.balance .coin').decode(),
+  ];
+  const setProgress = progress => {
+    track.style.setProperty('--load-progress', progress);
+    track.setAttribute('aria-valuenow', Math.round(progress * 100));
+  };
+  const ready = Promise.allSettled(assets.map(asset => asset.finally(() => {
+    if (loading) setProgress(++completed / assets.length);
+  })));
+  // A stalled image should never leave the controls behind the splash screen.
+  await Promise.race([ready, new Promise(resolve => { deadline = setTimeout(resolve, 8000); })]);
+  clearTimeout(deadline);
+  loading = false;
+  setProgress(1);
+
+  if (!reducedMotion.matches && !document.hidden) {
+    const delay = Math.max(started + 700, pondReadyAt + 340) - performance.now();
+    if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+  }
+
+  const from = logo.getBoundingClientRect();
+  const to = byId('hud-logo').getBoundingClientRect();
+  if (!reducedMotion.matches && !document.hidden && logo.naturalWidth && from.width && to.width) {
+    game.dataset.boot = 'entering';
+    screen.classList.add('leaving');
+    const flight = logo.animate([
+      { transform: 'none' },
+      { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})` },
+    ], { duration: 660, easing: 'cubic-bezier(.38, 0, .18, 1)', fill: 'forwards' });
+    const cancelFlight = () => flight.cancel();
+    window.addEventListener('resize', cancelFlight);
+    document.addEventListener('visibilitychange', cancelFlight);
+    reducedMotion.addEventListener('change', cancelFlight);
+    await flight.finished.catch(() => {});
+    window.removeEventListener('resize', cancelFlight);
+    document.removeEventListener('visibilitychange', cancelFlight);
+    reducedMotion.removeEventListener('change', cancelFlight);
+  }
+  screen.hidden = true;
+  delete game.dataset.boot;
+  game.inert = false;
+}
+
+byId('less').addEventListener('click', () => changeStake(-1));
+byId('more').addEventListener('click', () => changeStake(1));
+byId('help').addEventListener('click', () => byId('rules').showModal());
+sound.addEventListener('click', () => {
+  state.muted = !state.muted;
+  sound.setAttribute('aria-pressed', state.muted);
+  if (pondGain) pondGain.gain.setTargetAtTime(state.muted ? 0 : .055, audioContext.currentTime, .12);
+  if (!state.muted) play([[420, 510, 0, 0.12]]);
+});
+document.addEventListener('click', startPondAudio, { once: true });
+document.addEventListener('visibilitychange', syncPondMotion);
+reducedMotion.addEventListener('change', syncPondMotion);
+syncPondMotion();
+render();
+showLoadingScreen();

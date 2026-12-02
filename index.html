@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#062923">
+  <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
+  <title>Petal Crash</title>
+  <link rel="stylesheet" href="./game.css?v=pond-loading">
+  <script src="./game.js?v=pond-loading" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+</head>
+<body>
+  <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <image id="pond-photo" href="./assets/pond-reference.png" width="1533" height="1026"/>
+      <path id="pond-bank" d="M-30-29H251L224 27L188 46L157 54L124 72L79 62L49 94H-30Z M1268-30H1560V194L1523 170L1508 126L1466 114L1432 83L1392 65L1365 48L1310 45Z M-30 881L36 885L65 925L126 946L163 1002L164 1054H-30Z M1370 1054L1390 1004L1418 970L1444 958L1475 923L1517 902L1562 903V1054Z"/>
+      <clipPath id="pond-bank-clip"><use href="#pond-bank"/></clipPath>
+      <filter id="pond-patch-blend" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="11"/>
+      </filter>
+      <path id="pad-upper-left" d="M-40 87Q45 76 112 144C158 188 187 242 189 288C188 372 143 436 81 477Q23 506-40 500Z"/>
+      <clipPath id="pad-cut-upper-left"><use href="#pad-upper-left"/></clipPath>
+      <mask id="pad-patch-upper-left" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
+        <use href="#pad-upper-left" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
+      </mask>
+      <path id="pad-small-left" d="M40 600C40 558 80 524 131 524C180 524 220 554 220 601C220 645 183 681 132 681C81 681 40 645 40 600Z"/>
+      <clipPath id="pad-cut-small-left"><use href="#pad-small-left"/></clipPath>
+      <mask id="pad-patch-small-left" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
+        <use href="#pad-small-left" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
+      </mask>
+      <path id="pad-lower-left" d="M-40 727Q35 714 96 735C163 756 215 810 238 876C251 910 249 948 238 985L224 1060H-40Z"/>
+      <clipPath id="pad-cut-lower-left"><use href="#pad-lower-left"/></clipPath>
+      <mask id="pad-patch-lower-left" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
+        <use href="#pad-lower-left" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
+      </mask>
+      <path id="pad-upper-right" d="M1265 258C1267 184 1329 137 1416 137C1476 137 1528 159 1571 208V363C1529 398 1470 408 1411 408C1321 408 1265 352 1265 258Z"/>
+      <clipPath id="pad-cut-upper-right"><use href="#pad-upper-right"/></clipPath>
+      <mask id="pad-patch-upper-right" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
+        <use href="#pad-upper-right" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
+      </mask>
+      <path id="pad-lower-right" d="M1268 774C1268 656 1355 566 1470 547Q1522 538 1576 546V1063H1373C1300 1018 1269 933 1268 774Z"/>
+      <clipPath id="pad-cut-lower-right"><use href="#pad-lower-right"/></clipPath>
+      <mask id="pad-patch-lower-right" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
+        <use href="#pad-lower-right" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
+      </mask>
+      <g id="pond-plate">
+        <use href="#pond-photo"/>
+        <g mask="url(#pad-patch-upper-left)"><use href="#pond-photo" transform="translate(-354 0)"/></g>
+        <g mask="url(#pad-patch-small-left)"><use href="#pond-photo" transform="translate(-319 0)"/></g>
+        <g mask="url(#pad-patch-lower-left)"><use href="#pond-photo" transform="translate(-405 0)"/></g>
+        <g mask="url(#pad-patch-upper-right)"><use href="#pond-photo" transform="translate(402 0)"/></g>
+        <g mask="url(#pad-patch-lower-right)"><use href="#pond-photo" transform="translate(353 0)"/></g>
+      </g>
+      <filter id="pond-mask-feather">
+        <feGaussianBlur stdDeviation="2.2"/>
+      </filter>
+      <mask id="pond-water-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
+        <rect width="1533" height="1026" fill="white"/>
+        <g fill="black" filter="url(#pond-mask-feather)">
+          <!-- Keep the shoreline and clusters of duckweed clear of the water distortion. -->
+          <use href="#pond-bank"/>
+          <ellipse cx="192" cy="58" rx="34" ry="18"/>
+          <ellipse cx="203" cy="122" rx="29" ry="19"/>
+          <ellipse cx="1473" cy="472" rx="45" ry="25"/>
+          <ellipse cx="32" cy="676" rx="30" ry="32"/>
+          <ellipse cx="1241" cy="965" rx="64" ry="29"/>
+        </g>
+      </mask>
+      <filter id="pond-wave" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".013 .017" numOctaves="1" seed="9" result="swell"/>
+        <feOffset id="pond-swell-offset" in="swell" dx="-78" dy="57" result="moving-swell"/>
+        <feDisplacementMap in="SourceGraphic" in2="moving-swell" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <radialGradient id="pond-light">
+        <stop stop-color="#95e6cb" stop-opacity=".32"/>
+        <stop offset=".45" stop-color="#77d7ba" stop-opacity=".14"/>
+        <stop offset="1" stop-color="#77d7ba" stop-opacity="0"/>
+      </radialGradient>
+      <g id="pond-scene">
+        <use href="#pond-plate"/>
+        <g mask="url(#pond-water-mask)">
+          <use href="#pond-plate" filter="url(#pond-wave)" opacity=".9"/>
+          <g class="pond-caustics">
+            <ellipse class="pond-light pond-light-west" cx="376" cy="316" rx="196" ry="89"/>
+            <ellipse class="pond-light pond-light-east" cx="1138" cy="564" rx="213" ry="86"/>
+            <ellipse class="pond-light pond-light-south" cx="677" cy="843" rx="218" ry="88"/>
+          </g>
+        </g>
+        <g class="floating-pad" style="--pivot: 21px 280px; --drift-x: -5px; --drift-y: 5px; --turn: -.65deg; --cycle: 6.8s; --phase: -4s">
+          <use href="#pond-photo" clip-path="url(#pad-cut-upper-left)"/>
+        </g>
+        <g class="floating-pad" style="--pivot: 133px 603px; --drift-x: 6px; --drift-y: 4px; --turn: 1.1deg; --cycle: 5.2s; --phase: -1.4s">
+          <use href="#pond-photo" clip-path="url(#pad-cut-small-left)"/>
+        </g>
+        <g class="floating-pad" style="--pivot: 44px 932px; --drift-x: -4px; --drift-y: 5px; --turn: .62deg; --cycle: 8.4s; --phase: -3.3s">
+          <use href="#pond-photo" clip-path="url(#pad-cut-lower-left)"/>
+        </g>
+        <g class="floating-pad" style="--pivot: 1413px 272px; --drift-x: 5px; --drift-y: -5px; --turn: .74deg; --cycle: 7.6s; --phase: -.9s">
+          <use href="#pond-photo" clip-path="url(#pad-cut-upper-right)"/>
+        </g>
+        <g class="floating-pad" style="--pivot: 1514px 805px; --drift-x: 5px; --drift-y: 4px; --turn: -.6deg; --cycle: 9.2s; --phase: -6.4s">
+          <use href="#pond-photo" clip-path="url(#pad-cut-lower-right)"/>
+        </g>
+        <use href="#pond-photo" clip-path="url(#pond-bank-clip)"/>
+      </g>
+    </defs>
+  </svg>
+  <div class="pond" aria-hidden="true">
+    <div class="pond-surface">
+      <svg class="pond-motion" viewBox="0 0 1533 1026" preserveAspectRatio="xMidYMid slice"><use href="#pond-scene"/></svg>
+      <div class="pond-edge pond-edge-left">
+        <svg class="pond-motion" viewBox="0 0 1533 1026" preserveAspectRatio="xMinYMid slice"><use href="#pond-scene"/></svg>
+      </div>
+      <div class="pond-edge pond-edge-right">
+        <svg class="pond-motion" viewBox="0 0 1533 1026" preserveAspectRatio="xMaxYMid slice"><use href="#pond-scene"/></svg>
+      </div>
+    </div>
+  </div>
+  <section class="loading-screen" id="loading-screen" aria-label="Loading Petal Crash">
+    <div class="loading-content">
+      <img id="loading-logo" src="./assets/petal-crash-logo.png" width="320" height="320" alt="Petal Crash" fetchpriority="high">
+      <div class="loading-track" id="loading-progress" role="progressbar" aria-label="Loading game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    </div>
+  </section>
+  <p class="startup-error" id="startup-error" hidden>Petal Crash couldn’t start. Reload the page to try again.</p>
+  <noscript><style>.loading-screen, .game { display: none !important; }</style><p class="startup-error">Enable JavaScript to play Petal Crash.</p></noscript>
+  <main class="game" inert>
+    <header class="topbar">
+      <section class="multiplier-panel" aria-labelledby="multiplier-label">
+        <h1 class="game-logo"><img id="hud-logo" src="./assets/petal-crash-logo.png" width="320" height="320" alt="Petal Crash"></h1>
+        <div class="multiplier-gauge">
+          <div class="multiplier-readout">
+            <span id="multiplier-label">Multiplier</span>
+            <div class="multiplier" id="multiplier"><span id="multiplier-value">1.00</span><span class="multiplier-sign">×</span></div>
+          </div>
+          <div class="trail" id="trail" role="progressbar" aria-label="Safe petals" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+            <div class="trail-fill" aria-hidden="true"></div>
+          </div>
+          <div class="trail-labels" id="trail-labels" aria-hidden="true"></div>
+        </div>
+      </section>
+      <div class="tools">
+        <button id="sound" class="tool" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="sound-waves" d="M16 8.5a5 5 0 0 1 0 7m2.5-9a8 8 0 0 1 0 11"/></svg>
+        </button>
+        <button id="help" class="tool" type="button" aria-label="Game rules" title="Game rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="field">
+      <div class="flower" id="flower">
+        <div class="round-loss" id="round-loss" aria-hidden="true" hidden>
+          <strong>Round Lost</strong>
+          <span id="loss-amount"></span>
+        </div>
+        <div class="bloom-light" aria-hidden="true"></div>
+        <div class="water-contact" aria-hidden="true">
+          <div class="petal-reflections" id="petal-reflections"></div>
+          <svg class="flower-waterline" viewBox="45 398 850 810">
+            <defs>
+              <linearGradient id="contact-glint">
+                <stop stop-color="#81d6be" stop-opacity="0"/>
+                <stop offset=".36" stop-color="#bce6d5" stop-opacity=".64"/>
+                <stop offset=".65" stop-color="#8edcca" stop-opacity=".43"/>
+                <stop offset="1" stop-color="#81d6be" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g data-waterline="1">
+              <path d="M669 518C703 505 741 505 763 516C776 522 778 553 774 584"/>
+              <path class="echo" d="M688 508C731 496 761 500 774 517C785 533 786 557 782 574"/>
+            </g>
+            <g data-waterline="2">
+              <path d="M804 725C838 745 861 773 886 800Q900 814 875 839"/>
+              <path class="echo" d="M840 744Q871 771 892 796Q908 813 893 827"/>
+            </g>
+            <g data-waterline="4">
+              <path d="M391 1128C412 1159 443 1181 465 1199Q474 1207 485 1195C502 1180 521 1163 530 1148"/>
+              <path class="echo" d="M427 1181Q448 1198 468 1207Q477 1212 496 1196"/>
+            </g>
+            <g data-waterline="5">
+              <path d="M162 1026C155 1056 161 1083 170 1091Q200 1100 254 1087"/>
+              <path class="echo" d="M155 1057Q153 1081 164 1097Q193 1107 224 1101"/>
+            </g>
+            <g data-waterline="7">
+              <path d="M174 609C159 583 155 549 162 527C168 512 194 510 221 508"/>
+              <path class="echo" d="M160 597Q148 560 154 534Q158 510 187 507"/>
+            </g>
+          </svg>
+        </div>
+        <div class="press-wakes" id="press-wakes" aria-hidden="true"></div>
+        <div class="botanical">
+          <div class="petals" id="petals" role="group" aria-label="Outer petals"></div>
+          <div class="heart" id="heart" aria-hidden="true">
+            <span class="corolla"></span>
+            <span class="stamens"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reward-particles" id="reward-particles" aria-hidden="true"></div>
+
+    <section class="controls" aria-label="Round controls">
+      <p class="status" id="status" role="status">Choose a stake and press Play</p>
+      <div class="console">
+        <div class="balance">
+          <img class="coin" src="./assets/demo-credit-coin.png" width="128" height="128" alt="">
+          <div><span class="caption">Demo credits</span><strong id="balance">1,000.00</strong></div>
+        </div>
+        <div class="stake">
+          <button class="tool step" id="less" type="button" aria-label="Decrease stake">−</button>
+          <div class="stake-readout"><span class="caption">Stake</span><strong id="stake">10</strong></div>
+          <button class="tool step" id="more" type="button" aria-label="Increase stake">+</button>
+        </div>
+        <button class="action" id="action" type="button">
+          <strong id="action-label">Play</strong>
+          <span id="action-detail" hidden></span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="rules" aria-labelledby="rules-title">
+    <form method="dialog">
+      <header class="rules-header">
+        <h2 id="rules-title">Rules and Odds</h2>
+        <button class="tool close" type="submit" aria-label="Close rules">×</button>
+      </header>
+      <div class="rules-content">
+        <ol>
+          <li>Choose your stake and press <strong>Play</strong>. One of the eight outer petals is randomly selected as the trap.</li>
+          <li>Pluck a petal. Every safe pick raises the multiplier and lets you <strong>Cash Out</strong>. Pick all seven safe petals to cash out automatically.</li>
+          <li>If you pick the trap, the round ends and you lose your stake.</li>
+        </ol>
+        <section aria-labelledby="payout-title">
+          <div class="payout-heading">
+            <h3 id="payout-title">Payout Math</h3>
+            <span class="rules-rtp" id="rules-rtp"></span>
+          </div>
+          <table class="odds-table" aria-labelledby="payout-title">
+            <thead>
+              <tr><th scope="col">Safe petals</th><th scope="col">Reach chance</th><th scope="col">Multiplier</th></tr>
+            </thead>
+            <tbody id="odds-rows"></tbody>
+          </table>
+          <p>After <var>k</var> safe picks, the chance of reaching that step is (8 − <var>k</var>) ÷ 8.</p>
+          <p><strong>Payout = stake × <span id="rules-return-factor"></span> ÷ reach chance.</strong> Each cash-out step has the same theoretical return.</p>
+          <p>The game uses demo credits. Displayed multipliers and amounts are rounded. The game keeps fractional cents internally.</p>
+        </section>
+        <button class="action confirm" type="submit">Got It</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
