@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=petal-sway">
-  <script src="./game.js?v=petal-sway" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <link rel="stylesheet" href="./game.css?v=loss-water">
+  <script src="./game.js?v=loss-water" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -69,13 +69,19 @@
       <filter id="pond-wave" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency=".013 .017" numOctaves="1" seed="9" result="swell"/>
         <feOffset id="pond-swell-offset" in="swell" dx="-78" dy="57" result="moving-swell"/>
-        <feDisplacementMap in="SourceGraphic" in2="moving-swell" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+        <feDisplacementMap id="pond-refraction" in="SourceGraphic" in2="moving-swell" scale="16" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
       <radialGradient id="pond-light">
         <stop stop-color="#95e6cb" stop-opacity=".32"/>
         <stop offset=".45" stop-color="#77d7ba" stop-opacity=".14"/>
         <stop offset="1" stop-color="#77d7ba" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="pond-ripple-light">
+        <stop stop-color="#b6e4cf" stop-opacity="0"/>
+        <stop offset=".44" stop-color="#b6e4cf" stop-opacity=".68"/>
+        <stop offset=".68" stop-color="#a7dbcc" stop-opacity=".32"/>
+        <stop offset="1" stop-color="#a7dbcc" stop-opacity="0"/>
+      </linearGradient>
       <g id="pond-scene">
         <use href="#pond-plate"/>
         <g mask="url(#pond-water-mask)">
@@ -84,6 +90,16 @@
             <ellipse class="pond-light pond-light-west" cx="376" cy="316" rx="196" ry="89"/>
             <ellipse class="pond-light pond-light-east" cx="1138" cy="564" rx="213" ry="86"/>
             <ellipse class="pond-light pond-light-south" cx="677" cy="843" rx="218" ry="88"/>
+          </g>
+          <g class="loss-caustics" fill="none" stroke="url(#pond-ripple-light)" stroke-linecap="round">
+            <g class="loss-glints loss-glints-west">
+              <path d="M273 305q38 16 73 5t81-7 M352 414q28-11 67-10t73-21 M233 571q29-4 50-24t69-22 M407 711q25 13 62 1t87-16 M334 844q31 20 67 6t88-6"/>
+              <path d="M525 235q32 15 62 1t75-16 M491 556q35 20 67 5t83-11 M560 921q38 15 70 4t95-17" opacity=".55"/>
+            </g>
+            <g class="loss-glints loss-glints-east">
+              <path d="M835 305q29-15 56-11t82-13 M1057 412q36 20 70 5t93-12 M1202 537q28 9 57-7t72-15 M970 668q38 16 65 0t98-7 M844 829q28 15 55 6t96-17"/>
+              <path d="M1038 235q25-14 56-11t69-15 M925 509q39 7 69-3t76-17 M1060 908q31 14 60 4t70-14" opacity=".55"/>
+            </g>
           </g>
         </g>
         <g class="floating-pad" style="--pivot: 21px 280px; --drift-x: -5px; --drift-y: 5px; --turn: -.65deg; --cycle: 6.8s; --phase: -4s">

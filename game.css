@@ -106,6 +106,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   height: 100%;
 }
 .pond-light { fill: url("#pond-light"); }
+.loss-caustics {
+  opacity: var(--loss-glints-opacity, 0);
+  stroke-width: 1.8;
+  filter: blur(.7px);
+  transition: opacity .85s ease-out;
+}
 .floating-pad {
   transform-box: view-box;
   transform-origin: var(--pivot);
@@ -458,10 +464,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .credit-particle:nth-child(even) { width: 3px; height: 3px; }
 
 .game[data-phase="lost"] .bloom-light { opacity: 0; }
-.game[data-phase="lost"] .water-contact { opacity: .75; }
+.game[data-phase="lost"] .water-contact { opacity: .83; }
 .game[data-phase="lost"] .botanical {
-  animation: bloom-flinch .32s ease-out;
   filter: grayscale(1) drop-shadow(0 2px 2px #01271f85);
+  transition-duration: .82s;
 }
 .game[data-phase="won"] .bloom-light::after { opacity: 1; }
 .game[data-phase="won"] .botanical {
@@ -477,9 +483,16 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .floating-pad { animation: pad-adrift var(--cycle) ease-in-out var(--phase) infinite alternate; }
   .flower-float { animation: pond-float 8s ease-in-out infinite; }
   .petal-slot { animation: petal-sway var(--sway-cycle) ease-in-out var(--sway-delay) infinite; }
-  .game[data-phase="lost"] :is(.flower-float, .petal-slot),
   .petal-slot:has(.torn) { animation-play-state: paused; }
   .flower-waterline { animation: contact-glimmer 5.6s ease-in-out infinite alternate; }
+  .game[data-phase="lost"] .botanical { animation: loss-settle 1.65s ease-in-out; }
+  body:has(.game[data-phase="lost"]) .pond { --loss-glints-opacity: .58; }
+  .loss-glints {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: loss-glint-drift 6.4s ease-in-out -3s infinite alternate;
+  }
+  .loss-glints-east { animation-duration: 8.3s; animation-delay: -5s; animation-direction: alternate-reverse; }
 }
 @keyframes pond-float {
   0%, 100% { transform: translate(-.6%, .35%) rotate(-.75deg); }
@@ -497,6 +510,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 @keyframes pond-light-drift {
   from { transform: translate(-76px, 30px); opacity: .24; }
   to { transform: translate(81px, -41px); opacity: .65; }
+}
+@keyframes loss-glint-drift {
+  0% { transform: translate(-16px, 8px) skewX(-2deg); opacity: .25; }
+  38% { transform: translate(-2px, 0) skewX(1deg); opacity: .72; }
+  69% { transform: translate(7px, -3px) skewX(-.5deg); opacity: .42; }
+  100% { transform: translate(18px, -11px) skewX(2deg); opacity: .78; }
 }
 @keyframes pad-adrift {
   from {
@@ -552,9 +571,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   82% { opacity: .73; }
   to { opacity: 0; transform: translate(var(--to-x), var(--to-y)) scale(.5); }
 }
-@keyframes bloom-flinch {
-  0%, 100% { transform: none; }
-  33% { transform: translate(-.8%, .18%) rotate(-.55deg); }
+@keyframes loss-settle {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  28% { transform: translate(-.4%, .38%) rotate(-.75deg); }
+  64% { transform: translate(.25%, -.2%) rotate(.38deg); }
 }
 @keyframes reveal-result {
   from { opacity: 0; }

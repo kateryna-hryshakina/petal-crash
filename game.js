@@ -79,16 +79,25 @@ const credits = amount => numberFormat.format(amount / unit);
 const stake = () => stakes[state.stakeIndex] * unit;
 
 const pondOffset = byId('pond-swell-offset');
+const pondRefraction = byId('pond-refraction');
 let pondFrame = 0;
 let lastPondPaint = -Infinity;
+let lossSwell = 0;
 
 function paintPond(time) {
   // The filtered water needs fewer updates than the controls and floating leaves.
   if (time - lastPondPaint >= 30) {
-    const x = -1 - 77 * Math.cos(2 * Math.PI * time / 12000);
-    const y = -1.5 + 58.5 * Math.cos(2 * Math.PI * time / 17000);
+    const elapsed = time - lastPondPaint;
+    const targetSwell = state.phase === 'lost' ? 1 : 0;
+    lossSwell += (targetSwell - lossSwell) * (1 - Math.exp(-elapsed / 460));
+    const x = -1 - 77 * Math.cos(2 * Math.PI * time / 12000)
+      + lossSwell * 23 * Math.sin(2 * Math.PI * time / 5400);
+    const y = -1.5 + 58.5 * Math.cos(2 * Math.PI * time / 17000)
+      + lossSwell * 17 * Math.sin(2 * Math.PI * time / 7100);
     pondOffset.setAttribute('dx', x.toFixed(2));
     pondOffset.setAttribute('dy', y.toFixed(2));
+    const scale = (16 + lossSwell * (11 + 3 * Math.sin(time / 680))).toFixed(2);
+    if (pondRefraction.getAttribute('scale') !== scale) pondRefraction.setAttribute('scale', scale);
     lastPondPaint = time;
   }
   pondFrame = requestAnimationFrame(paintPond);
