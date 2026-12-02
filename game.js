@@ -70,8 +70,9 @@ const trail = byId('trail');
 const status = byId('status');
 const pressWakes = byId('press-wakes');
 const rewardParticles = byId('reward-particles');
-const roundLoss = byId('round-loss');
-const lossAmount = byId('loss-amount');
+const roundResult = byId('round-result');
+const resultTitle = byId('round-result-title');
+const resultAmount = byId('round-result-amount');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const credits = amount => numberFormat.format(amount / unit);
@@ -193,8 +194,12 @@ function render() {
   byId('stake').textContent = stakes[state.stakeIndex];
   multiplierValue.textContent = numberFormat.format(phase === 'lost' ? 0 : factor(count));
   game.dataset.phase = phase;
-  roundLoss.hidden = phase !== 'lost';
-  if (phase === 'lost') lossAmount.textContent = '−' + credits(round.stake) + ' credits';
+  const won = phase === 'won';
+  roundResult.hidden = !won && phase !== 'lost';
+  if (!roundResult.hidden) {
+    resultTitle.textContent = won ? 'Round Won' : 'Round Lost';
+    resultAmount.textContent = won ? 'Payout ' + credits(payout(round)) : '−' + credits(round.stake) + ' credits';
+  }
   byId('less').disabled = active || state.stakeIndex === 0;
   byId('more').disabled = active || state.stakeIndex === stakes.length - 1;
   byId('action-label').textContent = active ? 'Cash Out' : refill ? 'Refill Credits' : 'Play';

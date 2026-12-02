@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=gray-flower">
-  <script src="./game.js?v=gray-flower" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <link rel="stylesheet" href="./game.css?v=golden-win">
+  <script src="./game.js?v=golden-win" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -149,9 +149,9 @@
 
     <div class="field">
       <div class="flower" id="flower">
-        <div class="round-loss" id="round-loss" aria-hidden="true" hidden>
-          <strong>Round Lost</strong>
-          <span id="loss-amount"></span>
+        <div class="round-result" id="round-result" aria-hidden="true" hidden>
+          <strong id="round-result-title"></strong>
+          <span id="round-result-amount"></span>
         </div>
         <div class="bloom-light" aria-hidden="true"></div>
         <div class="water-contact" aria-hidden="true">

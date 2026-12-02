@@ -278,7 +278,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   min-height: 0;
   display: grid;
   place-items: center;
-  padding-block-start: 24px;
+  padding-block-start: clamp(52px, 6.25vw, 72px);
 }
 .flower {
   position: relative;
@@ -296,7 +296,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 .botanical {
   z-index: 1;
-  filter: drop-shadow(0 2px 2px #01271f85);
+  filter: grayscale(0) drop-shadow(0 2px 2px #01271f85);
   transition: filter .34s ease-out;
 }
 .water-contact {
@@ -343,6 +343,14 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .bloom-light {
   background: radial-gradient(ellipse at center, #ffe19926 0%, #ffd2a514 34%, transparent 68%);
   transition: opacity .36s ease-out;
+}
+.bloom-light::after {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  background: radial-gradient(ellipse, #ffd46e59 0%, #f6bb4c42 34%, #e5a64020 51%, transparent 70%);
+  opacity: 0;
+  transition: opacity .45s ease-out;
 }
 .petal-art, .corolla, .stamens {
   background: var(--piece-image) center / 100% 100% no-repeat;
@@ -391,7 +399,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .corolla { --piece-image: url("./assets/flower-reference.svg#corolla"); }
 .stamens { --piece-image: url("./assets/flower-reference.svg#stamens"); }
 
-.round-loss {
+.round-result {
   position: absolute;
   z-index: 3;
   inset-inline-start: 50%;
@@ -405,10 +413,25 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   line-height: 1.08;
   text-shadow: 0 2px 4px #241819, 0 0 8px #031f18;
   pointer-events: none;
-  animation: reveal-loss .3s ease-out both;
+  animation: reveal-result .3s ease-out both;
 }
-.round-loss strong { font-size: clamp(1.13rem, 2.65vw, 1.54rem); }
-.round-loss span { color: #ffb7a8; font-size: .94rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.round-result strong { font-size: clamp(1.13rem, 2.65vw, 1.54rem); }
+.round-result span { color: #ffb7a8; font-size: .94rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.game[data-phase="won"] .round-result {
+  color: #ffe494;
+  font-family: Georgia, "Times New Roman", serif;
+  text-shadow: 0 2px 3px #402407, 0 0 14px #d6a23b95;
+}
+.game[data-phase="won"] .round-result strong {
+  font-size: clamp(1.35rem, 3.2vw, 2.2rem);
+  letter-spacing: .095em;
+  text-transform: uppercase;
+}
+.game[data-phase="won"] .round-result span {
+  color: #ffdf8a;
+  font-size: clamp(1rem, 2.25vw, 1.46rem);
+  letter-spacing: .025em;
+}
 
 .press-wakes, .reward-particles { pointer-events: none; }
 .petal-wake {
@@ -438,6 +461,11 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .game[data-phase="lost"] .botanical {
   animation: bloom-flinch .32s ease-out;
   filter: grayscale(1) drop-shadow(0 2px 2px #01271f85);
+}
+.game[data-phase="won"] .bloom-light::after { opacity: 1; }
+.game[data-phase="won"] .botanical {
+  filter: grayscale(0) drop-shadow(0 2px 2px #01271f85)
+    drop-shadow(0 0 4px #fff1a4d9) drop-shadow(0 0 16px #efb044bd);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -519,7 +547,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   0%, 100% { transform: none; }
   33% { transform: translate(-.8%, .18%) rotate(-.55deg); }
 }
-@keyframes reveal-loss {
+@keyframes reveal-result {
   from { opacity: 0; }
   to { opacity: 1; }
 }
@@ -533,8 +561,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   font-weight: 700;
   text-shadow: 0 2px 5px #00190f, 0 2px 10px #00190f;
 }
-.game[data-phase="lost"] .status { clip-path: inset(50%); }
-.game[data-phase="won"] .status { color: #ffefac; }
+.game:is([data-phase="lost"], [data-phase="won"]) .status { clip-path: inset(50%); }
 .console {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.22fr);
@@ -710,8 +737,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .topbar { grid-area: 1 / 1 / 2 / 3; }
   .multiplier-panel { padding-block: 6px; }
   .game-logo img { width: 56px; }
-  .field { grid-area: 2 / 1 / 4 / 2; }
+  .field { grid-area: 2 / 1 / 4 / 2; padding-block-start: 52px; }
   .flower { width: min(100%, max(130px, calc((100svh - 186px) * 1.05))); }
+  .game[data-phase="won"] .round-result strong { font-size: 1.32rem; }
+  .game[data-phase="won"] .round-result span { font-size: 1rem; }
   .controls { grid-area: 2 / 2 / 4; align-self: center; }
   .console { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .console > .action { grid-column: 1 / -1; }
