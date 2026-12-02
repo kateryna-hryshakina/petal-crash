@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=filmed-pond">
-  <script src="./game.js?v=filmed-pond" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <link rel="stylesheet" href="./game.css?v=live-flower">
+  <script src="./game.js?v=live-flower" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -154,8 +154,30 @@
           <strong id="round-result-title"></strong>
           <span id="round-result-amount"></span>
         </div>
-        <canvas class="loss-motion" id="loss-motion" width="400" height="225" aria-hidden="true" hidden></canvas>
-        <video id="loss-clip" muted playsinline preload="none" hidden></video>
+        <svg class="loss-waves" viewBox="0 0 420 420" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="loss-wave-light" x1=".19" y1="0" x2=".77" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#b3dfcf" stop-opacity=".64"/>
+              <stop offset=".28" stop-color="#80bead" stop-opacity=".33"/>
+              <stop offset=".49" stop-color="#d0f7e5" stop-opacity=".03"/>
+              <stop offset=".74" stop-color="#89c4b3" stop-opacity=".26"/>
+              <stop offset="1" stop-color="#c3eddb" stop-opacity=".52"/>
+            </linearGradient>
+            <filter id="loss-wave-soft">
+              <feGaussianBlur stdDeviation="1.6"/>
+            </filter>
+            <g id="loss-wave-shape" transform="translate(210 210)" fill="none" filter="url(#loss-wave-soft)">
+              <path d="M-83 3C-85-43-44-78 2-80S88-47 88 1 49 81-1 81-84 51-83 3Z" stroke="#001c17" stroke-opacity=".76" stroke-width="7"/>
+              <path d="M-87 1C-88-46-46-83 2-84S91-51 92-1 53 85-1 86-89 52-87 1Z" stroke="url(#loss-wave-light)" stroke-width="3.8"/>
+            </g>
+          </defs>
+          <use class="loss-wave loss-wave-first" href="#loss-wave-shape"/>
+          <use class="loss-wave loss-wave-second" href="#loss-wave-shape"/>
+          <use class="loss-wave loss-wave-third" href="#loss-wave-shape"/>
+          <use class="loss-wave loss-wave-fourth" href="#loss-wave-shape"/>
+          <use class="loss-wave loss-wave-last" href="#loss-wave-shape"/>
+        </svg>
+        <div class="loss-depth" aria-hidden="true"></div>
         <div class="flower-float">
           <div class="bloom-light" aria-hidden="true"></div>
           <div class="water-contact" aria-hidden="true">
@@ -197,6 +219,8 @@
             <div class="heart" id="heart" aria-hidden="true">
               <span class="corolla"></span>
               <span class="stamens"></span>
+              <span class="inner-fold inner-fold-back"></span>
+              <span class="inner-fold inner-fold-front"></span>
             </div>
           </div>
         </div>
