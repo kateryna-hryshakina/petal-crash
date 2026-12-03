@@ -6,12 +6,20 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=loss-variants">
+  <link rel="stylesheet" href="./game.css?v=violet-ink">
   <script src="./game.js?v=loss-variants" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
+      <filter id="loss-ink-palette" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".045 .145 .31 .56 .82"/>
+          <feFuncG type="table" tableValues=".013 .056 .13 .30 .60"/>
+          <feFuncB type="table" tableValues=".092 .265 .48 .75 .95"/>
+        </feComponentTransfer>
+      </filter>
       <image id="pond-photo" href="./assets/pond-reference.png" width="1533" height="1026"/>
       <path id="pond-bank" d="M-30-29H251L224 27L188 46L157 54L124 72L79 62L49 94H-30Z M1268-30H1560V194L1523 170L1508 126L1466 114L1432 83L1392 65L1365 48L1310 45Z M-30 881L36 885L65 925L126 946L163 1002L164 1054H-30Z M1370 1054L1390 1004L1418 970L1444 958L1475 923L1517 902L1562 903V1054Z"/>
       <clipPath id="pond-bank-clip"><use href="#pond-bank"/></clipPath>

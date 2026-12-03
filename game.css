@@ -494,8 +494,29 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .game[data-phase="lost"] .bloom-light { opacity: 0; }
 .game[data-phase="lost"] .water-contact { opacity: .83; }
 .game[data-phase="lost"][data-loss-style="afloat"] .botanical {
-  filter: grayscale(.64) drop-shadow(0 2px 2px #01271f85) brightness(.85);
-  transition-duration: .96s;
+  filter: grayscale(0) drop-shadow(0 2px 2px #01271f85) brightness(.88);
+  transition-duration: 2.4s;
+}
+.game[data-phase="lost"][data-loss-style="afloat"]
+  :is(.corolla, .inner-petal, .stamens, .petal:not(.torn) + .petal-art)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--piece-image) center / 100% 100% no-repeat;
+  filter: url("#loss-ink-palette") brightness(.81) saturate(.9);
+  mask-image: radial-gradient(circle closest-side, #000 67%, #000c 82%, #0004 95%, transparent);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 238% 238%;
+}
+.game[data-phase="lost"][data-loss-style="afloat"] .water-contact::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #44327144, #65439928 35%, transparent 70%);
+  opacity: .28;
 }
 .game[data-phase="won"] .bloom-light::after { opacity: 1; }
 .game[data-phase="won"] .botanical {
@@ -539,6 +560,13 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   }
   .game[data-phase="lost"][data-loss-style="afloat"] .petal:not(.torn) + .petal-art {
     animation: loss-afloat-relax 1.9s ease-out both;
+  }
+  .game[data-phase="lost"][data-loss-style="afloat"]
+    :is(.corolla, .inner-petal, .stamens, .petal:not(.torn) + .petal-art)::after {
+    animation: loss-ink-spread 2.65s both;
+  }
+  .game[data-phase="lost"][data-loss-style="afloat"] .water-contact::after {
+    animation: loss-ink-reflection 2.7s ease-out both;
   }
   .game[data-phase="lost"][data-loss-style="afloat"] :is(.loss-wave-first, .loss-wave-second) {
     --wave-peak: .31;
@@ -701,6 +729,26 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
     transform: translate(calc(-.19 * var(--out-x)), calc(-.19 * var(--out-y)))
       rotate(calc(.22 * var(--sway-turn))) scale(.993);
   }
+}
+@keyframes loss-ink-spread {
+  0% {
+    mask-size: 2% 2%;
+    opacity: 0;
+    filter: url("#loss-ink-palette") brightness(1.24) saturate(1.18);
+    animation-timing-function: ease-out;
+  }
+  14% { mask-size: 28% 28%; opacity: 1; }
+  48% {
+    mask-size: 101% 101%;
+    filter: url("#loss-ink-palette") brightness(1.08) saturate(1.06);
+  }
+  78%, 100% { mask-size: 238% 238%; opacity: 1; }
+  100% { filter: url("#loss-ink-palette") brightness(.81) saturate(.9); }
+}
+@keyframes loss-ink-reflection {
+  0% { opacity: 0; transform: scale(.42); }
+  46% { opacity: .84; }
+  100% { opacity: .28; transform: scale(1); }
 }
 @keyframes loss-wave-out {
   0% {
