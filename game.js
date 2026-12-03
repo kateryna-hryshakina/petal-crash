@@ -62,6 +62,8 @@ const safeCount = petalGeometry.length - 1;
 const returnPercent = 99;
 const state = { balance: openingBalance, stakeIndex: 3, phase: 'ready', round: null, muted: false };
 const game = document.querySelector('.game');
+const staysAfloat = new URLSearchParams(location.search).get('loss') === 'afloat';
+game.dataset.lossStyle = staysAfloat ? 'afloat' : 'sink';
 const action = byId('action');
 const sound = byId('sound');
 const multiplier = byId('multiplier');
@@ -243,7 +245,7 @@ function render() {
     const torn = !!round && round.safe.has(i);
     petal.disabled = !active || round.safe.has(i);
     petal.classList.toggle('torn', torn);
-    budPetals[i].hidden = phase !== 'lost' || torn;
+    budPetals[i].hidden = staysAfloat || phase !== 'lost' || torn;
     reflections[i].classList.toggle('is-clear', torn);
   });
   waterlines.forEach(line => {

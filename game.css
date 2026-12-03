@@ -493,6 +493,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 
 .game[data-phase="lost"] .bloom-light { opacity: 0; }
 .game[data-phase="lost"] .water-contact { opacity: .83; }
+.game[data-phase="lost"][data-loss-style="afloat"] .botanical {
+  filter: grayscale(.64) drop-shadow(0 2px 2px #01271f85) brightness(.85);
+  transition-duration: .96s;
+}
 .game[data-phase="won"] .bloom-light::after { opacity: 1; }
 .game[data-phase="won"] .botanical {
   filter: grayscale(0) drop-shadow(0 2px 2px #01271f85)
@@ -507,29 +511,51 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .floating-pad { animation: pad-adrift var(--cycle) ease-in-out var(--phase) infinite alternate; }
   .flower-float { animation: pond-float 8s ease-in-out infinite; }
   .petal-slot { animation: petal-sway var(--sway-cycle) ease-in-out var(--sway-delay) infinite; }
-  .game[data-phase="lost"] :is(.flower-float, .petal-slot),
+  .game[data-phase="lost"][data-loss-style="sink"] :is(.flower-float, .petal-slot),
   .petal-slot:has(.torn) { animation-play-state: paused; }
   .flower-waterline { animation: contact-glimmer 5.6s ease-in-out infinite alternate; }
-  .game[data-phase="lost"] .botanical { animation: loss-sink 3.35s both; }
-  .game[data-phase="lost"] .petals { z-index: 3; }
-  .game[data-phase="lost"] :is(.bud-back, .bud-front) {
+  .game[data-phase="lost"][data-loss-style="sink"] .botanical { animation: loss-sink 3.35s both; }
+  .game[data-phase="lost"][data-loss-style="sink"] .petals { z-index: 3; }
+  .game[data-phase="lost"][data-loss-style="sink"] :is(.bud-back, .bud-front) {
     animation: bud-rise 2.27s ease-in-out both;
   }
-  .game[data-phase="lost"] .bud-front { animation-delay: .09s; }
+  .game[data-phase="lost"][data-loss-style="sink"] .bud-front { animation-delay: .09s; }
   .game[data-phase="lost"] .petal-slot:has(.torn) { opacity: 0; }
-  .game[data-phase="lost"] .corolla { animation: loss-corolla 2.32s ease-in-out both; }
-  .game[data-phase="lost"] .stamens { animation: loss-stamens 2.25s ease-in-out both; }
-  .game[data-phase="lost"] .inner-petal {
+  .game[data-phase="lost"][data-loss-style="sink"] .corolla { animation: loss-corolla 2.32s ease-in-out both; }
+  .game[data-phase="lost"][data-loss-style="sink"] .stamens { animation: loss-stamens 2.25s ease-in-out both; }
+  .game[data-phase="lost"][data-loss-style="sink"] .inner-petal {
     animation: loss-inner-fold 2.08s ease-in-out var(--inner-delay) both;
   }
-  .game[data-phase="lost"] .water-contact { animation: loss-contact 1.65s ease-in-out both; }
-  .game[data-phase="lost"] .petal:not(.torn) + .petal-art {
+  .game[data-phase="lost"][data-loss-style="sink"] .water-contact { animation: loss-contact 1.65s ease-in-out both; }
+  .game[data-phase="lost"][data-loss-style="sink"] .petal:not(.torn) + .petal-art {
     animation: loss-petal-fold 2.25s ease-in-out both;
   }
-  .game[data-phase="lost"] .loss-wave {
+  .game[data-phase="lost"][data-loss-style="sink"] .loss-wave {
     animation: loss-wave-out var(--wave-length) var(--wave-delay) both;
   }
-  .game[data-phase="lost"] .loss-depth { animation: loss-submerge .97s 2.38s both; }
+  .game[data-phase="lost"][data-loss-style="sink"] .loss-depth { animation: loss-submerge .97s 2.38s both; }
+  .game[data-phase="lost"][data-loss-style="afloat"] .botanical {
+    animation: loss-afloat-rock 1.55s ease-in-out both;
+  }
+  .game[data-phase="lost"][data-loss-style="afloat"] .petal:not(.torn) + .petal-art {
+    animation: loss-afloat-relax 1.9s ease-out both;
+  }
+  .game[data-phase="lost"][data-loss-style="afloat"] :is(.loss-wave-first, .loss-wave-second) {
+    --wave-peak: .31;
+    animation: loss-wave-out var(--wave-length) var(--wave-delay) both;
+  }
+  .game[data-phase="lost"][data-loss-style="afloat"] .loss-wave-first {
+    --wave-start: .94;
+    --wave-end: 1.54;
+    --wave-delay: .12s;
+    --wave-length: 1.85s;
+  }
+  .game[data-phase="lost"][data-loss-style="afloat"] .loss-wave-second {
+    --wave-start: .82;
+    --wave-end: 1.40;
+    --wave-delay: .43s;
+    --wave-length: 1.98s;
+  }
 }
 @keyframes pond-float {
   0%, 100% { transform: translate(-.6%, .35%) rotate(-.75deg); }
@@ -660,6 +686,22 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   96% { transform: translateY(4%) scale(.27); opacity: .44; }
   100% { transform: translateY(4.6%) scale(.12); opacity: 0; }
 }
+@keyframes loss-afloat-rock {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  27% { transform: translate(-1.15%, .8%) rotate(-2.3deg); }
+  59% { transform: translate(.47%, -.25%) rotate(.82deg); }
+}
+@keyframes loss-afloat-relax {
+  from { transform: translate(0, 0) rotate(0) scale(1); }
+  37% {
+    transform: translate(calc(-.54 * var(--out-x)), calc(-.54 * var(--out-y)))
+      rotate(calc(.66 * var(--sway-turn))) scale(.977);
+  }
+  to {
+    transform: translate(calc(-.19 * var(--out-x)), calc(-.19 * var(--out-y)))
+      rotate(calc(.22 * var(--sway-turn))) scale(.993);
+  }
+}
 @keyframes loss-wave-out {
   0% {
     transform: translateY(0) scale(var(--wave-start));
@@ -668,7 +710,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   }
   22% {
     transform: translateY(.8%) scale(calc(var(--wave-start) + .41 * (var(--wave-end) - var(--wave-start))));
-    opacity: .58;
+    opacity: var(--wave-peak, .58);
     animation-timing-function: cubic-bezier(.24, .50, .37, 1);
   }
   100% { transform: translateY(2.2%) scale(var(--wave-end)); opacity: 0; }
