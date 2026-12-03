@@ -494,8 +494,8 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .game[data-phase="lost"] .bloom-light { opacity: 0; }
 .game[data-phase="lost"] .water-contact { opacity: .83; }
 .game[data-phase="lost"][data-loss-style="afloat"] .botanical {
-  filter: grayscale(0) drop-shadow(0 2px 2px #01271f85) brightness(.88);
-  transition-duration: 2.4s;
+  filter: grayscale(0) drop-shadow(0 2px 2px #01271f85) brightness(.91);
+  transition-duration: 3.8s;
 }
 .game[data-phase="lost"][data-loss-style="afloat"]
   :is(.corolla, .inner-petal, .stamens, .petal:not(.torn) + .petal-art)::after {
@@ -504,19 +504,11 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   inset: 0;
   pointer-events: none;
   background: var(--piece-image) center / 100% 100% no-repeat;
-  filter: url("#loss-ink-palette") brightness(.81) saturate(.9);
-  mask-image: radial-gradient(circle closest-side, #000 67%, #000c 82%, #0004 95%, transparent);
+  filter: grayscale(.94) brightness(.89);
+  mask-image: radial-gradient(circle closest-side, #000 49%, #000d 64%, #0007 79%, #0002 93%, transparent);
   mask-position: center;
   mask-repeat: no-repeat;
-  mask-size: 238% 238%;
-}
-.game[data-phase="lost"][data-loss-style="afloat"] .water-contact::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse, #44327144, #65439928 35%, transparent 70%);
-  opacity: .28;
+  mask-size: 242% 242%;
 }
 .game[data-phase="won"] .bloom-light::after { opacity: 1; }
 .game[data-phase="won"] .botanical {
@@ -556,20 +548,17 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   }
   .game[data-phase="lost"][data-loss-style="sink"] .loss-depth { animation: loss-submerge .97s 2.38s both; }
   .game[data-phase="lost"][data-loss-style="afloat"] .botanical {
-    animation: loss-afloat-rock 1.55s ease-in-out both;
+    animation: loss-afloat-rock 2s ease-in-out both;
   }
   .game[data-phase="lost"][data-loss-style="afloat"] .petal:not(.torn) + .petal-art {
-    animation: loss-afloat-relax 1.9s ease-out both;
+    animation: loss-afloat-relax 2.5s ease-in-out both;
   }
   .game[data-phase="lost"][data-loss-style="afloat"]
     :is(.corolla, .inner-petal, .stamens, .petal:not(.torn) + .petal-art)::after {
-    animation: loss-ink-spread 2.65s both;
-  }
-  .game[data-phase="lost"][data-loss-style="afloat"] .water-contact::after {
-    animation: loss-ink-reflection 2.7s ease-out both;
+    animation: loss-color-fade 3.8s linear both;
   }
   .game[data-phase="lost"][data-loss-style="afloat"] :is(.loss-wave-first, .loss-wave-second) {
-    --wave-peak: .31;
+    --wave-peak: .24;
     animation: loss-wave-out var(--wave-length) var(--wave-delay) both;
   }
   .game[data-phase="lost"][data-loss-style="afloat"] .loss-wave-first {
@@ -716,8 +705,8 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 @keyframes loss-afloat-rock {
   0%, 100% { transform: translate(0, 0) rotate(0); }
-  27% { transform: translate(-1.15%, .8%) rotate(-2.3deg); }
-  59% { transform: translate(.47%, -.25%) rotate(.82deg); }
+  38% { transform: translate(-.66%, .5%) rotate(-1.2deg); }
+  72% { transform: translate(.24%, -.14%) rotate(.28deg); }
 }
 @keyframes loss-afloat-relax {
   from { transform: translate(0, 0) rotate(0) scale(1); }
@@ -730,25 +719,11 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
       rotate(calc(.22 * var(--sway-turn))) scale(.993);
   }
 }
-@keyframes loss-ink-spread {
-  0% {
-    mask-size: 2% 2%;
-    opacity: 0;
-    filter: url("#loss-ink-palette") brightness(1.24) saturate(1.18);
-    animation-timing-function: ease-out;
-  }
-  14% { mask-size: 28% 28%; opacity: 1; }
-  48% {
-    mask-size: 101% 101%;
-    filter: url("#loss-ink-palette") brightness(1.08) saturate(1.06);
-  }
-  78%, 100% { mask-size: 238% 238%; opacity: 1; }
-  100% { filter: url("#loss-ink-palette") brightness(.81) saturate(.9); }
-}
-@keyframes loss-ink-reflection {
-  0% { opacity: 0; transform: scale(.42); }
-  46% { opacity: .84; }
-  100% { opacity: .28; transform: scale(1); }
+@keyframes loss-color-fade {
+  0% { mask-size: 8% 8%; opacity: 0; }
+  24% { mask-size: 46% 46%; opacity: .70; }
+  58% { mask-size: 124% 124%; opacity: .94; }
+  100% { mask-size: 242% 242%; opacity: 1; }
 }
 @keyframes loss-wave-out {
   0% {
