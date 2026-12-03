@@ -426,8 +426,8 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   clip-path: var(--heart-outline);
   pointer-events: auto;
 }
-.corolla { --piece-image: url("./assets/flower-vector.svg?v=closed-bud#corolla"); }
-.stamens { --piece-image: url("./assets/flower-vector.svg?v=closed-bud#stamens"); }
+.corolla { --piece-image: url("./assets/flower-vector.svg?v=petal-relief#corolla"); }
+.stamens { --piece-image: url("./assets/flower-vector.svg?v=petal-relief#stamens"); }
 .inner-petal { transform-origin: var(--inner-root); }
 
 .round-result {

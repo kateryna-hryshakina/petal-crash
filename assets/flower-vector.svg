@@ -2,38 +2,58 @@
   <title id="flower-title">Pink water lily, viewed from above</title>
   <style>.bloom:has(.piece:target) > .piece:not(:target) { display: none; }</style>
   <defs>
-    <path id="outer" d="M1-389C-3-392-7-386-11-383C-31-367-60-350-81-321C-108-284-111-244-94-206C-79-172-53-146-23-123C-9-113 1-103 8-107C43-131 77-167 94-208C110-246 104-283 86-316C68-348 30-371 11-384Q5-389 1-389Z"/>
-    <clipPath id="outer-clip"><use href="#outer"/></clipPath>
-    <linearGradient id="outer-pink" gradientUnits="userSpaceOnUse" x1="-8" y1="-385" x2="20" y2="-116">
-      <stop stop-color="#efd7b5"/><stop offset=".08" stop-color="#fff0d7"/>
-      <stop offset=".28" stop-color="#f3d9c8"/><stop offset=".44" stop-color="#efbbc0"/>
-      <stop offset=".59" stop-color="#ee879f"/><stop offset=".76" stop-color="#db557a"/>
-      <stop offset=".91" stop-color="#b94266"/><stop offset="1" stop-color="#81354e"/>
+    <path id="outer-a" d="M1-389C-3-390-7-385-11-381C-38-359-62-343-82-315C-101-289-105-275-104-250C-103-232-92-207-81-191C-63-164-42-140-22-123C-9-113 1-105 8-107C40-130 76-165 94-209C108-240 109-277 87-312C69-343 35-365 11-384Q6-388 1-389Z"/>
+    <path id="outer-b" d="M1-389C-5-387-10-379-18-373C-50-348-82-323-97-292C-111-266-111-244-99-217C-85-181-54-151-23-124C-9-113 1-105 8-107C43-132 78-166 93-206C109-246 108-283 87-311C70-338 44-351 25-368C16-376 7-386 1-389Z"/>
+    <path id="outer-c" d="M-1-389C-6-390-11-385-18-379C-40-359-72-349-87-323C-109-289-109-252-93-218C-81-188-61-159-22-123C-10-112 2-104 9-109C35-129 69-154 87-190C105-222 108-259 96-290C87-316 70-340 47-358C33-369 12-379-1-389Z"/>
+    <clipPath id="outer-a-clip"><use href="#outer-a"/></clipPath>
+    <clipPath id="outer-b-clip"><use href="#outer-b"/></clipPath>
+    <clipPath id="outer-c-clip"><use href="#outer-c"/></clipPath>
+    <linearGradient id="petal-pigment" gradientUnits="userSpaceOnUse" x1="-18" y1="-386" x2="18" y2="-128">
+      <stop stop-color="#c5a181"/><stop offset=".10" stop-color="#e1c3a9"/>
+      <stop offset=".24" stop-color="#f4d8c5"/><stop offset=".36" stop-color="#f1c3ba"/>
+      <stop offset=".49" stop-color="#ed9fad"/><stop offset=".64" stop-color="#e67d97"/>
+      <stop offset=".79" stop-color="#ce587a"/><stop offset=".91" stop-color="#a23e61"/>
+      <stop offset="1" stop-color="#713447"/>
     </linearGradient>
-    <radialGradient id="outer-light" gradientUnits="userSpaceOnUse" cx="-34" cy="-298" r="123" gradientTransform="translate(0 88) scale(1 1.28)">
-      <stop stop-color="#fff9e9" stop-opacity=".75"/><stop offset=".38" stop-color="#fff4df" stop-opacity=".49"/>
-      <stop offset=".73" stop-color="#ffede3" stop-opacity=".16"/><stop offset="1" stop-color="#fff1df" stop-opacity="0"/>
+    <linearGradient id="petal-crosslight" gradientUnits="userSpaceOnUse" x1="-102" y1="-260" x2="102" y2="-225">
+      <stop stop-color="#7b3f4f" stop-opacity=".37"/><stop offset=".13" stop-color="#954e5e" stop-opacity=".26"/>
+      <stop offset=".26" stop-color="#fff4d8" stop-opacity=".34"/><stop offset=".39" stop-color="#fff6df" stop-opacity=".46"/>
+      <stop offset=".54" stop-color="#fef0d7" stop-opacity=".10"/><stop offset=".65" stop-color="#9a465d" stop-opacity=".21"/>
+      <stop offset=".79" stop-color="#eac5ae" stop-opacity=".16"/><stop offset=".93" stop-color="#7d4858" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#693747" stop-opacity=".46"/>
+    </linearGradient>
+    <radialGradient id="petal-crest" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(-29 -298) rotate(-15) scale(56 106)">
+      <stop stop-color="#fff8e8" stop-opacity=".88"/><stop offset=".31" stop-color="#fff6e4" stop-opacity=".70"/>
+      <stop offset=".63" stop-color="#fff0df" stop-opacity=".34"/><stop offset="1" stop-color="#ffefdc" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="outer-shoulder" gradientUnits="userSpaceOnUse" cx="43" cy="-260" r="89" gradientTransform="translate(0 166.4) scale(1 1.64)">
-      <stop stop-color="#fff6df" stop-opacity=".39"/><stop offset=".64" stop-color="#ffd9cd" stop-opacity=".12"/>
-      <stop offset="1" stop-color="#ff8b9d" stop-opacity="0"/>
+    <radialGradient id="petal-return-light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(72 -291) rotate(-28) scale(18 72)">
+      <stop stop-color="#ffe6ce" stop-opacity=".62"/><stop offset=".47" stop-color="#ffe1ca" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ffd7ba" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="outer-side">
-      <stop stop-color="#9c4554" stop-opacity=".39"/><stop offset=".16" stop-color="#d37782" stop-opacity=".05"/>
-      <stop offset=".34" stop-color="#fff3d7" stop-opacity=".13"/><stop offset=".55" stop-color="#fcadac" stop-opacity="0"/>
-      <stop offset=".84" stop-color="#ae6271" stop-opacity=".16"/><stop offset="1" stop-color="#803f53" stop-opacity=".52"/>
+    <radialGradient id="petal-root-shadow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(6 -140) scale(112 113)">
+      <stop stop-color="#4d1736" stop-opacity=".83"/><stop offset=".43" stop-color="#62213e" stop-opacity=".47"/>
+      <stop offset=".72" stop-color="#802b4c" stop-opacity=".23"/><stop offset="1" stop-color="#8c3054" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="petal-curled-light" gradientUnits="userSpaceOnUse" x1="-61" y1="-353" x2="-79" y2="-213">
+      <stop stop-color="#fff2d2" stop-opacity=".14"/><stop offset=".26" stop-color="#fff1cc" stop-opacity=".78"/>
+      <stop offset=".51" stop-color="#f9d5bd" stop-opacity=".49"/><stop offset=".78" stop-color="#e79eaa" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#f9bdca" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="outer-edge" x1=".14" y1="0" x2=".76" y2="1">
-      <stop stop-color="#fff7e3"/><stop offset=".5" stop-color="#ffe2c8" stop-opacity=".8"/>
-      <stop offset=".8" stop-color="#fdb9bb" stop-opacity=".67"/><stop offset="1" stop-color="#c4788a" stop-opacity=".24"/>
+    <linearGradient id="petal-curled-shadow" gradientUnits="userSpaceOnUse" x1="49" y1="-368" x2="82" y2="-175">
+      <stop stop-color="#82505a" stop-opacity="0"/><stop offset=".35" stop-color="#8b495e" stop-opacity=".58"/>
+      <stop offset=".62" stop-color="#a05367" stop-opacity=".39"/><stop offset="1" stop-color="#6d354d" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="vein-light" gradientUnits="userSpaceOnUse" x1="0" y1="-385" x2="0" y2="-132">
-      <stop stop-color="#fff8dd" stop-opacity=".28"/><stop offset=".38" stop-color="#fff8e8" stop-opacity=".74"/>
-      <stop offset=".68" stop-color="#ffd7ca" stop-opacity=".66"/><stop offset="1" stop-color="#922e56" stop-opacity=".14"/>
+    <linearGradient id="petal-curled-face" gradientUnits="userSpaceOnUse" x1="53" y1="-365" x2="91" y2="-221">
+      <stop stop-color="#fff0ce" stop-opacity="0"/><stop offset=".38" stop-color="#ffe7ce" stop-opacity=".83"/>
+      <stop offset=".68" stop-color="#f0c3b8" stop-opacity=".51"/><stop offset="1" stop-color="#cf869b" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="vein-shade" gradientUnits="userSpaceOnUse" x1="0" y1="-385" x2="0" y2="-125">
-      <stop stop-color="#8e554f" stop-opacity=".06"/><stop offset=".3" stop-color="#b47972" stop-opacity=".46"/>
-      <stop offset=".72" stop-color="#aa4f67" stop-opacity=".54"/><stop offset="1" stop-color="#7d3155" stop-opacity=".06"/>
+    <linearGradient id="vein-light" gradientUnits="userSpaceOnUse" x1="0" y1="-380" x2="0" y2="-132">
+      <stop stop-color="#fff8dd" stop-opacity="0"/><stop offset=".32" stop-color="#fffbeb" stop-opacity=".62"/>
+      <stop offset=".66" stop-color="#ffe4d6" stop-opacity=".55"/><stop offset="1" stop-color="#ffd0c5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vein-shade" gradientUnits="userSpaceOnUse" x1="0" y1="-377" x2="0" y2="-125">
+      <stop stop-color="#a07664" stop-opacity="0"/><stop offset=".31" stop-color="#a27068" stop-opacity=".55"/>
+      <stop offset=".65" stop-color="#a74366" stop-opacity=".57"/><stop offset="1" stop-color="#84314e" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="dew-glass" cx=".35" cy=".31" r=".79">
       <stop stop-color="#fff8e6" stop-opacity=".71"/><stop offset=".35" stop-color="#fffbef" stop-opacity=".06"/>
@@ -49,135 +69,143 @@
       <path d="M-6-2C-6-4-4-6-1-7M2 6.5Q5.2 6 6.2 3.4" fill="none" stroke="#fffdf0" stroke-width="1.2" stroke-opacity=".83" stroke-linecap="round"/>
       <circle cx="-5" cy="-.8" r=".95" fill="#fffdf0" opacity=".72"/>
     </g>
-    <g id="outer-art">
-      <use href="#outer" fill="url(#outer-pink)" stroke="#804e5a" stroke-width="2"/>
-      <g clip-path="url(#outer-clip)">
-        <use href="#outer" fill="url(#outer-side)"/>
-        <use href="#outer" fill="url(#outer-light)"/>
-        <use href="#outer" fill="url(#outer-shoulder)"/>
-        <path d="M1-388C-9-346-13-333-15-291C-18-222-5-166 8-109C-10-150-26-235-25-281C-25-320-16-354 1-388Z" fill="#fff8df" opacity=".15"/>
-        <path d="M4-386C19-355 38-334 56-304C81-263 78-219 63-188C88-221 103-267 78-310C56-345 27-370 4-386Z" fill="#9e4b62" opacity=".11"/>
-        <path d="M-9-376C-31-355-61-323-75-285C-88-248-70-216-58-196C-93-229-105-271-83-310C-63-344-34-361-9-376Z" fill="#fff1cf" opacity=".27"/>
-        <path d="M-2.7 -387.8C-12.2 -317.5 -10.2 -219.4 -2.2 -148.3" fill="none" stroke="url(#vein-shade)" stroke-width="0.41" opacity="0.53"/>
-        <path d="M-3.9 -382.6C-14.1 -322.3 -12.2 -216.8 -2.6 -134.7" fill="none" stroke="url(#vein-light)" stroke-width="0.67" opacity="0.53"/>
-        <path d="M-5.0 -382.4C-16.0 -312.2 -14.1 -215.6 -2.9 -147.4" fill="none" stroke="url(#vein-light)" stroke-width="1.26" opacity="0.24"/>
-        <path d="M-6.2 -383.7C-17.9 -317.5 -16.1 -209.4 -3.3 -148.8" fill="none" stroke="url(#vein-shade)" stroke-width="1.28" opacity="0.46"/>
-        <path d="M-7.3 -375.6C-19.9 -320.7 -18.1 -222.2 -3.6 -144.4" fill="none" stroke="url(#vein-light)" stroke-width="0.86" opacity="0.29"/>
-        <path d="M-8.5 -381.2C-21.8 -320.5 -20.1 -228.9 -4.0 -137.2" fill="none" stroke="url(#vein-light)" stroke-width="0.57" opacity="0.30"/>
-        <path d="M-9.7 -376.3C-23.7 -315.1 -22.0 -211.5 -4.3 -135.2" fill="none" stroke="url(#vein-shade)" stroke-width="0.62" opacity="0.49"/>
-        <path d="M-10.8 -369.6C-25.7 -317.2 -24.0 -208.9 -4.7 -137.9" fill="none" stroke="url(#vein-light)" stroke-width="0.61" opacity="0.28"/>
-        <path d="M-12.0 -369.8C-27.6 -322.7 -26.0 -208.3 -5.0 -132.4" fill="none" stroke="url(#vein-light)" stroke-width="1.09" opacity="0.25"/>
-        <path d="M-13.2 -376.5C-29.5 -312.7 -28.0 -224.0 -5.3 -143.1" fill="none" stroke="url(#vein-shade)" stroke-width="0.92" opacity="0.44"/>
-        <path d="M-14.3 -371.5C-31.5 -318.8 -30.0 -215.9 -5.7 -138.6" fill="none" stroke="url(#vein-light)" stroke-width="0.96" opacity="0.33"/>
-        <path d="M-15.5 -374.9C-33.4 -323.5 -31.9 -223.0 -6.0 -138.5" fill="none" stroke="url(#vein-light)" stroke-width="0.65" opacity="0.27"/>
-        <path d="M-16.7 -364.2C-35.3 -322.7 -33.9 -209.1 -6.4 -137.5" fill="none" stroke="url(#vein-shade)" stroke-width="0.95" opacity="0.55"/>
-        <path d="M-17.8 -371.0C-37.3 -314.3 -35.9 -210.7 -6.7 -131.6" fill="none" stroke="url(#vein-light)" stroke-width="0.74" opacity="0.31"/>
-        <path d="M-19.0 -368.2C-39.2 -319.2 -37.9 -215.0 -7.1 -139.3" fill="none" stroke="url(#vein-light)" stroke-width="0.53" opacity="0.22"/>
-        <path d="M-20.1 -367.5C-41.1 -320.7 -39.8 -225.9 -7.4 -146.3" fill="none" stroke="url(#vein-shade)" stroke-width="0.69" opacity="0.50"/>
-        <path d="M-21.3 -363.1C-43.0 -314.3 -41.8 -219.3 -7.8 -130.9" fill="none" stroke="url(#vein-light)" stroke-width="1.04" opacity="0.21"/>
-        <path d="M-22.5 -361.6C-45.0 -320.9 -43.8 -224.6 -8.1 -130.9" fill="none" stroke="url(#vein-light)" stroke-width="1.24" opacity="0.40"/>
-        <path d="M-23.6 -356.5C-46.9 -323.6 -45.8 -207.2 -8.5 -139.6" fill="none" stroke="url(#vein-shade)" stroke-width="0.60" opacity="0.29"/>
-        <path d="M-24.8 -360.2C-48.8 -312.0 -47.7 -215.4 -8.8 -130.3" fill="none" stroke="url(#vein-light)" stroke-width="0.65" opacity="0.20"/>
-        <path d="M-26.0 -354.8C-50.8 -317.1 -49.7 -209.2 -9.2 -134.9" fill="none" stroke="url(#vein-light)" stroke-width="0.68" opacity="0.27"/>
-        <path d="M-27.1 -354.9C-52.7 -319.4 -51.7 -220.6 -9.5 -141.5" fill="none" stroke="url(#vein-shade)" stroke-width="0.51" opacity="0.36"/>
-        <path d="M-28.3 -352.2C-54.6 -321.3 -53.7 -209.9 -9.9 -144.5" fill="none" stroke="url(#vein-light)" stroke-width="0.73" opacity="0.35"/>
-        <path d="M-29.4 -358.2C-56.6 -316.4 -55.7 -221.2 -10.2 -143.7" fill="none" stroke="url(#vein-light)" stroke-width="0.93" opacity="0.23"/>
-        <path d="M-30.6 -356.9C-58.5 -320.1 -57.6 -209.7 -10.6 -138.4" fill="none" stroke="url(#vein-shade)" stroke-width="0.42" opacity="0.26"/>
-        <path d="M-31.8 -352.7C-60.4 -313.4 -59.6 -205.1 -10.9 -131.5" fill="none" stroke="url(#vein-light)" stroke-width="0.65" opacity="0.53"/>
-        <path d="M-32.9 -353.0C-62.3 -316.5 -61.6 -221.4 -11.3 -135.9" fill="none" stroke="url(#vein-light)" stroke-width="1.15" opacity="0.44"/>
-        <path d="M-34.1 -344.8C-64.3 -307.8 -63.6 -220.0 -11.6 -137.7" fill="none" stroke="url(#vein-shade)" stroke-width="0.51" opacity="0.27"/>
-        <path d="M-35.3 -353.4C-66.2 -315.2 -65.5 -212.8 -12.0 -132.3" fill="none" stroke="url(#vein-light)" stroke-width="0.54" opacity="0.22"/>
-        <path d="M-36.4 -351.4C-68.1 -311.2 -67.5 -201.8 -12.3 -137.0" fill="none" stroke="url(#vein-light)" stroke-width="1.13" opacity="0.45"/>
-        <path d="M-37.6 -346.1C-70.1 -311.2 -69.5 -217.3 -12.7 -138.8" fill="none" stroke="url(#vein-shade)" stroke-width="1.02" opacity="0.36"/>
-        <path d="M-38.7 -350.3C-72.0 -314.0 -71.5 -205.7 -13.0 -136.4" fill="none" stroke="url(#vein-light)" stroke-width="0.85" opacity="0.26"/>
-        <path d="M-39.9 -340.1C-73.9 -314.0 -73.4 -219.2 -13.4 -135.8" fill="none" stroke="url(#vein-light)" stroke-width="0.69" opacity="0.53"/>
-        <path d="M-41.1 -339.8C-75.9 -317.0 -75.4 -199.7 -13.7 -126.7" fill="none" stroke="url(#vein-shade)" stroke-width="0.67" opacity="0.20"/>
-        <path d="M-42.2 -346.3C-77.8 -312.1 -77.4 -214.9 -14.1 -128.1" fill="none" stroke="url(#vein-light)" stroke-width="0.71" opacity="0.42"/>
-        <path d="M-43.4 -341.8C-79.7 -310.2 -79.4 -198.5 -14.4 -127.9" fill="none" stroke="url(#vein-light)" stroke-width="0.63" opacity="0.26"/>
-        <path d="M-44.6 -341.0C-81.6 -320.0 -81.3 -201.1 -14.8 -138.9" fill="none" stroke="url(#vein-shade)" stroke-width="0.87" opacity="0.44"/>
-        <path d="M-45.7 -336.9C-83.6 -313.7 -83.3 -206.4 -15.1 -138.1" fill="none" stroke="url(#vein-light)" stroke-width="0.58" opacity="0.32"/>
-        <path d="M-46.9 -339.6C-85.5 -315.0 -85.3 -217.8 -15.5 -136.1" fill="none" stroke="url(#vein-light)" stroke-width="0.65" opacity="0.28"/>
-        <path d="M-48.0 -334.4C-87.4 -315.4 -87.3 -204.8 -15.8 -128.9" fill="none" stroke="url(#vein-shade)" stroke-width="0.92" opacity="0.25"/>
-        <path d="M-49.2 -333.7C-89.4 -310.5 -89.3 -205.9 -16.2 -126.9" fill="none" stroke="url(#vein-light)" stroke-width="0.48" opacity="0.46"/>
-        <path d="M-50.4 -331.2C-91.3 -307.5 -91.2 -212.9 -16.5 -126.1" fill="none" stroke="url(#vein-light)" stroke-width="1.15" opacity="0.34"/>
-        <path d="M-51.5 -333.0C-93.2 -307.9 -93.2 -217.9 -16.9 -131.3" fill="none" stroke="url(#vein-shade)" stroke-width="1.21" opacity="0.26"/>
-        <path d="M2.7 -380.3C12.2 -320.5 10.2 -216.5 2.2 -143.7" fill="none" stroke="url(#vein-shade)" stroke-width="0.61" opacity="0.31"/>
-        <path d="M3.9 -380.3C14.1 -320.4 12.2 -226.6 2.6 -141.0" fill="none" stroke="url(#vein-light)" stroke-width="0.38" opacity="0.22"/>
-        <path d="M5.0 -376.2C16.0 -321.6 14.1 -217.6 2.9 -134.0" fill="none" stroke="url(#vein-light)" stroke-width="1.28" opacity="0.54"/>
-        <path d="M6.2 -382.9C17.9 -318.5 16.1 -225.5 3.3 -148.5" fill="none" stroke="url(#vein-shade)" stroke-width="0.48" opacity="0.46"/>
-        <path d="M7.3 -381.2C19.9 -324.3 18.1 -213.5 3.6 -146.7" fill="none" stroke="url(#vein-light)" stroke-width="0.62" opacity="0.40"/>
-        <path d="M8.5 -376.0C21.8 -321.5 20.1 -219.6 4.0 -134.8" fill="none" stroke="url(#vein-light)" stroke-width="0.73" opacity="0.39"/>
-        <path d="M9.7 -380.0C23.7 -315.9 22.0 -221.1 4.3 -141.9" fill="none" stroke="url(#vein-shade)" stroke-width="0.43" opacity="0.51"/>
-        <path d="M10.8 -370.7C25.7 -324.7 24.0 -208.5 4.7 -135.5" fill="none" stroke="url(#vein-light)" stroke-width="1.29" opacity="0.45"/>
-        <path d="M12.0 -378.4C27.6 -324.6 26.0 -228.6 5.0 -140.2" fill="none" stroke="url(#vein-light)" stroke-width="0.45" opacity="0.30"/>
-        <path d="M13.2 -377.2C29.5 -323.2 28.0 -208.0 5.3 -142.5" fill="none" stroke="url(#vein-shade)" stroke-width="1.24" opacity="0.25"/>
-        <path d="M14.3 -372.3C31.5 -325.2 30.0 -214.3 5.7 -135.1" fill="none" stroke="url(#vein-light)" stroke-width="1.28" opacity="0.39"/>
-        <path d="M15.5 -372.1C33.4 -319.7 31.9 -224.7 6.0 -146.3" fill="none" stroke="url(#vein-light)" stroke-width="0.77" opacity="0.49"/>
-        <path d="M16.7 -371.6C35.3 -315.9 33.9 -205.9 6.4 -132.1" fill="none" stroke="url(#vein-shade)" stroke-width="1.30" opacity="0.45"/>
-        <path d="M17.8 -367.0C37.3 -315.0 35.9 -209.6 6.7 -131.7" fill="none" stroke="url(#vein-light)" stroke-width="0.69" opacity="0.55"/>
-        <path d="M19.0 -369.0C39.2 -320.6 37.9 -205.9 7.1 -132.3" fill="none" stroke="url(#vein-light)" stroke-width="1.17" opacity="0.32"/>
-        <path d="M20.1 -362.1C41.1 -314.8 39.8 -225.4 7.4 -138.3" fill="none" stroke="url(#vein-shade)" stroke-width="0.86" opacity="0.39"/>
-        <path d="M21.3 -360.0C43.0 -320.7 41.8 -212.6 7.8 -131.6" fill="none" stroke="url(#vein-light)" stroke-width="0.69" opacity="0.30"/>
-        <path d="M22.5 -361.7C45.0 -316.7 43.8 -218.0 8.1 -141.9" fill="none" stroke="url(#vein-light)" stroke-width="0.70" opacity="0.49"/>
-        <path d="M23.6 -363.9C46.9 -315.1 45.8 -206.2 8.5 -138.1" fill="none" stroke="url(#vein-shade)" stroke-width="0.60" opacity="0.35"/>
-        <path d="M24.8 -365.0C48.8 -311.9 47.7 -220.3 8.8 -144.6" fill="none" stroke="url(#vein-light)" stroke-width="0.70" opacity="0.38"/>
-        <path d="M26.0 -360.5C50.8 -321.3 49.7 -204.5 9.2 -135.8" fill="none" stroke="url(#vein-light)" stroke-width="1.22" opacity="0.29"/>
-        <path d="M27.1 -361.6C52.7 -320.9 51.7 -216.1 9.5 -131.9" fill="none" stroke="url(#vein-shade)" stroke-width="1.29" opacity="0.35"/>
-        <path d="M28.3 -361.1C54.6 -313.1 53.7 -210.6 9.9 -138.2" fill="none" stroke="url(#vein-light)" stroke-width="1.19" opacity="0.29"/>
-        <path d="M29.4 -357.5C56.6 -315.3 55.7 -215.9 10.2 -129.7" fill="none" stroke="url(#vein-light)" stroke-width="0.77" opacity="0.31"/>
-        <path d="M30.6 -352.2C58.5 -314.0 57.6 -203.6 10.6 -129.7" fill="none" stroke="url(#vein-shade)" stroke-width="0.50" opacity="0.48"/>
-        <path d="M31.8 -353.3C60.4 -318.2 59.6 -221.5 10.9 -133.5" fill="none" stroke="url(#vein-light)" stroke-width="0.53" opacity="0.49"/>
-        <path d="M32.9 -356.2C62.3 -318.8 61.6 -213.7 11.3 -135.3" fill="none" stroke="url(#vein-light)" stroke-width="1.26" opacity="0.35"/>
-        <path d="M34.1 -350.8C64.3 -321.5 63.6 -216.3 11.6 -133.6" fill="none" stroke="url(#vein-shade)" stroke-width="0.82" opacity="0.54"/>
-        <path d="M35.3 -344.3C66.2 -319.3 65.5 -210.6 12.0 -127.9" fill="none" stroke="url(#vein-light)" stroke-width="0.79" opacity="0.54"/>
-        <path d="M36.4 -347.2C68.1 -313.5 67.5 -217.1 12.3 -137.9" fill="none" stroke="url(#vein-light)" stroke-width="1.03" opacity="0.48"/>
-        <path d="M37.6 -347.9C70.1 -312.9 69.5 -212.5 12.7 -141.3" fill="none" stroke="url(#vein-shade)" stroke-width="0.76" opacity="0.45"/>
-        <path d="M38.7 -350.3C72.0 -318.6 71.5 -199.9 13.0 -133.4" fill="none" stroke="url(#vein-light)" stroke-width="0.80" opacity="0.34"/>
-        <path d="M39.9 -342.8C73.9 -311.6 73.4 -219.7 13.4 -129.3" fill="none" stroke="url(#vein-light)" stroke-width="1.09" opacity="0.33"/>
-        <path d="M41.1 -346.0C75.9 -319.7 75.4 -210.8 13.7 -139.3" fill="none" stroke="url(#vein-shade)" stroke-width="0.76" opacity="0.46"/>
-        <path d="M42.2 -340.5C77.8 -315.4 77.4 -216.5 14.1 -128.9" fill="none" stroke="url(#vein-light)" stroke-width="0.62" opacity="0.33"/>
-        <path d="M43.4 -339.8C79.7 -310.7 79.4 -206.3 14.4 -131.6" fill="none" stroke="url(#vein-light)" stroke-width="0.77" opacity="0.41"/>
-        <path d="M44.6 -334.5C81.6 -307.1 81.3 -218.2 14.8 -131.7" fill="none" stroke="url(#vein-shade)" stroke-width="0.45" opacity="0.27"/>
-        <path d="M45.7 -334.8C83.6 -314.9 83.3 -210.5 15.1 -139.4" fill="none" stroke="url(#vein-light)" stroke-width="0.85" opacity="0.24"/>
-        <path d="M46.9 -341.3C85.5 -309.3 85.3 -215.9 15.5 -125.8" fill="none" stroke="url(#vein-light)" stroke-width="1.00" opacity="0.41"/>
-        <path d="M48.0 -331.1C87.4 -318.8 87.3 -199.1 15.8 -126.4" fill="none" stroke="url(#vein-shade)" stroke-width="0.67" opacity="0.27"/>
-        <path d="M49.2 -329.8C89.4 -308.0 89.3 -211.6 16.2 -125.3" fill="none" stroke="url(#vein-light)" stroke-width="1.11" opacity="0.51"/>
-        <path d="M50.4 -329.1C91.3 -313.4 91.2 -199.6 16.5 -125.4" fill="none" stroke="url(#vein-light)" stroke-width="0.89" opacity="0.28"/>
-        <path d="M51.5 -330.7C93.2 -318.0 93.2 -203.5 16.9 -137.2" fill="none" stroke="url(#vein-shade)" stroke-width="1.29" opacity="0.41"/>
-        <path d="M1-385C-11-349-21-321-21-279C-22-218-7-159 7-112" fill="none" stroke="url(#vein-light)" stroke-width="2" opacity=".6"/>
-        <path d="M6-384C-3-351-14-321-15-278C-16-226-2-159 9-113" fill="none" stroke="url(#vein-shade)" stroke-width="1.1" opacity=".48"/>
-        <path d="M-3-385C-20-369-55-352-77-319C-90-301-100-276-98-255" fill="none" stroke="#fff8dc" stroke-opacity=".59" stroke-width="1.7"/>
-      </g>
-      <use href="#outer" fill="none" stroke="url(#outer-edge)" stroke-width="2.7" stroke-linejoin="round"/>
+    <g id="petal-surface">
+      <path d="M-112-390H113V-103H-112Z" fill="url(#petal-pigment)"/>
+      <path d="M-112-390H113V-103H-112Z" fill="url(#petal-crosslight)"/>
+      <path d="M-112-390H113V-103H-112Z" fill="url(#petal-crest)" style="opacity:var(--key-light,.85)"/>
+      <path d="M-112-390H113V-103H-112Z" fill="url(#petal-return-light)" style="opacity:var(--curl-light,.9)"/>
+      <path d="M-1-384C-14-362-25-334-30-301C-38-247-19-175-1-125C-27-178-51-239-43-298C-36-340-18-363-1-384Z" fill="#fff1d3" opacity=".16"/>
+      <path d="M-12-369C-43-344-73-312-80-278C-88-246-76-223-62-200C-90-230-104-264-89-298C-73-332-42-354-12-369Z" fill="url(#petal-curled-light)"/>
+      <path d="M12-374C42-354 70-331 85-299C96-274 95-246 77-215C87-254 78-276 67-301C51-334 30-354 12-374Z" fill="url(#petal-curled-shadow)"/>
+      <path d="M24-370C52-355 83-330 95-298C104-272 101-239 86-208C95-242 97-268 84-300C68-331 46-352 24-370Z" fill="url(#petal-curled-face)" style="opacity:var(--curl-light,.9)"/>
+      <path d="M3-386C-12-360-19-329-21-301C-26-242-7-175 3-137" fill="none" stroke="url(#vein-light)" stroke-width="1.1" opacity=".64"/>
+      <path d="M6-383C-6-354-13-326-14-302C-18-247-4-180 8-141" fill="none" stroke="url(#vein-shade)" stroke-width=".8" opacity=".47"/>
+      <path d="M-2.8 -383.6C-19.4 -333.5 -13.8 -244.2 -4.3 -137.7" fill="none" stroke="url(#vein-shade)" stroke-width="0.56" opacity="0.24"/>
+      <path d="M-4.1 -377.4C-21.8 -336.8 -16.7 -242.7 -4.8 -147.6" fill="none" stroke="url(#vein-light)" stroke-width="0.47" opacity="0.47"/>
+      <path d="M-5.5 -374.1C-24.3 -331.6 -19.6 -245.4 -5.3 -137.3" fill="none" stroke="url(#vein-light)" stroke-width="0.84" opacity="0.53"/>
+      <path d="M-6.8 -375.0C-26.7 -333.0 -22.5 -235.8 -5.7 -138.7" fill="none" stroke="url(#vein-shade)" stroke-width="0.42" opacity="0.38"/>
+      <path d="M-8.1 -372.9C-29.1 -335.4 -25.5 -238.7 -6.2 -146.8" fill="none" stroke="url(#vein-light)" stroke-width="0.67" opacity="0.40"/>
+      <path d="M-9.5 -373.5C-31.6 -327.9 -28.4 -233.7 -6.7 -140.9" fill="none" stroke="url(#vein-light)" stroke-width="0.67" opacity="0.52"/>
+      <path d="M-10.8 -367.8C-34.0 -330.1 -31.3 -237.1 -7.2 -142.2" fill="none" stroke="url(#vein-shade)" stroke-width="0.59" opacity="0.44"/>
+      <path d="M-12.1 -371.8C-36.4 -325.2 -34.2 -244.7 -7.7 -143.9" fill="none" stroke="url(#vein-light)" stroke-width="0.79" opacity="0.46"/>
+      <path d="M-13.5 -362.6C-38.8 -320.7 -37.2 -240.4 -8.1 -136.2" fill="none" stroke="url(#vein-light)" stroke-width="0.39" opacity="0.31"/>
+      <path d="M-14.8 -364.8C-41.3 -327.0 -40.1 -229.2 -8.6 -147.0" fill="none" stroke="url(#vein-shade)" stroke-width="0.39" opacity="0.44"/>
+      <path d="M-16.1 -362.7C-43.7 -330.3 -43.0 -242.0 -9.1 -133.7" fill="none" stroke="url(#vein-light)" stroke-width="0.78" opacity="0.35"/>
+      <path d="M-17.5 -359.9C-46.1 -327.4 -45.9 -232.1 -9.6 -144.4" fill="none" stroke="url(#vein-light)" stroke-width="0.43" opacity="0.41"/>
+      <path d="M-18.8 -361.1C-48.6 -316.7 -48.9 -236.4 -10.1 -139.3" fill="none" stroke="url(#vein-shade)" stroke-width="0.81" opacity="0.33"/>
+      <path d="M-20.1 -356.0C-51.0 -322.6 -51.8 -228.8 -10.5 -144.5" fill="none" stroke="url(#vein-light)" stroke-width="0.66" opacity="0.25"/>
+      <path d="M-21.5 -358.2C-53.4 -326.3 -54.7 -225.8 -11.0 -143.1" fill="none" stroke="url(#vein-light)" stroke-width="0.42" opacity="0.43"/>
+      <path d="M-22.8 -350.7C-55.8 -317.3 -57.6 -235.9 -11.5 -143.9" fill="none" stroke="url(#vein-shade)" stroke-width="0.64" opacity="0.41"/>
+      <path d="M-24.1 -345.6C-58.3 -323.3 -60.6 -233.5 -12.0 -141.3" fill="none" stroke="url(#vein-light)" stroke-width="0.77" opacity="0.44"/>
+      <path d="M-25.5 -352.4C-60.7 -320.5 -63.5 -233.9 -12.5 -144.6" fill="none" stroke="url(#vein-light)" stroke-width="0.40" opacity="0.46"/>
+      <path d="M-26.8 -348.9C-63.1 -317.3 -66.4 -224.9 -13.0 -138.3" fill="none" stroke="url(#vein-shade)" stroke-width="0.59" opacity="0.29"/>
+      <path d="M-28.1 -339.6C-65.6 -313.4 -69.3 -227.9 -13.4 -143.4" fill="none" stroke="url(#vein-light)" stroke-width="0.68" opacity="0.51"/>
+      <path d="M-29.5 -344.4C-68.0 -312.2 -72.3 -222.6 -13.9 -143.6" fill="none" stroke="url(#vein-light)" stroke-width="0.76" opacity="0.48"/>
+      <path d="M-30.8 -343.7C-70.4 -312.4 -75.2 -217.7 -14.4 -150.2" fill="none" stroke="url(#vein-shade)" stroke-width="0.82" opacity="0.46"/>
+      <path d="M-32.1 -333.7C-72.8 -317.5 -78.1 -226.5 -14.9 -139.0" fill="none" stroke="url(#vein-light)" stroke-width="0.73" opacity="0.38"/>
+      <path d="M-33.5 -334.4C-75.3 -317.7 -81.1 -218.4 -15.4 -137.2" fill="none" stroke="url(#vein-light)" stroke-width="0.53" opacity="0.34"/>
+      <path d="M-34.8 -331.1C-77.7 -309.6 -84.0 -223.9 -15.8 -137.3" fill="none" stroke="url(#vein-shade)" stroke-width="0.51" opacity="0.25"/>
+      <path d="M-36.1 -332.2C-80.1 -305.8 -86.9 -219.1 -16.3 -139.3" fill="none" stroke="url(#vein-light)" stroke-width="0.51" opacity="0.45"/>
+      <path d="M-37.5 -330.8C-82.6 -306.5 -89.8 -221.6 -16.8 -150.3" fill="none" stroke="url(#vein-light)" stroke-width="0.80" opacity="0.31"/>
+      <path d="M-21 -305Q-33 -293 -39 -270" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.22"/>
+      <path d="M-25 -297Q-37 -285 -43 -262" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.24"/>
+      <path d="M-29 -289Q-41 -277 -47 -254" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.24"/>
+      <path d="M-33 -281Q-45 -269 -51 -246" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.28"/>
+      <path d="M-37 -273Q-49 -261 -55 -238" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.24"/>
+      <path d="M-41 -265Q-53 -253 -59 -230" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.21"/>
+      <path d="M-45 -257Q-57 -245 -63 -222" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.35"/>
+      <path d="M-49 -249Q-61 -237 -67 -214" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.21"/>
+      <path d="M-53 -241Q-65 -229 -71 -206" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.32"/>
+      <path d="M2.8 -383.9C3.4 -338.8 13.8 -237.8 4.3 -148.0" fill="none" stroke="url(#vein-shade)" stroke-width="0.83" opacity="0.47"/>
+      <path d="M4.1 -380.4C5.8 -330.5 16.7 -251.3 4.8 -133.5" fill="none" stroke="url(#vein-light)" stroke-width="0.76" opacity="0.26"/>
+      <path d="M5.5 -378.8C8.3 -328.9 19.6 -249.7 5.3 -143.9" fill="none" stroke="url(#vein-light)" stroke-width="0.62" opacity="0.31"/>
+      <path d="M6.8 -371.5C10.7 -323.9 22.5 -240.3 5.7 -138.6" fill="none" stroke="url(#vein-shade)" stroke-width="0.46" opacity="0.30"/>
+      <path d="M8.1 -377.7C13.1 -326.0 25.5 -234.9 6.2 -140.3" fill="none" stroke="url(#vein-light)" stroke-width="0.76" opacity="0.31"/>
+      <path d="M9.5 -373.7C15.6 -325.6 28.4 -238.0 6.7 -136.0" fill="none" stroke="url(#vein-light)" stroke-width="0.66" opacity="0.39"/>
+      <path d="M10.8 -368.2C18.0 -325.9 31.3 -236.3 7.2 -132.2" fill="none" stroke="url(#vein-shade)" stroke-width="0.41" opacity="0.47"/>
+      <path d="M12.1 -367.4C20.4 -320.1 34.2 -235.6 7.7 -144.2" fill="none" stroke="url(#vein-light)" stroke-width="0.73" opacity="0.39"/>
+      <path d="M13.5 -363.2C22.8 -332.2 37.2 -245.0 8.1 -142.2" fill="none" stroke="url(#vein-light)" stroke-width="0.50" opacity="0.30"/>
+      <path d="M14.8 -363.0C25.3 -322.8 40.1 -232.7 8.6 -142.6" fill="none" stroke="url(#vein-shade)" stroke-width="0.52" opacity="0.26"/>
+      <path d="M16.1 -361.7C27.7 -325.0 43.0 -241.2 9.1 -139.0" fill="none" stroke="url(#vein-light)" stroke-width="0.47" opacity="0.29"/>
+      <path d="M17.5 -356.8C30.1 -316.3 45.9 -230.7 9.6 -144.3" fill="none" stroke="url(#vein-light)" stroke-width="0.50" opacity="0.51"/>
+      <path d="M18.8 -357.7C32.6 -319.4 48.9 -237.0 10.1 -145.4" fill="none" stroke="url(#vein-shade)" stroke-width="0.42" opacity="0.28"/>
+      <path d="M20.1 -355.4C35.0 -326.3 51.8 -229.8 10.5 -147.2" fill="none" stroke="url(#vein-light)" stroke-width="0.56" opacity="0.45"/>
+      <path d="M21.5 -353.0C37.4 -319.4 54.7 -239.4 11.0 -147.2" fill="none" stroke="url(#vein-light)" stroke-width="0.78" opacity="0.50"/>
+      <path d="M22.8 -353.8C39.8 -326.9 57.6 -224.6 11.5 -135.9" fill="none" stroke="url(#vein-shade)" stroke-width="0.62" opacity="0.35"/>
+      <path d="M24.1 -348.7C42.3 -321.4 60.6 -229.5 12.0 -146.2" fill="none" stroke="url(#vein-light)" stroke-width="0.80" opacity="0.33"/>
+      <path d="M25.5 -348.7C44.7 -323.8 63.5 -233.1 12.5 -133.9" fill="none" stroke="url(#vein-light)" stroke-width="0.79" opacity="0.51"/>
+      <path d="M26.8 -347.9C47.1 -313.5 66.4 -220.5 13.0 -139.2" fill="none" stroke="url(#vein-shade)" stroke-width="0.54" opacity="0.44"/>
+      <path d="M28.1 -344.7C49.6 -318.4 69.3 -235.1 13.4 -134.6" fill="none" stroke="url(#vein-light)" stroke-width="0.61" opacity="0.37"/>
+      <path d="M29.5 -338.6C52.0 -319.4 72.3 -224.3 13.9 -135.3" fill="none" stroke="url(#vein-light)" stroke-width="0.51" opacity="0.41"/>
+      <path d="M30.8 -336.7C54.4 -314.6 75.2 -218.5 14.4 -137.5" fill="none" stroke="url(#vein-shade)" stroke-width="0.54" opacity="0.40"/>
+      <path d="M32.1 -335.2C56.8 -313.7 78.1 -230.8 14.9 -146.1" fill="none" stroke="url(#vein-light)" stroke-width="0.64" opacity="0.29"/>
+      <path d="M33.5 -337.7C59.3 -314.2 81.1 -228.3 15.4 -134.2" fill="none" stroke="url(#vein-light)" stroke-width="0.63" opacity="0.44"/>
+      <path d="M34.8 -336.2C61.7 -311.4 84.0 -222.7 15.8 -135.5" fill="none" stroke="url(#vein-shade)" stroke-width="0.79" opacity="0.42"/>
+      <path d="M36.1 -333.6C64.1 -312.2 86.9 -219.3 16.3 -137.7" fill="none" stroke="url(#vein-light)" stroke-width="0.79" opacity="0.34"/>
+      <path d="M37.5 -334.6C66.6 -314.1 89.8 -221.6 16.8 -141.1" fill="none" stroke="url(#vein-light)" stroke-width="0.46" opacity="0.35"/>
+      <path d="M21 -305Q33 -293 39 -270" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.27"/>
+      <path d="M25 -297Q37 -285 43 -262" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.37"/>
+      <path d="M29 -289Q41 -277 47 -254" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.29"/>
+      <path d="M33 -281Q45 -269 51 -246" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.26"/>
+      <path d="M37 -273Q49 -261 55 -238" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.37"/>
+      <path d="M41 -265Q53 -253 59 -230" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.31"/>
+      <path d="M45 -257Q57 -245 63 -222" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.37"/>
+      <path d="M49 -249Q61 -237 67 -214" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.31"/>
+      <path d="M53 -241Q65 -229 71 -206" fill="none" stroke="url(#vein-light)" stroke-width=".55" opacity="0.17"/>
+      <path d="M-112-390H113V-103H-112Z" fill="url(#petal-root-shadow)"/>
     </g>
-    <path id="inner-wide" d="M0-207C-9-195-20-187-38-173C-61-155-74-124-67-104C-57-72-33-55-9-43Q0-38 10-44C42-58 64-78 68-110C71-139 55-162 36-177Q13-193 0-207Z"/>
-    <path id="inner-upright" d="M-1-150C-14-139-23-130-35-115C-53-93-47-68-33-48C-23-34-11-27 0-22C17-29 33-41 43-62C52-83 44-104 28-122Q7-143-1-150Z"/>
-    <linearGradient id="inner-blush" x1=".19" y1="0" x2=".8" y2="1">
-      <stop stop-color="#fff1d9"/><stop offset=".2" stop-color="#ffd9c3"/><stop offset=".47" stop-color="#f5b9aa"/>
-      <stop offset=".7" stop-color="#e48292"/><stop offset=".87" stop-color="#ae4b6a"/><stop offset="1" stop-color="#772847"/>
+    <g id="outer-art-a" clip-path="url(#outer-a-clip)"><use href="#petal-surface"/></g>
+    <g id="outer-art-b" clip-path="url(#outer-b-clip)"><use href="#petal-surface" transform="scale(-1 1)"/></g>
+    <g id="outer-art-c" clip-path="url(#outer-c-clip)"><use href="#petal-surface"/></g>
+    <path id="inner-wide" d="M0-207C-4-208-8-198-16-192C-32-179-49-177-61-155C-73-137-74-122-66-102C-55-75-35-57-9-43Q0-38 10-44C43-59 62-83 66-110C70-138 54-165 36-177C24-185 13-188 5-202Q2-207 0-207Z"/>
+    <path id="inner-upright" d="M-1-150C-5-150-10-142-18-136C-34-124-47-114-48-95C-50-74-43-59-31-46C-22-35-11-27 0-22C17-29 32-41 41-62C50-82 45-104 30-121C20-132 7-137 2-146Q0-150-1-150Z"/>
+    <clipPath id="wide-inner-clip"><use href="#inner-wide"/></clipPath>
+    <clipPath id="short-inner-clip"><use href="#inner-upright"/></clipPath>
+    <linearGradient id="inner-blush" x1=".20" y1="0" x2=".78" y2="1">
+      <stop stop-color="#f9e5cb"/><stop offset=".21" stop-color="#ffcfc1"/><stop offset=".43" stop-color="#eea1a7"/>
+      <stop offset=".65" stop-color="#d16887"/><stop offset=".83" stop-color="#aa4a6b"/><stop offset="1" stop-color="#702840"/>
     </linearGradient>
     <linearGradient id="inner-apricot" x1=".21" y1="0" x2=".75" y2="1">
-      <stop stop-color="#fff0dc"/><stop offset=".23" stop-color="#ffd8b3"/><stop offset=".54" stop-color="#efab94"/>
-      <stop offset=".76" stop-color="#dc7f82"/><stop offset="1" stop-color="#a74752"/>
+      <stop stop-color="#ffe5bf"/><stop offset=".23" stop-color="#ffc9ac"/><stop offset=".49" stop-color="#edaa92"/>
+      <stop offset=".73" stop-color="#d9807b"/><stop offset="1" stop-color="#975053"/>
     </linearGradient>
     <linearGradient id="inner-satin">
-      <stop stop-color="#9b4c5e" stop-opacity=".4"/><stop offset=".25" stop-color="#fff1d5" stop-opacity=".19"/>
-      <stop offset=".45" stop-color="#fff5e3" stop-opacity=".48"/><stop offset=".79" stop-color="#ef9b94" stop-opacity=".12"/>
-      <stop offset="1" stop-color="#9f5062" stop-opacity=".49"/>
+      <stop stop-color="#71374b" stop-opacity=".44"/><stop offset=".19" stop-color="#f1aaaa" stop-opacity=".1"/>
+      <stop offset=".34" stop-color="#fff1db" stop-opacity=".58"/><stop offset=".49" stop-color="#fff4db" stop-opacity=".32"/>
+      <stop offset=".65" stop-color="#a05068" stop-opacity=".24"/><stop offset=".86" stop-color="#ffe0cd" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#9d495e" stop-opacity=".44"/>
+    </linearGradient>
+    <radialGradient id="inner-tuck" cx=".49" cy=".64" r=".56">
+      <stop stop-color="#69283c" stop-opacity=".66"/><stop offset=".58" stop-color="#923e57" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#b1586b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="inner-lip" gradientUnits="userSpaceOnUse" x1="5" y1="-198" x2="62" y2="-93">
+      <stop stop-color="#fff1d8" stop-opacity=".16"/><stop offset=".39" stop-color="#ffe7d6" stop-opacity=".72"/>
+      <stop offset=".69" stop-color="#ffc5b4" stop-opacity=".39"/><stop offset="1" stop-color="#d47f86" stop-opacity="0"/>
     </linearGradient>
     <g id="broad-inner">
-      <use href="#inner-wide" fill="url(#inner-blush)" stroke="#ffe7ce" stroke-width="1.85" stroke-opacity=".81"/>
-      <use href="#inner-wide" fill="url(#inner-satin)"/>
-      <path d="M0-202C-24-174-41-152-48-127C-56-95-39-66-17-50M1-196C-13-166-22-147-25-116C-29-89-21-65-11-48M3-199C12-169 34-149 38-120C43-90 25-62 14-46" fill="none" stroke="#fff0dd" stroke-opacity=".29" stroke-width="1.4"/>
-      <path d="M-66-107C-54-87-34-76-14-69C6-62 40-65 61-86C53-69 34-51 10-44Q0-38-9-43C-35-55-56-74-66-107Z" fill="#a64464" opacity=".32"/>
+      <use href="#inner-wide" transform="translate(3 5)" fill="url(#inner-tuck)"/>
+      <g clip-path="url(#wide-inner-clip)">
+        <use href="#inner-wide" fill="url(#inner-blush)"/>
+        <use href="#inner-wide" fill="url(#inner-satin)"/>
+        <path d="M2-202C18-188 39-181 54-160C66-143 69-126 64-107C61-132 56-147 41-162C24-180 13-186 2-202Z" fill="url(#inner-lip)"/>
+        <path d="M-68-110C-46-77-20-69 4-69C27-69 49-80 60-99C54-77 36-56 10-44Q0-38-9-43C-35-55-56-75-68-110Z" fill="url(#inner-tuck)"/>
+        <path d="M-3-196C-21-180-39-162-47-137C-57-106-41-77-24-58M2-193C-15-166-28-141-28-117C-28-94-20-71-11-52M7-194C15-172 35-148 40-124C45-99 33-72 16-53" fill="none" stroke="#fff1dc" stroke-opacity=".25" stroke-width=".85"/>
+        <path d="M-6-198C-21-179-43-173-54-154" fill="none" stroke="#fff0da" stroke-width="1.2" stroke-opacity=".46"/>
+      </g>
     </g>
     <g id="short-inner">
-      <use href="#inner-upright" fill="url(#inner-apricot)" stroke="#ffe6cb" stroke-width="1.55" stroke-opacity=".88"/>
-      <use href="#inner-upright" fill="url(#inner-satin)"/>
-      <path d="M-1-147C-12-128-22-110-23-92C-25-69-14-44-3-28M1-143C10-120 23-100 25-82C26-60 14-42 5-29" fill="none" stroke="#fff6df" stroke-width="1.1" opacity=".36"/>
+      <use href="#inner-upright" transform="translate(2 4)" fill="url(#inner-tuck)"/>
+      <g clip-path="url(#short-inner-clip)">
+        <use href="#inner-upright" fill="url(#inner-apricot)"/>
+        <use href="#inner-upright" fill="url(#inner-satin)"/>
+        <path d="M-46-87C-32-60-3-50 30-66C24-48 13-34 0-22C-22-35-41-55-46-87Z" fill="url(#inner-tuck)"/>
+        <path d="M0-147C11-135 28-132 38-113C45-102 45-96 44-86C41-108 31-116 23-124C14-131 7-137 0-147Z" fill="#ffebd0" opacity=".49"/>
+        <path d="M-1-145C-11-128-22-110-23-92C-25-69-14-44-3-28M1-141C10-120 23-100 25-82C26-60 14-42 5-29" fill="none" stroke="#fff1d8" stroke-width=".75" opacity=".34"/>
+      </g>
     </g>
     <radialGradient id="anther-base" cx=".38" cy=".31" r=".66">
-      <stop stop-color="#ffcf52"/><stop offset=".48" stop-color="#eaa62e"/><stop offset=".78" stop-color="#ba6419"/><stop offset="1" stop-color="#763b13"/>
+      <stop stop-color="#ffdf75"/><stop offset=".38" stop-color="#f3b739"/><stop offset=".69" stop-color="#ce8118"/><stop offset=".88" stop-color="#9f5115"/><stop offset="1" stop-color="#703712"/>
     </radialGradient>
     <linearGradient id="filament" gradientUnits="userSpaceOnUse" x1="0" y1="-86" x2="0" y2="-26">
       <stop stop-color="#fff0a3"/><stop offset=".29" stop-color="#ffcf49"/><stop offset=".61" stop-color="#e89719"/><stop offset="1" stop-color="#a95713"/>
@@ -187,8 +215,8 @@
     </radialGradient>
   </defs>
   <g class="bloom" transform="translate(470 803)">
-    <g class="piece" id="petal-1" transform="rotate(0) scale(1 1)">
-      <use href="#outer-art"/>
+    <g class="piece" id="petal-1" transform="rotate(0) scale(1 1)" style="--key-light:.95;--curl-light:.94">
+      <use href="#outer-art-a"/>
       <use href="#dew" transform="translate(54.9 -198.9) rotate(1) scale(0.14)" opacity="0.71"/>
       <use href="#dew" transform="translate(41.7 -289.8) rotate(10) scale(1.18)" opacity="0.70"/>
       <use href="#dew" transform="translate(-61.3 -208.9) rotate(19) scale(0.25)" opacity="0.57"/>
@@ -202,8 +230,8 @@
       <use href="#dew" transform="translate(37.5 -283.8) rotate(-7) scale(0.31)" opacity="0.71"/>
       <use href="#dew" transform="translate(-50.5 -263.2) rotate(10) scale(0.34)" opacity="0.63"/>
     </g>
-    <g class="piece" id="petal-2" transform="rotate(45.7) scale(0.99 1.023)">
-      <use href="#outer-art"/>
+    <g class="piece" id="petal-2" transform="rotate(45.7) scale(0.99 1.023)" style="--key-light:.83;--curl-light:1">
+      <use href="#outer-art-b"/>
       <use href="#dew" transform="translate(40.2 -291.7) rotate(-25) scale(0.37)" opacity="0.62"/>
       <use href="#dew" transform="translate(30.4 -296.9) rotate(36) scale(1.26)" opacity="0.78"/>
       <use href="#dew" transform="translate(47.3 -209.4) rotate(-36) scale(0.30)" opacity="0.70"/>
@@ -217,8 +245,8 @@
       <use href="#dew" transform="translate(1.8 -231.0) rotate(-22) scale(0.47)" opacity="0.55"/>
       <use href="#dew" transform="translate(27.0 -308.5) rotate(21) scale(0.46)" opacity="0.86"/>
     </g>
-    <g class="piece" id="petal-3" transform="rotate(90.7) scale(1.02 1.055)">
-      <use href="#outer-art"/>
+    <g class="piece" id="petal-3" transform="rotate(90.7) scale(1.02 1.055)" style="--key-light:.65;--curl-light:.82">
+      <use href="#outer-art-c"/>
       <use href="#dew" transform="translate(-40.3 -323.8) rotate(12) scale(0.48)" opacity="0.57"/>
       <use href="#dew" transform="translate(35.4 -318.7) rotate(40) scale(1.10)" opacity="0.72"/>
       <use href="#dew" transform="translate(-30.0 -324.4) rotate(32) scale(0.15)" opacity="0.57"/>
@@ -232,8 +260,8 @@
       <use href="#dew" transform="translate(-37.6 -203.4) rotate(-40) scale(0.38)" opacity="0.67"/>
       <use href="#dew" transform="translate(-28.1 -233.1) rotate(-34) scale(0.40)" opacity="0.58"/>
     </g>
-    <g class="piece" id="petal-4" transform="rotate(134.5) scale(0.99 1.027)">
-      <use href="#outer-art"/>
+    <g class="piece" id="petal-4" transform="rotate(134.5) scale(0.99 1.027)" style="--key-light:.55;--curl-light:.63">
+      <use href="#outer-art-a"/>
       <use href="#dew" transform="translate(-18.9 -314.6) rotate(-2) scale(0.22)" opacity="0.88"/>
       <use href="#dew" transform="translate(-43.9 -300.9) rotate(13) scale(1.18)" opacity="0.86"/>
       <use href="#dew" transform="translate(56.8 -189.3) rotate(25) scale(0.16)" opacity="0.57"/>
@@ -247,8 +275,8 @@
       <use href="#dew" transform="translate(-42.8 -295.5) rotate(19) scale(0.37)" opacity="0.71"/>
       <use href="#dew" transform="translate(61.8 -217.5) rotate(40) scale(0.40)" opacity="0.74"/>
     </g>
-    <g class="piece" id="petal-5" transform="rotate(180) scale(1.01 1)">
-      <use href="#outer-art"/>
+    <g class="piece" id="petal-5" transform="rotate(180) scale(1.01 1)" style="--key-light:.69;--curl-light:.79">
+      <use href="#outer-art-c"/>
       <use href="#dew" transform="translate(39.5 -217.3) rotate(-8) scale(0.18)" opacity="0.63"/>
       <use href="#dew" transform="translate(30.6 -295.6) rotate(24) scale(1.01)" opacity="0.70"/>
       <use href="#dew" transform="translate(5.4 -239.5) rotate(1) scale(0.41)" opacity="0.65"/>
@@ -262,8 +290,8 @@
       <use href="#dew" transform="translate(-32.7 -275.5) rotate(33) scale(0.26)" opacity="0.65"/>
       <use href="#dew" transform="translate(-30.8 -224.0) rotate(7) scale(0.44)" opacity="0.70"/>
     </g>
-    <g class="piece" id="petal-6" transform="rotate(226.2) scale(1.01 1.046)">
-      <use href="#outer-art"/>
+    <g class="piece" id="petal-6" transform="rotate(226.2) scale(1.01 1.046)" style="--key-light:.89;--curl-light:.86">
+      <use href="#outer-art-b"/>
       <use href="#dew" transform="translate(12.2 -308.0) rotate(-2) scale(0.17)" opacity="0.78"/>
       <use href="#dew" transform="translate(38.1 -303.9) rotate(36) scale(1.01)" opacity="0.75"/>
       <use href="#dew" transform="translate(-68.8 -280.3) rotate(-19) scale(0.25)" opacity="0.73"/>
@@ -277,8 +305,8 @@
       <use href="#dew" transform="translate(-19.0 -310.6) rotate(7) scale(0.26)" opacity="0.71"/>
       <use href="#dew" transform="translate(53.3 -265.9) rotate(17) scale(0.28)" opacity="0.85"/>
     </g>
-    <g class="piece" id="petal-7" transform="rotate(269.4) scale(0.98 1.066)">
-      <use href="#outer-art"/>
+    <g class="piece" id="petal-7" transform="rotate(269.4) scale(0.98 1.066)" style="--key-light:1;--curl-light:.76">
+      <use href="#outer-art-a"/>
       <use href="#dew" transform="translate(38.8 -323.7) rotate(34) scale(0.18)" opacity="0.78"/>
       <use href="#dew" transform="translate(41.3 -284.8) rotate(-19) scale(1.45)" opacity="0.82"/>
       <use href="#dew" transform="translate(17.3 -248.1) rotate(19) scale(0.17)" opacity="0.80"/>
@@ -292,8 +320,8 @@
       <use href="#dew" transform="translate(-61.0 -257.5) rotate(15) scale(0.45)" opacity="0.62"/>
       <use href="#dew" transform="translate(-53.4 -288.8) rotate(-7) scale(0.18)" opacity="0.87"/>
     </g>
-    <g class="piece" id="petal-8" transform="rotate(312.5) scale(0.99 1.042)">
-      <use href="#outer-art"/>
+    <g class="piece" id="petal-8" transform="rotate(312.5) scale(0.99 1.042)" style="--key-light:1;--curl-light:.98">
+      <use href="#outer-art-c"/>
       <use href="#dew" transform="translate(-67.9 -283.1) rotate(28) scale(0.16)" opacity="0.93"/>
       <use href="#dew" transform="translate(-42.9 -322.0) rotate(-29) scale(1.19)" opacity="0.82"/>
       <use href="#dew" transform="translate(57.9 -253.6) rotate(32) scale(0.45)" opacity="0.55"/>
@@ -308,14 +336,14 @@
       <use href="#dew" transform="translate(-16.2 -225.9) rotate(-11) scale(0.35)" opacity="0.63"/>
     </g>
     <g class="piece" id="corolla">
-      <use href="#inner-upright" transform="rotate(22.5) scale(.95 1.19)" fill="url(#inner-blush)" stroke="#f4b9b0" stroke-width="1.15"/>
-      <use href="#inner-upright" transform="rotate(67.5) scale(.95 1.19)" fill="url(#inner-blush)" stroke="#f4b9b0" stroke-width="1.15"/>
-      <use href="#inner-upright" transform="rotate(112.5) scale(.95 1.19)" fill="url(#inner-blush)" stroke="#f4b9b0" stroke-width="1.15"/>
-      <use href="#inner-upright" transform="rotate(157.5) scale(.95 1.19)" fill="url(#inner-blush)" stroke="#f4b9b0" stroke-width="1.15"/>
-      <use href="#inner-upright" transform="rotate(202.5) scale(.95 1.19)" fill="url(#inner-blush)" stroke="#f4b9b0" stroke-width="1.15"/>
-      <use href="#inner-upright" transform="rotate(247.5) scale(.95 1.19)" fill="url(#inner-blush)" stroke="#f4b9b0" stroke-width="1.15"/>
-      <use href="#inner-upright" transform="rotate(292.5) scale(.95 1.19)" fill="url(#inner-blush)" stroke="#f4b9b0" stroke-width="1.15"/>
-      <use href="#inner-upright" transform="rotate(337.5) scale(.95 1.19)" fill="url(#inner-blush)" stroke="#f4b9b0" stroke-width="1.15"/>
+      <use href="#inner-upright" transform="rotate(22.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use href="#inner-upright" transform="rotate(67.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use href="#inner-upright" transform="rotate(112.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use href="#inner-upright" transform="rotate(157.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use href="#inner-upright" transform="rotate(202.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use href="#inner-upright" transform="rotate(247.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use href="#inner-upright" transform="rotate(292.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use href="#inner-upright" transform="rotate(337.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
       <use href="#broad-inner" transform="rotate(0) scale(0.82 1.045)"/>
       <use href="#broad-inner" transform="rotate(90) scale(0.81 0.995)"/>
       <use href="#broad-inner" transform="rotate(270) scale(0.79 0.975)"/>
@@ -336,7 +364,8 @@
     <g class="piece" id="inner-9"><use href="#short-inner" transform="rotate(305) scale(0.85 0.85)"/></g>
     <g class="piece" id="inner-10"><use href="#short-inner" transform="rotate(341) scale(0.79 0.90)"/></g>
     <g class="piece" id="stamens">
-      <circle r="64" fill="#963e13" opacity=".49"/>
+      <ellipse cx="1" cy="5" rx="94" ry="87" fill="url(#inner-tuck)" opacity=".76"/>
+      <circle r="64" fill="#85410e" opacity=".75"/>
       <circle r="57" fill="url(#anther-base)"/>
       <g transform="rotate(5.6) scale(1.0)"><path d="M0.5-32C0.7-48 -5.3 -68.2 3.7 -81.2Q9.7 -88.2 5.6 -75.2" fill="none" stroke="#77370e" stroke-width="6.2" opacity=".57" stroke-linecap="round"/><path d="M0.5-32C0.7-48 -5.3 -68.2 3.7 -81.2Q9.7 -88.2 5.6 -75.2" fill="none" stroke="url(#filament)" stroke-width="4.8" stroke-linecap="round"/><ellipse cx="5.6" cy="-75.2" rx="3.0" ry="4.6" fill="url(#anther)"/></g>
       <g transform="rotate(17.5) scale(1.0)"><path d="M-0.8-32C-4.3-48 -10.3 -59.6 -1.3 -72.6Q4.7 -79.6 -4.5 -66.6" fill="none" stroke="#77370e" stroke-width="5.3" opacity=".57" stroke-linecap="round"/><path d="M-0.8-32C-4.3-48 -10.3 -59.6 -1.3 -72.6Q4.7 -79.6 -4.5 -66.6" fill="none" stroke="url(#filament)" stroke-width="3.9" stroke-linecap="round"/><ellipse cx="-4.5" cy="-66.6" rx="2.4" ry="3.7" fill="url(#anther)"/></g>

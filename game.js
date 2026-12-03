@@ -74,7 +74,7 @@ const roundResult = byId('round-result');
 const resultTitle = byId('round-result-title');
 const resultAmount = byId('round-result-amount');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const flowerArtwork = './assets/flower-vector.svg?v=closed-bud';
+const flowerArtwork = './assets/flower-vector.svg?v=petal-relief';
 const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const credits = amount => numberFormat.format(amount / unit);
 const stake = () => stakes[state.stakeIndex] * unit;
