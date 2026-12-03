@@ -62,8 +62,9 @@ const safeCount = petalGeometry.length - 1;
 const returnPercent = 99;
 const state = { balance: openingBalance, stakeIndex: 3, phase: 'ready', round: null, muted: false };
 const game = document.querySelector('.game');
-const staysAfloat = new URLSearchParams(location.search).get('loss') === 'afloat';
-game.dataset.lossStyle = staysAfloat ? 'afloat' : 'sink';
+const requestedLoss = new URLSearchParams(location.search).get('loss');
+const lossStyle = ['afloat', 'cracked'].includes(requestedLoss) ? requestedLoss : 'sink';
+game.dataset.lossStyle = lossStyle;
 const action = byId('action');
 const sound = byId('sound');
 const multiplier = byId('multiplier');
@@ -182,6 +183,52 @@ for (let i = 0; i < 10; i++) {
   petal.style.setProperty('--inner-delay', `${(1 + y) * .13}s`);
   innerPetals.append(petal);
 }
+
+if (lossStyle === 'cracked') {
+  const core = byId('fractured-core');
+  const seams = byId('medallion-seams');
+  const origin = [83, 78];
+  const spokes = [
+    [origin, [68, 57], [69, 47], [52, 39], [45, 22], [28, 0]],
+    [origin, [96, 64], [112, 68], [124, 55], [140, 54], [170, 28]],
+    [origin, [104, 86], [111, 100], [131, 98], [138, 115], [170, 121]],
+    [origin, [76, 98], [79, 108], [63, 122], [62, 144], [46, 170]],
+    [origin, [65, 82], [54, 73], [44, 78], [26, 70], [16, 74], [0, 65]],
+  ];
+  const corners = [[[170, 0]], [], [[170, 170]], [[0, 170]], [[0, 0]]];
+  const offsets = [[.3, -1.25], [1.35, -.21], [.9, 1.15], [-.75, 1.02], [-1.15, -.25]];
+  const shades = [.63, .49, .58, .44, .54];
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+
+  function addCrack(points, delay, hairline = false) {
+    for (const type of ['groove', 'light']) {
+      const crack = document.createElementNS(svgNamespace, 'path');
+      crack.setAttribute('class', `medallion-${type}${hairline ? ' medallion-hairline' : ''}`);
+      crack.setAttribute('d', 'M' + points.map(point => point.join(' ')).join('L'));
+      crack.setAttribute('pathLength', '1');
+      crack.style.setProperty('--crack-delay', `${delay}s`);
+      seams.append(crack);
+    }
+  }
+
+  spokes.forEach((spoke, i) => {
+    const neighbor = spokes[(i + 1) % spokes.length];
+    const outline = [...spoke, ...corners[i], ...neighbor.slice(1).reverse()];
+    const shard = document.createElement('span');
+    shard.className = 'medallion-piece';
+    shard.style.clipPath = `polygon(${outline.map(point => point.map(value => `${100 * value / 170}%`).join(' ')).join(', ')})`;
+    shard.style.setProperty('--shard-x', `${offsets[i][0]}%`);
+    shard.style.setProperty('--shard-y', `${offsets[i][1]}%`);
+    shard.style.setProperty('--shard-brightness', shades[i]);
+    core.insertBefore(shard, seams.ownerSVGElement);
+    addCrack(spoke, i * .085);
+  });
+  addCrack([[69, 47], [82, 42], [85, 31], [94, 27], [98, 7]], .30, true);
+  addCrack([[124, 55], [123, 42], [135, 36], [139, 22]], .38, true);
+  addCrack([[111, 100], [108, 115], [116, 129], [108, 145]], .46, true);
+  addCrack([[63, 122], [50, 116], [42, 126], [28, 125]], .51, true);
+  addCrack([[44, 78], [36, 91], [21, 92], [14, 103]], .48, true);
+}
 for (const step of [0, 2, 4, safeCount]) {
   const marker = document.createElement('span');
   marker.style.setProperty('--at', 100 * step / safeCount + '%');
@@ -245,7 +292,7 @@ function render() {
     const torn = !!round && round.safe.has(i);
     petal.disabled = !active || round.safe.has(i);
     petal.classList.toggle('torn', torn);
-    budPetals[i].hidden = staysAfloat || phase !== 'lost' || torn;
+    budPetals[i].hidden = lossStyle !== 'sink' || phase !== 'lost' || torn;
     reflections[i].classList.toggle('is-clear', torn);
   });
   waterlines.forEach(line => {

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=studio-splash">
-  <script src="./game.js?v=studio-splash" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <link rel="stylesheet" href="./game.css?v=cracked-medallion">
+  <script src="./game.js?v=cracked-medallion" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -222,6 +222,14 @@
               <span class="corolla"></span>
               <span class="inner-petals" id="inner-petals"></span>
               <span class="stamens"></span>
+              <div class="fractured-core" id="fractured-core" aria-hidden="true">
+                <svg class="medallion-cracks" viewBox="0 0 170 170" focusable="false">
+                  <defs>
+                    <clipPath id="medallion-edge"><circle cx="85" cy="85" r="80"/></clipPath>
+                  </defs>
+                  <g id="medallion-seams" clip-path="url(#medallion-edge)"></g>
+                </svg>
+              </div>
             </div>
             <div class="bud-front" id="bud-front" aria-hidden="true"></div>
           </div>
