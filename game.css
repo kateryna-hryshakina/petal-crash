@@ -316,6 +316,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 .flower-float { z-index: 1; }
 .flower-float, .botanical, .petals, .petal-slot, .petal, .petal-art, .heart, .corolla, .inner-petals, .inner-petal,
+.bud-back, .bud-front, .bud-petal,
 .stamens, .water-contact,
 .petal-reflections, .petal-reflection, .flower-waterline, .press-wakes {
   position: absolute;
@@ -381,7 +382,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   opacity: 0;
   transition: opacity .45s ease-out;
 }
-.petal-art, .corolla, .stamens, .inner-petal {
+.petal-art, .corolla, .stamens, .inner-petal, .bud-petal {
   background: var(--piece-image) center / 100% 100% no-repeat;
 }
 .petal-slot, .petal-art { pointer-events: none; }
@@ -426,9 +427,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   clip-path: var(--heart-outline);
   pointer-events: auto;
 }
-.corolla { --piece-image: url("./assets/flower-vector.svg?v=petal-relief#corolla"); }
-.stamens { --piece-image: url("./assets/flower-vector.svg?v=petal-relief#stamens"); }
+.corolla { --piece-image: url("./assets/flower-vector.svg?v=lotus-cup#corolla"); }
+.stamens { --piece-image: url("./assets/flower-vector.svg?v=lotus-cup#stamens"); }
 .inner-petal { transform-origin: var(--inner-root); }
+.bud-back, .bud-front { pointer-events: none; opacity: 0; }
+.bud-back { z-index: 1; }
+.bud-front { z-index: 4; }
 
 .round-result {
   position: absolute;
@@ -508,6 +512,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .flower-waterline { animation: contact-glimmer 5.6s ease-in-out infinite alternate; }
   .game[data-phase="lost"] .botanical { animation: loss-sink 4.9s both; }
   .game[data-phase="lost"] .petals { z-index: 3; }
+  .game[data-phase="lost"] :is(.bud-back, .bud-front) {
+    animation: bud-rise 2.27s ease-in-out both;
+  }
+  .game[data-phase="lost"] .bud-front { animation-delay: .09s; }
   .game[data-phase="lost"] .petal-slot:has(.torn) { opacity: 0; }
   .game[data-phase="lost"] .corolla { animation: loss-corolla 2.32s ease-in-out both; }
   .game[data-phase="lost"] .stamens { animation: loss-stamens 2.25s ease-in-out both; }
@@ -606,12 +614,19 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   85% {
     transform: translate(calc(-4.4 * var(--out-x)), calc(-4.4 * var(--out-y)))
       rotate(var(--axis)) scale(.79, .36) rotate(calc(-1 * var(--axis)));
+    opacity: .49;
   }
   100% {
     transform: translate(calc(-5.65 * var(--out-x)), calc(-5.65 * var(--out-y)))
       rotate(var(--axis)) scale(.72, .24) rotate(calc(-1 * var(--axis)));
     filter: brightness(.92) saturate(1.12);
+    opacity: 0;
   }
+}
+@keyframes bud-rise {
+  0%, 48% { opacity: 0; transform: translateY(-1.2%) scale(1.18); }
+  72% { opacity: .72; }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes loss-corolla {
   0%, 22% { transform: scale(1); }
@@ -620,8 +635,8 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 @keyframes loss-stamens {
   0%, 35% { transform: scale(1); opacity: 1; }
-  65% { transform: scale(.71); opacity: .72; }
-  100% { transform: scale(.28); opacity: 0; }
+  65% { transform: scale(.71); opacity: .82; }
+  100% { transform: scale(.45); opacity: .56; }
 }
 @keyframes loss-inner-fold {
   0%, 22% {

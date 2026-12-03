@@ -74,7 +74,7 @@ const roundResult = byId('round-result');
 const resultTitle = byId('round-result-title');
 const resultAmount = byId('round-result-amount');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const flowerArtwork = './assets/flower-vector.svg?v=petal-relief';
+const flowerArtwork = './assets/flower-vector.svg?v=lotus-cup';
 const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const credits = amount => numberFormat.format(amount / unit);
 const stake = () => stakes[state.stakeIndex] * unit;
@@ -121,6 +121,15 @@ const reflections = directions.map(([x, y], i) => {
   return reflection;
 });
 const waterlines = document.querySelectorAll('[data-waterline]');
+const budBack = byId('bud-back');
+const budFront = byId('bud-front');
+const budPetals = directions.map(([, y], i) => {
+  const petal = document.createElement('span');
+  petal.className = 'bud-petal';
+  petal.style.setProperty('--piece-image', `url("${flowerArtwork}#closed-${i + 1}")`);
+  (y > .25 ? budFront : budBack).append(petal);
+  return petal;
+});
 const petals = petalGeometry.map(({ outline }, i) => {
   const slot = document.createElement('div');
   slot.className = 'petal-slot';
@@ -234,6 +243,7 @@ function render() {
     const torn = !!round && round.safe.has(i);
     petal.disabled = !active || round.safe.has(i);
     petal.classList.toggle('torn', torn);
+    budPetals[i].hidden = phase !== 'lost' || torn;
     reflections[i].classList.toggle('is-clear', torn);
   });
   waterlines.forEach(line => {

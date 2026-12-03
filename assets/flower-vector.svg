@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="45 398 850 810" role="img" aria-labelledby="flower-title">
   <title id="flower-title">Pink water lily, viewed from above</title>
-  <style>.bloom:has(.piece:target) > .piece:not(:target) { display: none; }</style>
+  <style>
+    .bloom:has(.piece:target) > .piece:not(:target), .folded-piece:not(:target) { display: none; }
+  </style>
   <defs>
     <path id="outer-a" d="M1-389C-3-390-7-385-11-381C-38-359-62-343-82-315C-101-289-105-275-104-250C-103-232-92-207-81-191C-63-164-42-140-22-123C-9-113 1-105 8-107C40-130 76-165 94-209C108-240 109-277 87-312C69-343 35-365 11-384Q6-388 1-389Z"/>
     <path id="outer-b" d="M1-389C-5-387-10-379-18-373C-50-348-82-323-97-292C-111-266-111-244-99-217C-85-181-54-151-23-124C-9-113 1-105 8-107C43-132 78-166 93-206C109-246 108-283 87-311C70-338 44-351 25-368C16-376 7-386 1-389Z"/>
@@ -9,11 +11,11 @@
     <clipPath id="outer-b-clip"><use href="#outer-b"/></clipPath>
     <clipPath id="outer-c-clip"><use href="#outer-c"/></clipPath>
     <linearGradient id="petal-pigment" gradientUnits="userSpaceOnUse" x1="-18" y1="-386" x2="18" y2="-128">
-      <stop stop-color="#c5a181"/><stop offset=".10" stop-color="#e1c3a9"/>
-      <stop offset=".24" stop-color="#f4d8c5"/><stop offset=".36" stop-color="#f1c3ba"/>
-      <stop offset=".49" stop-color="#ed9fad"/><stop offset=".64" stop-color="#e67d97"/>
-      <stop offset=".79" stop-color="#ce587a"/><stop offset=".91" stop-color="#a23e61"/>
-      <stop offset="1" stop-color="#713447"/>
+      <stop stop-color="#d1aa80"/><stop offset=".10" stop-color="#efd4ac"/>
+      <stop offset=".24" stop-color="#f9dfca"/><stop offset=".36" stop-color="#f3c2b8"/>
+      <stop offset=".50" stop-color="#f08b9d"/><stop offset=".64" stop-color="#e45678"/>
+      <stop offset=".79" stop-color="#ce4567"/><stop offset=".91" stop-color="#a23250"/>
+      <stop offset="1" stop-color="#692636"/>
     </linearGradient>
     <linearGradient id="petal-crosslight" gradientUnits="userSpaceOnUse" x1="-102" y1="-260" x2="102" y2="-225">
       <stop stop-color="#7b3f4f" stop-opacity=".37"/><stop offset=".13" stop-color="#954e5e" stop-opacity=".26"/>
@@ -162,8 +164,8 @@
     <clipPath id="wide-inner-clip"><use href="#inner-wide"/></clipPath>
     <clipPath id="short-inner-clip"><use href="#inner-upright"/></clipPath>
     <linearGradient id="inner-blush" x1=".20" y1="0" x2=".78" y2="1">
-      <stop stop-color="#f9e5cb"/><stop offset=".21" stop-color="#ffcfc1"/><stop offset=".43" stop-color="#eea1a7"/>
-      <stop offset=".65" stop-color="#d16887"/><stop offset=".83" stop-color="#aa4a6b"/><stop offset="1" stop-color="#702840"/>
+      <stop stop-color="#fae8cf"/><stop offset=".21" stop-color="#ffd2bc"/><stop offset=".43" stop-color="#f598a4"/>
+      <stop offset=".65" stop-color="#db5977"/><stop offset=".83" stop-color="#ac3454"/><stop offset="1" stop-color="#702138"/>
     </linearGradient>
     <linearGradient id="inner-apricot" x1=".21" y1="0" x2=".75" y2="1">
       <stop stop-color="#ffe5bf"/><stop offset=".23" stop-color="#ffc9ac"/><stop offset=".49" stop-color="#edaa92"/>
@@ -213,6 +215,45 @@
     <radialGradient id="anther" cx=".32" cy=".24" r=".75">
       <stop stop-color="#fff5a9"/><stop offset=".42" stop-color="#ffd658"/><stop offset=".8" stop-color="#e8a321"/><stop offset="1" stop-color="#b36b15"/>
     </radialGradient>
+    <path id="cup-wall" d="M-3-153C5-157 13-147 22-142C47-128 63-103 65-75C68-41 47-16 24 0C13 7-5 13-20 8C-46 0-63-25-62-60C-61-97-39-140-3-153Z"/>
+    <path id="cup-front" d="M-50-85C-34-103-14-107 6-109C26-111 51-104 61-87C70-71 63-48 51-34C35-14 13 11-4 18C-24 12-50-11-62-36C-70-55-65-69-50-85Z"/>
+    <clipPath id="cup-wall-clip"><use href="#cup-wall"/></clipPath>
+    <clipPath id="cup-front-clip"><use href="#cup-front"/></clipPath>
+    <linearGradient id="cup-interior" gradientUnits="userSpaceOnUse" x1="-17" y1="-153" x2="14" y2="8">
+      <stop stop-color="#ffddb6"/><stop offset=".084" stop-color="#f6b1a6"/>
+      <stop offset=".24" stop-color="#e66a8a"/><stop offset=".48" stop-color="#cb3e65"/>
+      <stop offset=".72" stop-color="#922140"/><stop offset="1" stop-color="#532033"/>
+    </linearGradient>
+    <radialGradient id="cup-crest" cx=".31" cy=".30" r=".66">
+      <stop stop-color="#ffe5cd" stop-opacity=".63"/><stop offset=".39" stop-color="#ff9aa5" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#ff8d9d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cup-exterior" gradientUnits="userSpaceOnUse" x1="-7" y1="-109" x2="17" y2="15">
+      <stop stop-color="#714035"/><stop offset=".15" stop-color="#9e5e55"/><stop offset=".37" stop-color="#ce7480"/>
+      <stop offset=".64" stop-color="#e88a9a"/><stop offset=".88" stop-color="#ffc4b8"/><stop offset="1" stop-color="#ffe6c9"/>
+    </linearGradient>
+    <linearGradient id="cup-lip" gradientUnits="userSpaceOnUse" x1="-63" y1="-73" x2="60" y2="5">
+      <stop stop-color="#fff0d1" stop-opacity=".13"/><stop offset=".35" stop-color="#fff0d1" stop-opacity=".81"/>
+      <stop offset=".62" stop-color="#ffd3b8" stop-opacity=".49"/><stop offset="1" stop-color="#f0a3aa" stop-opacity=".10"/>
+    </linearGradient>
+    <linearGradient id="cup-shadow">
+      <stop stop-color="#50243a" stop-opacity=".54"/><stop offset=".28" stop-color="#652135" stop-opacity=".05"/>
+      <stop offset=".64" stop-color="#5e2039" stop-opacity="0"/><stop offset="1" stop-color="#522335" stop-opacity=".48"/>
+    </linearGradient>
+    <g id="bud-back-petal" clip-path="url(#cup-wall-clip)">
+      <use href="#cup-wall" fill="url(#cup-interior)"/>
+      <use href="#cup-wall" fill="url(#cup-crest)"/>
+      <use href="#cup-wall" fill="url(#cup-shadow)"/>
+      <path d="M-4-152C-11-142-30-134-42-117C-50-105-56-90-59-73M-2-151C14-146 36-126 46-106" fill="none" stroke="#ffdec2" stroke-opacity=".60" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M-3-144C-22-129-34-109-35-83C-37-51-20-18-10-5M5-142C19-124 29-108 28-84C27-54 15-23 9-9M1-145C0-117-6-91-3-68C0-44 3-30 3-19" fill="none" stroke="#f8a2aa" stroke-width=".95" stroke-opacity=".40"/>
+    </g>
+    <g id="bud-front-petal" clip-path="url(#cup-front-clip)">
+      <use href="#cup-front" fill="url(#cup-exterior)"/>
+      <path d="M-65-65C-47-50-36-53-22-46C-7-37 9-36 25-45C38-51 53-58 65-65C62-46 43-25 31-10C17 6 5 15-4 18C-23 12-49-13-57-28C-65-44-68-56-65-65Z" fill="url(#cup-crest)"/>
+      <use href="#cup-front" fill="url(#cup-shadow)"/>
+      <path d="M-55-32C-40-11-16 14-4 17C10 12 34-10 49-32C37-21 24-17 15-15C1-12-7-11-18-16C-30-20-42-24-55-32Z" fill="url(#cup-lip)"/>
+      <path d="M-6 16C-19 4-29-14-35-36M0 14C13 1 24-13 32-35M-4 14C-11-1-18-16-21-36M0 13C7 1 14-17 18-35" fill="none" stroke="#ffe4c7" stroke-width=".85" stroke-opacity=".39"/>
+    </g>
   </defs>
   <g class="bloom" transform="translate(470 803)">
     <g class="piece" id="petal-1" transform="rotate(0) scale(1 1)" style="--key-light:.95;--curl-light:.94">
@@ -335,6 +376,14 @@
       <use href="#dew" transform="translate(-7.9 -283.9) rotate(-3) scale(0.38)" opacity="0.83"/>
       <use href="#dew" transform="translate(-16.2 -225.9) rotate(-11) scale(0.35)" opacity="0.63"/>
     </g>
+    <g class="piece folded-piece" id="closed-1"><use href="#bud-back-petal" transform="translate(-4 -9) rotate(-3) scale(.83 .98)"/></g>
+    <g class="piece folded-piece" id="closed-2"><use href="#bud-back-petal" transform="translate(23 -4) rotate(38) scale(.9 .99)"/></g>
+    <g class="piece folded-piece" id="closed-3"><use href="#bud-back-petal" transform="translate(23 3) rotate(80) scale(.9 .88)"/></g>
+    <g class="piece folded-piece" id="closed-4"><use href="#bud-front-petal" transform="translate(22 17) rotate(133) scale(.88 .97)"/></g>
+    <g class="piece folded-piece" id="closed-5"><use href="#bud-front-petal" transform="translate(0 34) rotate(179) scale(1.03 .94)"/></g>
+    <g class="piece folded-piece" id="closed-6"><use href="#bud-front-petal" transform="translate(-25 21) rotate(221) scale(.89 .94)"/></g>
+    <g class="piece folded-piece" id="closed-7"><use href="#bud-back-petal" transform="translate(-19 0) rotate(275) scale(.88 .88)"/></g>
+    <g class="piece folded-piece" id="closed-8"><use href="#bud-back-petal" transform="translate(-24 -7) rotate(320) scale(.92 .98)"/></g>
     <g class="piece" id="corolla">
       <use href="#inner-upright" transform="rotate(22.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
       <use href="#inner-upright" transform="rotate(67.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
