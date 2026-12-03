@@ -315,7 +315,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   opacity: 0;
 }
 .flower-float { z-index: 1; }
-.flower-float, .botanical, .petals, .petal-slot, .petal, .petal-art, .heart, .corolla,
+.flower-float, .botanical, .petals, .petal-slot, .petal, .petal-art, .heart, .corolla, .inner-petals, .inner-petal,
 .stamens, .water-contact,
 .petal-reflections, .petal-reflection, .flower-waterline, .press-wakes {
   position: absolute;
@@ -381,7 +381,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   opacity: 0;
   transition: opacity .45s ease-out;
 }
-.petal-art, .corolla, .stamens {
+.petal-art, .corolla, .stamens, .inner-petal {
   background: var(--piece-image) center / 100% 100% no-repeat;
 }
 .petal-slot, .petal-art { pointer-events: none; }
@@ -426,25 +426,9 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   clip-path: var(--heart-outline);
   pointer-events: auto;
 }
-.corolla { --piece-image: url("./assets/flower-vector.svg#corolla"); }
-.stamens { --piece-image: url("./assets/flower-vector.svg#stamens"); }
-.inner-fold {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: url("./assets/flower-vector.svg#corolla") center / 100% 100% no-repeat;
-}
-.inner-fold-back {
-  clip-path: polygon(50.4% 23%, 56% 28%, 58.5% 33%, 57% 39%, 44% 40%, 42.5% 35%, 44.5% 29%);
-  --fold-shift: 13%;
-  --fold-origin: 50% 37%;
-}
-.inner-fold-front {
-  clip-path: polygon(51% 58.7%, 56.5% 58.2%, 60% 61%, 58.5% 66%, 50.6% 71.6%, 44% 67%, 41% 62.5%, 45% 59.5%);
-  --fold-shift: -14%;
-  --fold-origin: 50% 61%;
-}
+.corolla { --piece-image: url("./assets/flower-vector.svg?v=closed-bud#corolla"); }
+.stamens { --piece-image: url("./assets/flower-vector.svg?v=closed-bud#stamens"); }
+.inner-petal { transform-origin: var(--inner-root); }
 
 .round-result {
   position: absolute;
@@ -522,14 +506,13 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .game[data-phase="lost"] :is(.flower-float, .petal-slot),
   .petal-slot:has(.torn) { animation-play-state: paused; }
   .flower-waterline { animation: contact-glimmer 5.6s ease-in-out infinite alternate; }
-  .game[data-phase="lost"] .botanical { animation: loss-sink 4.6s both; }
+  .game[data-phase="lost"] .botanical { animation: loss-sink 4.9s both; }
   .game[data-phase="lost"] .petals { z-index: 3; }
   .game[data-phase="lost"] .petal-slot:has(.torn) { opacity: 0; }
-  .game[data-phase="lost"] .heart { animation: loss-corolla 2.35s ease-in-out both; }
-  .game[data-phase="lost"] .stamens { animation: loss-stamens 2.1s ease-in-out both; }
-  .game[data-phase="lost"] .inner-fold {
-    transform-origin: var(--fold-origin);
-    animation: loss-inner-fold 2.22s ease-in-out both;
+  .game[data-phase="lost"] .corolla { animation: loss-corolla 2.32s ease-in-out both; }
+  .game[data-phase="lost"] .stamens { animation: loss-stamens 2.25s ease-in-out both; }
+  .game[data-phase="lost"] .inner-petal {
+    animation: loss-inner-fold 2.08s ease-in-out var(--inner-delay) both;
   }
   .game[data-phase="lost"] .water-contact { animation: loss-contact 1.65s ease-in-out both; }
   .game[data-phase="lost"] .petal:not(.torn) + .petal-art {
@@ -538,7 +521,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .game[data-phase="lost"] .loss-wave {
     animation: loss-wave-out var(--wave-length) var(--wave-delay) both;
   }
-  .game[data-phase="lost"] .loss-depth { animation: loss-submerge 2.5s 2.25s both; }
+  .game[data-phase="lost"] .loss-depth { animation: loss-submerge 2.5s 2.45s both; }
 }
 @keyframes pond-float {
   0%, 100% { transform: translate(-.6%, .35%) rotate(-.75deg); }
@@ -615,35 +598,49 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   0%, 18% {
     transform: translate(0, 0) rotate(var(--axis)) scale(1, 1) rotate(calc(-1 * var(--axis)));
   }
-  57% {
-    transform: translate(calc(-3.1 * var(--out-x)), calc(-3.1 * var(--out-y)))
-      rotate(var(--axis)) scale(.95, .62) rotate(calc(-1 * var(--axis)));
-    filter: brightness(.94) saturate(1.1);
+  55% {
+    transform: translate(calc(-2.6 * var(--out-x)), calc(-2.6 * var(--out-y)))
+      rotate(var(--axis)) scale(.93, .63) rotate(calc(-1 * var(--axis)));
+    filter: brightness(.98) saturate(1.08);
+  }
+  85% {
+    transform: translate(calc(-4.4 * var(--out-x)), calc(-4.4 * var(--out-y)))
+      rotate(var(--axis)) scale(.79, .36) rotate(calc(-1 * var(--axis)));
   }
   100% {
-    transform: translate(calc(-6.2 * var(--out-x)), calc(-6.2 * var(--out-y)))
-      rotate(var(--axis)) scale(.84, .34) rotate(calc(-1 * var(--axis)));
-    filter: brightness(.89) saturate(1.1);
+    transform: translate(calc(-5.65 * var(--out-x)), calc(-5.65 * var(--out-y)))
+      rotate(var(--axis)) scale(.72, .24) rotate(calc(-1 * var(--axis)));
+    filter: brightness(.92) saturate(1.12);
   }
 }
 @keyframes loss-corolla {
   0%, 22% { transform: scale(1); }
-  68% { transform: scale(.81, .76); }
-  100% { transform: scale(.62, .56); }
+  64% { transform: scale(.78, .74); }
+  100% { transform: scale(.48, .46); }
 }
 @keyframes loss-stamens {
-  0%, 26% { filter: none; }
-  100% { filter: brightness(.74) saturate(.82) hue-rotate(-14deg); }
+  0%, 35% { transform: scale(1); opacity: 1; }
+  65% { transform: scale(.71); opacity: .72; }
+  100% { transform: scale(.28); opacity: 0; }
 }
 @keyframes loss-inner-fold {
-  0%, 33% { transform: translateY(0) scale(1); opacity: 0; }
-  55% { opacity: .88; }
-  100% { transform: translateY(var(--fold-shift)) scale(1.12, 1.45); opacity: 1; }
+  0%, 22% {
+    transform: translate(0, 0) rotate(var(--inner-axis)) scale(1, 1) rotate(calc(-1 * var(--inner-axis)));
+  }
+  67% {
+    transform: translate(var(--inner-x), var(--inner-y))
+      rotate(var(--inner-axis)) scale(.92, .53) rotate(calc(-1 * var(--inner-axis)));
+  }
+  100% {
+    transform: translate(calc(2.6 * var(--inner-x)), calc(2.6 * var(--inner-y)))
+      rotate(var(--inner-axis)) scale(.8, .47) rotate(calc(-1 * var(--inner-axis)));
+    filter: brightness(.95) saturate(1.08);
+  }
 }
 @keyframes loss-sink {
-  0%, 25% { transform: translateY(0) scale(1); opacity: 1; }
-  47% { transform: translateY(.8%) scale(.98); opacity: 1; }
-  64% { transform: translateY(1.8%) scale(.84); opacity: 1; }
+  0%, 47% { transform: translateY(0) scale(1); opacity: 1; }
+  55% { transform: translateY(.8%) scale(.98); opacity: 1; }
+  67% { transform: translateY(1.8%) scale(.84); opacity: 1; }
   78% { transform: translateY(2.9%) scale(.58); opacity: .88; }
   90% { transform: translateY(4%) scale(.27); opacity: .44; }
   100% { transform: translateY(4.6%) scale(.12); opacity: 0; }

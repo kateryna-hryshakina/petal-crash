@@ -74,6 +74,7 @@ const roundResult = byId('round-result');
 const resultTitle = byId('round-result-title');
 const resultAmount = byId('round-result-amount');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const flowerArtwork = './assets/flower-vector.svg?v=closed-bud';
 const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const credits = amount => numberFormat.format(amount / unit);
 const stake = () => stakes[state.stakeIndex] * unit;
@@ -113,7 +114,7 @@ const reflectionLayer = byId('petal-reflections');
 const reflections = directions.map(([x, y], i) => {
   const reflection = document.createElement('span');
   reflection.className = 'petal-reflection';
-  reflection.style.setProperty('--piece-image', `url("./assets/flower-vector.svg#petal-${i + 1}")`);
+  reflection.style.setProperty('--piece-image', `url("${flowerArtwork}#petal-${i + 1}")`);
   reflection.style.setProperty('--reflection-x', 100 * 23 * x / flowerFrame.width + '%');
   reflection.style.setProperty('--reflection-y', 100 * 23 * y / flowerFrame.height + '%');
   reflectionLayer.append(reflection);
@@ -124,7 +125,7 @@ const petals = petalGeometry.map(({ outline }, i) => {
   const slot = document.createElement('div');
   slot.className = 'petal-slot';
   slot.style.setProperty('--outline', flowerPolygon(outline));
-  slot.style.setProperty('--piece-image', `url("./assets/flower-vector.svg#petal-${i + 1}")`);
+  slot.style.setProperty('--piece-image', `url("${flowerArtwork}#petal-${i + 1}")`);
   const [x, y] = directions[i];
   const offsetX = 100 * x / flowerFrame.width;
   const offsetY = 100 * y / flowerFrame.height;
@@ -154,6 +155,22 @@ const petals = petalGeometry.map(({ outline }, i) => {
   return petal;
 });
 byId('heart').style.setProperty('--heart-outline', flowerPolygon(heartOutline));
+// The inner artwork is drawn as ten petals at 36-degree intervals in the SVG.
+const innerPetals = byId('inner-petals');
+for (let i = 0; i < 10; i++) {
+  const angle = 17 + 36 * i;
+  const x = Math.sin(angle * Math.PI / 180);
+  const y = -Math.cos(angle * Math.PI / 180);
+  const petal = document.createElement('span');
+  petal.className = 'inner-petal';
+  petal.style.setProperty('--piece-image', `url("${flowerArtwork}#inner-${i + 1}")`);
+  petal.style.setProperty('--inner-axis', `${angle}deg`);
+  petal.style.setProperty('--inner-root', `${50 + 3.9 * x}% ${50 + 4.1 * y}%`);
+  petal.style.setProperty('--inner-x', `${-1.2 * x}%`);
+  petal.style.setProperty('--inner-y', `${-1.25 * y}%`);
+  petal.style.setProperty('--inner-delay', `${(1 + y) * .13}s`);
+  innerPetals.append(petal);
+}
 for (const step of [0, 2, 4, safeCount]) {
   const marker = document.createElement('span');
   marker.style.setProperty('--at', 100 * step / safeCount + '%');
@@ -432,7 +449,7 @@ async function showLoadingScreen() {
   const pond = new Image();
   pond.src = byId('pond-photo').getAttribute('href');
   const flower = new Image();
-  flower.src = './assets/flower-vector.svg';
+  flower.src = flowerArtwork;
   const assets = [
     logo.decode(),
     pond.decode().then(() => {
