@@ -113,7 +113,7 @@ const reflectionLayer = byId('petal-reflections');
 const reflections = directions.map(([x, y], i) => {
   const reflection = document.createElement('span');
   reflection.className = 'petal-reflection';
-  reflection.style.setProperty('--piece-image', `url("./assets/flower-reference.svg#petal-${i + 1}")`);
+  reflection.style.setProperty('--piece-image', `url("./assets/flower-vector.svg#petal-${i + 1}")`);
   reflection.style.setProperty('--reflection-x', 100 * 23 * x / flowerFrame.width + '%');
   reflection.style.setProperty('--reflection-y', 100 * 23 * y / flowerFrame.height + '%');
   reflectionLayer.append(reflection);
@@ -124,7 +124,7 @@ const petals = petalGeometry.map(({ outline }, i) => {
   const slot = document.createElement('div');
   slot.className = 'petal-slot';
   slot.style.setProperty('--outline', flowerPolygon(outline));
-  slot.style.setProperty('--piece-image', `url("./assets/flower-reference.svg#petal-${i + 1}")`);
+  slot.style.setProperty('--piece-image', `url("./assets/flower-vector.svg#petal-${i + 1}")`);
   const [x, y] = directions[i];
   const offsetX = 100 * x / flowerFrame.width;
   const offsetY = 100 * y / flowerFrame.height;
@@ -432,7 +432,7 @@ async function showLoadingScreen() {
   const pond = new Image();
   pond.src = byId('pond-photo').getAttribute('href');
   const flower = new Image();
-  flower.src = './assets/flower-reference.svg';
+  flower.src = './assets/flower-vector.svg';
   const assets = [
     logo.decode(),
     pond.decode().then(() => {

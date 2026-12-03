@@ -426,14 +426,14 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   clip-path: var(--heart-outline);
   pointer-events: auto;
 }
-.corolla { --piece-image: url("./assets/flower-reference.svg#corolla"); }
-.stamens { --piece-image: url("./assets/flower-reference.svg#stamens"); }
+.corolla { --piece-image: url("./assets/flower-vector.svg#corolla"); }
+.stamens { --piece-image: url("./assets/flower-vector.svg#stamens"); }
 .inner-fold {
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  background: url("./assets/flower-reference.svg#corolla") center / 100% 100% no-repeat;
+  background: url("./assets/flower-vector.svg#corolla") center / 100% 100% no-repeat;
 }
 .inner-fold-back {
   clip-path: polygon(50.4% 23%, 56% 28%, 58.5% 33%, 57% 39%, 44% 40%, 42.5% 35%, 44.5% 29%);
