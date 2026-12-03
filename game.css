@@ -432,7 +432,6 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .heart {
   z-index: 2;
   pointer-events: none;
-  --stamens-image: url("./assets/flower-vector.svg?v=lotus-cup#stamens");
 }
 .heart::after {
   content: "";
@@ -441,9 +440,11 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   clip-path: var(--heart-outline);
   pointer-events: auto;
 }
-.corolla { --piece-image: url("./assets/flower-vector.svg?v=lotus-cup#corolla"); }
-.stamens { --piece-image: var(--stamens-image); }
+.corolla { --piece-image: url("./assets/flower-vector.svg?v=medallion-fade#corolla"); }
+.stamens { --piece-image: url("./assets/flower-vector.svg?v=medallion-fade#stamens"); }
 .fractured-core {
+  --medallion-face: url("./assets/flower-vector.svg?v=medallion-fade#medallion-face") center / 500% 476.47% no-repeat;
+  --shard-saturation: .38;
   display: none;
   position: absolute;
   top: 50%;
@@ -460,11 +461,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   pointer-events: none;
 }
 .medallion-piece {
-  background: var(--stamens-image) center / 500% 476.47% no-repeat;
-  filter: brightness(var(--shard-brightness)) saturate(.64);
+  background: var(--medallion-face);
+  filter: brightness(var(--shard-brightness)) saturate(var(--shard-saturation));
   transform: translate(var(--shard-x), var(--shard-y));
 }
 .medallion-cracks {
+  mask: var(--medallion-face);
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -480,6 +482,11 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .medallion-hairline.medallion-light { stroke-width: 1.35; }
 .game[data-phase="lost"][data-loss-style="cracked"] .fractured-core { display: block; }
 .game[data-phase="lost"][data-loss-style="cracked"] .stamens { opacity: 0; }
+.game[data-phase="lost"][data-loss-style="cracked"]
+  :is(.corolla, .inner-petal, .petal:not(.torn) + .petal-art) {
+  --faded-petal-filter: saturate(.28) brightness(.92);
+  filter: var(--faded-petal-filter);
+}
 .inner-petal { transform-origin: var(--inner-root); }
 .bud-back, .bud-front { pointer-events: none; opacity: 0; }
 .bud-back { z-index: 1; }
@@ -600,6 +607,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .game[data-phase="lost"][data-loss-style="sink"] .loss-depth { animation: loss-submerge .97s 2.38s both; }
   .game[data-phase="lost"][data-loss-style="cracked"] .medallion-piece {
     animation: loss-medallion-split 1.75s ease-out both;
+  }
+  .game[data-phase="lost"][data-loss-style="cracked"]
+    :is(.corolla, .inner-petal, .petal:not(.torn) + .petal-art) {
+    animation: loss-medallion-fade 2.6s ease-in-out both;
   }
   .game[data-phase="lost"][data-loss-style="cracked"] :is(.medallion-groove, .medallion-light) {
     stroke-dasharray: 1;
@@ -778,8 +789,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   }
   100% {
     transform: translate(var(--shard-x), var(--shard-y));
-    filter: brightness(var(--shard-brightness)) saturate(.64);
+    filter: brightness(var(--shard-brightness)) saturate(var(--shard-saturation));
   }
+}
+@keyframes loss-medallion-fade {
+  0%, 14% { filter: saturate(1) brightness(1); }
+  100% { filter: var(--faded-petal-filter); }
 }
 @keyframes medallion-crack-grow {
   from { stroke-dashoffset: 1; }
