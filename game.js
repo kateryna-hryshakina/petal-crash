@@ -464,6 +464,7 @@ async function showLoadingScreen() {
   flower.src = flowerArtwork;
   const assets = [
     logo.decode(),
+    byId('loading-studio').decode(),
     pond.decode().then(() => {
       if (!loading) return;
       screen.classList.add('pond-ready');

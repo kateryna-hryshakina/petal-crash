@@ -68,7 +68,17 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   transform-origin: left;
   transition: transform .22s ease-out;
 }
-.loading-screen.leaving .loading-track { opacity: 0; }
+.loading-studio {
+  position: absolute;
+  bottom: max(clamp(13px, 4.8vh, 44px), calc(env(safe-area-inset-bottom) + 10px));
+  left: 50%;
+  width: clamp(74px, 14vh, 114px);
+  width: clamp(74px, 14svh, 114px);
+  height: auto;
+  translate: -50% 0;
+  transition: opacity .24s ease-out;
+}
+.loading-screen.leaving :is(.loading-track, .loading-studio) { opacity: 0; }
 .loading-screen:not([hidden], .leaving) ~ .game { opacity: 0; }
 .loading-screen:not([hidden]) ~ .game #hud-logo { visibility: hidden; }
 .startup-error {
@@ -80,7 +90,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 .startup-error:not([hidden]) ~ .game { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .loading-screen::before, .loading-track, .loading-track span { transition: none; }
+  .loading-screen::before, .loading-track, .loading-track span, .loading-studio { transition: none; }
 }
 
 .pond {

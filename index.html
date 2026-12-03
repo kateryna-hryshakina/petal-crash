@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=soft-fade">
-  <script src="./game.js?v=loss-variants" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <link rel="stylesheet" href="./game.css?v=studio-splash">
+  <script src="./game.js?v=studio-splash" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -122,6 +122,7 @@
       <img id="loading-logo" src="./assets/petal-crash-logo.png" width="320" height="320" alt="Petal Crash" fetchpriority="high">
       <div class="loading-track" id="loading-progress" role="progressbar" aria-label="Loading game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
     </div>
+    <img class="loading-studio" id="loading-studio" src="./assets/obby-studio.svg" width="114" height="37" alt="Obby Studio">
   </section>
   <p class="startup-error" id="startup-error" hidden>Petal Crash couldn’t start. Reload the page to try again.</p>
   <noscript><style>.loading-screen, .game { display: none !important; }</style><p class="startup-error">Enable JavaScript to play Petal Crash.</p></noscript>
