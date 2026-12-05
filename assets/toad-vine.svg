@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420">
+  <defs>
+    <linearGradient id="stem" x1="15%" y1="0" x2="82%" y2="100%">
+      <stop stop-color="#365630"/>
+      <stop offset=".42" stop-color="#8fa752"/>
+      <stop offset=".67" stop-color="#4d7635"/>
+      <stop offset="1" stop-color="#243f2b"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="18%" y1="5%" x2="76%" y2="95%">
+      <stop stop-color="#ccd77c"/>
+      <stop offset=".22" stop-color="#94b552"/>
+      <stop offset=".58" stop-color="#497d41"/>
+      <stop offset="1" stop-color="#234633"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="22%" y1="0" x2="80%" y2="95%">
+      <stop stop-color="#c1d774" stop-opacity=".83"/>
+      <stop offset=".55" stop-color="#77a343" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#203b29" stop-opacity=".19"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="100%" y2="95%">
+      <stop stop-color="#f5efb0" stop-opacity=".28"/>
+      <stop offset=".48" stop-color="#d8ee97" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#a7c768" stop-opacity=".12"/>
+    </linearGradient>
+    <g id="vine-leaf">
+      <path d="M0 0C-30-9-42-27-60-41c-25-19-54-22-85-14 14 14 16 47 44 63 31 18 69 13 101-8z" fill="url(#leaf)" stroke="#2d5735" stroke-width="1.15"/>
+      <path d="M-145-55c30 13 56 28 83 39C-35-6-14-1 0 0c-30-9-42-27-60-41-25-19-54-22-85-14z" fill="url(#fold)"/>
+      <path d="M-145-55c30 13 56 28 83 39C-35-6-14-1 0 0" stroke="url(#shine)" stroke-width="2" fill="none"/>
+      <path d="M-29-5c-18 8-33 11-51 9m31-14c-14-17-28-25-47-32m20 20c-17 4-30 2-41-3m21-7c-10-10-20-16-33-20" stroke="#d5e298" stroke-opacity=".36" stroke-linecap="round" fill="none"/>
+      <path d="M-137-54c26-3 50 0 69 13" stroke="#e7eaaa" stroke-opacity=".57" stroke-linecap="round" fill="none"/>
+      <ellipse cx="-108" cy="-30" rx="3.2" ry="2.1" fill="#d7ecb6" opacity=".46"/>
+    </g>
+    <path id="vine-stem" d="M510 373C440 384 413 349 370 328C311 299 262 338 208 305S149 238 173 205s83-33 102-66c23-41-6-83-35-70-17 8-13 27-2 29"/>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#vine-stem" transform="translate(0 5)" stroke="#03231e" stroke-width="18" opacity=".44"/>
+    <use href="#vine-stem" stroke="#284330" stroke-width="14"/>
+    <use href="#vine-stem" transform="translate(0 -2)" stroke="url(#stem)" stroke-width="10"/>
+    <use href="#vine-stem" transform="translate(0 -5)" stroke="#b7ca75" stroke-width="2" opacity=".45"/>
+    <path d="M381 335q-56 8-68 37c-8 20 18 36 30 18 5-7 1-14-5-16M180 282q-43 20-81 0c-30-15-38-40-20-50 12-7 27 0 24 10m71-36q-22-17-34-41" stroke="#253f2d" stroke-width="7"/>
+    <path d="M381 333q-56 8-68 37c-8 20 18 36 30 18 5-7 1-14-5-16M180 280q-43 20-81 0c-30-15-38-40-20-50 12-7 27 0 24 10m71-36q-22-17-34-41" stroke="url(#stem)" stroke-width="4.5"/>
+  </g>
+  <use href="#vine-leaf" transform="translate(177 211) rotate(16) scale(.71)"/>
+  <use href="#vine-leaf" transform="translate(190 296) rotate(86) scale(.68)"/>
+  <use href="#vine-leaf" transform="translate(253 318) rotate(186) scale(.9 .88)"/>
+  <use href="#vine-leaf" transform="translate(276 137) rotate(201) scale(.71)"/>
+  <use href="#vine-leaf" transform="translate(372 328) rotate(51) scale(.69)"/>
+  <use href="#vine-leaf" transform="translate(448 370) rotate(171) scale(.50)"/>
+  <use href="#vine-leaf" transform="translate(223 313) rotate(8) scale(.88)"/>
+</svg>

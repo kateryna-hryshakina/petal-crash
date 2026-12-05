@@ -1,10 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="45 398 850 810" role="img" aria-labelledby="flower-title">
   <title id="flower-title">Pink water lily, viewed from above</title>
   <style>
-    .bloom:has(.piece:target) > .piece:not(:target),
-    .folded-piece:not(:target), #medallion-face:not(:target) { display: none; }
+    .bloom:has(.piece:target, .win-anchor:target) > .piece:not(:target, :has(.win-anchor:target)),
+    .folded-piece:not(:target), #medallion-face:not(:target), .win-rim { display: none; }
+    .piece:has(.win-anchor:target) > .win-rim { display: inline; }
+    .win-rim {
+      fill: none;
+      stroke: url(#victory-rim-gold);
+      stroke-width: 4.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 3px #ffb320);
+    }
+    #corolla > .win-rim { stroke-width: 3.9; }
+    [id^="inner-"] > .win-rim { stroke-width: 3.3; }
   </style>
   <defs>
+    <linearGradient id="victory-rim-gold" x1="18%" y1="0%" x2="82%" y2="100%">
+      <stop stop-color="#fff6c5"/>
+      <stop offset=".26" stop-color="#ffec99"/>
+      <stop offset=".62" stop-color="#ffd355"/>
+      <stop offset="1" stop-color="#ea8e24"/>
+    </linearGradient>
     <path id="outer-a" d="M1-389C-3-390-7-385-11-381C-38-359-62-343-82-315C-101-289-105-275-104-250C-103-232-92-207-81-191C-63-164-42-140-22-123C-9-113 1-105 8-107C40-130 76-165 94-209C108-240 109-277 87-312C69-343 35-365 11-384Q6-388 1-389Z"/>
     <path id="outer-b" d="M1-389C-5-387-10-379-18-373C-50-348-82-323-97-292C-111-266-111-244-99-217C-85-181-54-151-23-124C-9-113 1-105 8-107C43-132 78-166 93-206C109-246 108-283 87-311C70-338 44-351 25-368C16-376 7-386 1-389Z"/>
     <path id="outer-c" d="M-1-389C-6-390-11-385-18-379C-40-359-72-349-87-323C-109-289-109-252-93-218C-81-188-61-159-22-123C-10-112 2-104 9-109C35-129 69-154 87-190C105-222 108-259 96-290C87-316 70-340 47-358C33-369 12-379-1-389Z"/>
@@ -259,6 +276,8 @@
   <g class="bloom" transform="translate(470 803)">
     <g class="piece" id="petal-1" transform="rotate(0) scale(1 1)" style="--key-light:.95;--curl-light:.94">
       <use href="#outer-art-a"/>
+      <g class="win-anchor" id="win-petal-1"/>
+      <use class="win-rim" href="#outer-a"/>
       <use href="#dew" transform="translate(54.9 -198.9) rotate(1) scale(0.14)" opacity="0.71"/>
       <use href="#dew" transform="translate(41.7 -289.8) rotate(10) scale(1.18)" opacity="0.70"/>
       <use href="#dew" transform="translate(-61.3 -208.9) rotate(19) scale(0.25)" opacity="0.57"/>
@@ -274,6 +293,8 @@
     </g>
     <g class="piece" id="petal-2" transform="rotate(45.7) scale(0.99 1.023)" style="--key-light:.83;--curl-light:1">
       <use href="#outer-art-b"/>
+      <g class="win-anchor" id="win-petal-2"/>
+      <use class="win-rim" href="#outer-b"/>
       <use href="#dew" transform="translate(40.2 -291.7) rotate(-25) scale(0.37)" opacity="0.62"/>
       <use href="#dew" transform="translate(30.4 -296.9) rotate(36) scale(1.26)" opacity="0.78"/>
       <use href="#dew" transform="translate(47.3 -209.4) rotate(-36) scale(0.30)" opacity="0.70"/>
@@ -289,6 +310,8 @@
     </g>
     <g class="piece" id="petal-3" transform="rotate(90.7) scale(1.02 1.055)" style="--key-light:.65;--curl-light:.82">
       <use href="#outer-art-c"/>
+      <g class="win-anchor" id="win-petal-3"/>
+      <use class="win-rim" href="#outer-c"/>
       <use href="#dew" transform="translate(-40.3 -323.8) rotate(12) scale(0.48)" opacity="0.57"/>
       <use href="#dew" transform="translate(35.4 -318.7) rotate(40) scale(1.10)" opacity="0.72"/>
       <use href="#dew" transform="translate(-30.0 -324.4) rotate(32) scale(0.15)" opacity="0.57"/>
@@ -304,6 +327,8 @@
     </g>
     <g class="piece" id="petal-4" transform="rotate(134.5) scale(0.99 1.027)" style="--key-light:.55;--curl-light:.63">
       <use href="#outer-art-a"/>
+      <g class="win-anchor" id="win-petal-4"/>
+      <use class="win-rim" href="#outer-a"/>
       <use href="#dew" transform="translate(-18.9 -314.6) rotate(-2) scale(0.22)" opacity="0.88"/>
       <use href="#dew" transform="translate(-43.9 -300.9) rotate(13) scale(1.18)" opacity="0.86"/>
       <use href="#dew" transform="translate(56.8 -189.3) rotate(25) scale(0.16)" opacity="0.57"/>
@@ -319,6 +344,8 @@
     </g>
     <g class="piece" id="petal-5" transform="rotate(180) scale(1.01 1)" style="--key-light:.69;--curl-light:.79">
       <use href="#outer-art-c"/>
+      <g class="win-anchor" id="win-petal-5"/>
+      <use class="win-rim" href="#outer-c"/>
       <use href="#dew" transform="translate(39.5 -217.3) rotate(-8) scale(0.18)" opacity="0.63"/>
       <use href="#dew" transform="translate(30.6 -295.6) rotate(24) scale(1.01)" opacity="0.70"/>
       <use href="#dew" transform="translate(5.4 -239.5) rotate(1) scale(0.41)" opacity="0.65"/>
@@ -334,6 +361,8 @@
     </g>
     <g class="piece" id="petal-6" transform="rotate(226.2) scale(1.01 1.046)" style="--key-light:.89;--curl-light:.86">
       <use href="#outer-art-b"/>
+      <g class="win-anchor" id="win-petal-6"/>
+      <use class="win-rim" href="#outer-b"/>
       <use href="#dew" transform="translate(12.2 -308.0) rotate(-2) scale(0.17)" opacity="0.78"/>
       <use href="#dew" transform="translate(38.1 -303.9) rotate(36) scale(1.01)" opacity="0.75"/>
       <use href="#dew" transform="translate(-68.8 -280.3) rotate(-19) scale(0.25)" opacity="0.73"/>
@@ -349,6 +378,8 @@
     </g>
     <g class="piece" id="petal-7" transform="rotate(269.4) scale(0.98 1.066)" style="--key-light:1;--curl-light:.76">
       <use href="#outer-art-a"/>
+      <g class="win-anchor" id="win-petal-7"/>
+      <use class="win-rim" href="#outer-a"/>
       <use href="#dew" transform="translate(38.8 -323.7) rotate(34) scale(0.18)" opacity="0.78"/>
       <use href="#dew" transform="translate(41.3 -284.8) rotate(-19) scale(1.45)" opacity="0.82"/>
       <use href="#dew" transform="translate(17.3 -248.1) rotate(19) scale(0.17)" opacity="0.80"/>
@@ -364,6 +395,8 @@
     </g>
     <g class="piece" id="petal-8" transform="rotate(312.5) scale(0.99 1.042)" style="--key-light:1;--curl-light:.98">
       <use href="#outer-art-c"/>
+      <g class="win-anchor" id="win-petal-8"/>
+      <use class="win-rim" href="#outer-c"/>
       <use href="#dew" transform="translate(-67.9 -283.1) rotate(28) scale(0.16)" opacity="0.93"/>
       <use href="#dew" transform="translate(-42.9 -322.0) rotate(-29) scale(1.19)" opacity="0.82"/>
       <use href="#dew" transform="translate(57.9 -253.6) rotate(32) scale(0.45)" opacity="0.55"/>
@@ -386,33 +419,50 @@
     <g class="piece folded-piece" id="closed-7"><use href="#bud-back-petal" transform="translate(-19 0) rotate(275) scale(.88 .88)"/></g>
     <g class="piece folded-piece" id="closed-8"><use href="#bud-back-petal" transform="translate(-24 -7) rotate(320) scale(.92 .98)"/></g>
     <g class="piece" id="corolla">
+      <g class="win-anchor" id="win-corolla"/>
       <use href="#inner-upright" transform="rotate(22.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use class="win-rim" href="#inner-upright" transform="rotate(22.5) scale(.95 1.19)"/>
       <use href="#inner-upright" transform="rotate(67.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use class="win-rim" href="#inner-upright" transform="rotate(67.5) scale(.95 1.19)"/>
       <use href="#inner-upright" transform="rotate(112.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use class="win-rim" href="#inner-upright" transform="rotate(112.5) scale(.95 1.19)"/>
       <use href="#inner-upright" transform="rotate(157.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use class="win-rim" href="#inner-upright" transform="rotate(157.5) scale(.95 1.19)"/>
       <use href="#inner-upright" transform="rotate(202.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use class="win-rim" href="#inner-upright" transform="rotate(202.5) scale(.95 1.19)"/>
       <use href="#inner-upright" transform="rotate(247.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use class="win-rim" href="#inner-upright" transform="rotate(247.5) scale(.95 1.19)"/>
       <use href="#inner-upright" transform="rotate(292.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use class="win-rim" href="#inner-upright" transform="rotate(292.5) scale(.95 1.19)"/>
       <use href="#inner-upright" transform="rotate(337.5) scale(.95 1.19)" fill="url(#inner-blush)"/>
+      <use class="win-rim" href="#inner-upright" transform="rotate(337.5) scale(.95 1.19)"/>
       <use href="#broad-inner" transform="rotate(0) scale(0.82 1.045)"/>
+      <use class="win-rim" href="#inner-wide" transform="rotate(0) scale(0.82 1.045)"/>
       <use href="#broad-inner" transform="rotate(90) scale(0.81 0.995)"/>
+      <use class="win-rim" href="#inner-wide" transform="rotate(90) scale(0.81 0.995)"/>
       <use href="#broad-inner" transform="rotate(270) scale(0.79 0.975)"/>
+      <use class="win-rim" href="#inner-wide" transform="rotate(270) scale(0.79 0.975)"/>
       <use href="#broad-inner" transform="rotate(45) scale(0.77 0.93)"/>
+      <use class="win-rim" href="#inner-wide" transform="rotate(45) scale(0.77 0.93)"/>
       <use href="#broad-inner" transform="rotate(315) scale(0.79 1.02)"/>
+      <use class="win-rim" href="#inner-wide" transform="rotate(315) scale(0.79 1.02)"/>
       <use href="#broad-inner" transform="rotate(135) scale(0.81 1.0)"/>
+      <use class="win-rim" href="#inner-wide" transform="rotate(135) scale(0.81 1.0)"/>
       <use href="#broad-inner" transform="rotate(225) scale(0.82 0.94)"/>
+      <use class="win-rim" href="#inner-wide" transform="rotate(225) scale(0.82 0.94)"/>
       <use href="#broad-inner" transform="rotate(180) scale(0.76 0.85)"/>
+      <use class="win-rim" href="#inner-wide" transform="rotate(180) scale(0.76 0.85)"/>
     </g>
-    <g class="piece" id="inner-1"><use href="#short-inner" transform="rotate(17) scale(0.82 0.97)"/></g>
-    <g class="piece" id="inner-2"><use href="#short-inner" transform="rotate(53) scale(0.94 0.86)"/></g>
-    <g class="piece" id="inner-3"><use href="#short-inner" transform="rotate(89) scale(0.87 0.97)"/></g>
-    <g class="piece" id="inner-4"><use href="#short-inner" transform="rotate(125) scale(0.91 0.93)"/></g>
-    <g class="piece" id="inner-5"><use href="#short-inner" transform="rotate(161) scale(0.90 0.90)"/></g>
-    <g class="piece" id="inner-6"><use href="#short-inner" transform="rotate(197) scale(0.82 0.95)"/></g>
-    <g class="piece" id="inner-7"><use href="#short-inner" transform="rotate(233) scale(0.93 0.87)"/></g>
-    <g class="piece" id="inner-8"><use href="#short-inner" transform="rotate(269) scale(0.81 0.95)"/></g>
-    <g class="piece" id="inner-9"><use href="#short-inner" transform="rotate(305) scale(0.85 0.85)"/></g>
-    <g class="piece" id="inner-10"><use href="#short-inner" transform="rotate(341) scale(0.79 0.90)"/></g>
+    <g class="piece" id="inner-1"><use href="#short-inner" transform="rotate(17) scale(0.82 0.97)"/><g class="win-anchor" id="win-inner-1"/><use class="win-rim" href="#inner-upright" transform="rotate(17) scale(0.82 0.97)"/></g>
+    <g class="piece" id="inner-2"><use href="#short-inner" transform="rotate(53) scale(0.94 0.86)"/><g class="win-anchor" id="win-inner-2"/><use class="win-rim" href="#inner-upright" transform="rotate(53) scale(0.94 0.86)"/></g>
+    <g class="piece" id="inner-3"><use href="#short-inner" transform="rotate(89) scale(0.87 0.97)"/><g class="win-anchor" id="win-inner-3"/><use class="win-rim" href="#inner-upright" transform="rotate(89) scale(0.87 0.97)"/></g>
+    <g class="piece" id="inner-4"><use href="#short-inner" transform="rotate(125) scale(0.91 0.93)"/><g class="win-anchor" id="win-inner-4"/><use class="win-rim" href="#inner-upright" transform="rotate(125) scale(0.91 0.93)"/></g>
+    <g class="piece" id="inner-5"><use href="#short-inner" transform="rotate(161) scale(0.90 0.90)"/><g class="win-anchor" id="win-inner-5"/><use class="win-rim" href="#inner-upright" transform="rotate(161) scale(0.90 0.90)"/></g>
+    <g class="piece" id="inner-6"><use href="#short-inner" transform="rotate(197) scale(0.82 0.95)"/><g class="win-anchor" id="win-inner-6"/><use class="win-rim" href="#inner-upright" transform="rotate(197) scale(0.82 0.95)"/></g>
+    <g class="piece" id="inner-7"><use href="#short-inner" transform="rotate(233) scale(0.93 0.87)"/><g class="win-anchor" id="win-inner-7"/><use class="win-rim" href="#inner-upright" transform="rotate(233) scale(0.93 0.87)"/></g>
+    <g class="piece" id="inner-8"><use href="#short-inner" transform="rotate(269) scale(0.81 0.95)"/><g class="win-anchor" id="win-inner-8"/><use class="win-rim" href="#inner-upright" transform="rotate(269) scale(0.81 0.95)"/></g>
+    <g class="piece" id="inner-9"><use href="#short-inner" transform="rotate(305) scale(0.85 0.85)"/><g class="win-anchor" id="win-inner-9"/><use class="win-rim" href="#inner-upright" transform="rotate(305) scale(0.85 0.85)"/></g>
+    <g class="piece" id="inner-10"><use href="#short-inner" transform="rotate(341) scale(0.79 0.90)"/><g class="win-anchor" id="win-inner-10"/><use class="win-rim" href="#inner-upright" transform="rotate(341) scale(0.79 0.90)"/></g>
     <defs><g id="stamens-detail">
       <circle r="64" fill="#85410e" opacity=".75"/>
       <circle r="57" fill="url(#anther-base)"/>

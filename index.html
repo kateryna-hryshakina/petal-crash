@@ -6,116 +6,20 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=medallion-fade">
-  <script src="./game.js?v=medallion-fade" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <link rel="stylesheet" href="./game.css?v=golden-victory-title">
+  <script type="importmap">
+    {"imports":{"pixi.js":"./vendor/pixi/pixi.min.mjs","@pixi/3d":"./vendor/pixi/pixijs-3d.min.mjs"}}
+  </script>
+  <script src="./assets/round-sounds.js?v=wind-loss-audio" defer></script>
+  <script src="./game.js?v=brighter-gold-water" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
-  <svg class="pond-definitions" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <image id="pond-photo" href="./assets/pond-reference.png" width="1533" height="1026"/>
-      <path id="pond-bank" d="M-30-29H251L224 27L188 46L157 54L124 72L79 62L49 94H-30Z M1268-30H1560V194L1523 170L1508 126L1466 114L1432 83L1392 65L1365 48L1310 45Z M-30 881L36 885L65 925L126 946L163 1002L164 1054H-30Z M1370 1054L1390 1004L1418 970L1444 958L1475 923L1517 902L1562 903V1054Z"/>
-      <clipPath id="pond-bank-clip"><use href="#pond-bank"/></clipPath>
-      <filter id="pond-patch-blend" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="11"/>
-      </filter>
-      <path id="pad-upper-left" d="M-40 87Q45 76 112 144C158 188 187 242 189 288C188 372 143 436 81 477Q23 506-40 500Z"/>
-      <clipPath id="pad-cut-upper-left"><use href="#pad-upper-left"/></clipPath>
-      <mask id="pad-patch-upper-left" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
-        <use href="#pad-upper-left" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
-      </mask>
-      <path id="pad-small-left" d="M40 600C40 558 80 524 131 524C180 524 220 554 220 601C220 645 183 681 132 681C81 681 40 645 40 600Z"/>
-      <clipPath id="pad-cut-small-left"><use href="#pad-small-left"/></clipPath>
-      <mask id="pad-patch-small-left" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
-        <use href="#pad-small-left" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
-      </mask>
-      <path id="pad-lower-left" d="M-40 727Q35 714 96 735C163 756 215 810 238 876C251 910 249 948 238 985L224 1060H-40Z"/>
-      <clipPath id="pad-cut-lower-left"><use href="#pad-lower-left"/></clipPath>
-      <mask id="pad-patch-lower-left" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
-        <use href="#pad-lower-left" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
-      </mask>
-      <path id="pad-upper-right" d="M1265 258C1267 184 1329 137 1416 137C1476 137 1528 159 1571 208V363C1529 398 1470 408 1411 408C1321 408 1265 352 1265 258Z"/>
-      <clipPath id="pad-cut-upper-right"><use href="#pad-upper-right"/></clipPath>
-      <mask id="pad-patch-upper-right" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
-        <use href="#pad-upper-right" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
-      </mask>
-      <path id="pad-lower-right" d="M1268 774C1268 656 1355 566 1470 547Q1522 538 1576 546V1063H1373C1300 1018 1269 933 1268 774Z"/>
-      <clipPath id="pad-cut-lower-right"><use href="#pad-lower-right"/></clipPath>
-      <mask id="pad-patch-lower-right" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
-        <use href="#pad-lower-right" fill="white" stroke="white" stroke-width="68" stroke-linejoin="round" filter="url(#pond-patch-blend)"/>
-      </mask>
-      <g id="pond-plate">
-        <use href="#pond-photo"/>
-        <g mask="url(#pad-patch-upper-left)"><use href="#pond-photo" transform="translate(-354 0)"/></g>
-        <g mask="url(#pad-patch-small-left)"><use href="#pond-photo" transform="translate(-319 0)"/></g>
-        <g mask="url(#pad-patch-lower-left)"><use href="#pond-photo" transform="translate(-405 0)"/></g>
-        <g mask="url(#pad-patch-upper-right)"><use href="#pond-photo" transform="translate(402 0)"/></g>
-        <g mask="url(#pad-patch-lower-right)"><use href="#pond-photo" transform="translate(353 0)"/></g>
-      </g>
-      <filter id="pond-mask-feather">
-        <feGaussianBlur stdDeviation="2.2"/>
-      </filter>
-      <mask id="pond-water-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1533" height="1026">
-        <rect width="1533" height="1026" fill="white"/>
-        <g fill="black" filter="url(#pond-mask-feather)">
-          <!-- Keep the shoreline and clusters of duckweed clear of the water distortion. -->
-          <use href="#pond-bank"/>
-          <ellipse cx="192" cy="58" rx="34" ry="18"/>
-          <ellipse cx="203" cy="122" rx="29" ry="19"/>
-          <ellipse cx="1473" cy="472" rx="45" ry="25"/>
-          <ellipse cx="32" cy="676" rx="30" ry="32"/>
-          <ellipse cx="1241" cy="965" rx="64" ry="29"/>
-        </g>
-      </mask>
-      <filter id="pond-wave" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency=".013 .017" numOctaves="1" seed="9" result="swell"/>
-        <feOffset id="pond-swell-offset" in="swell" dx="-78" dy="57" result="moving-swell"/>
-        <feDisplacementMap in="SourceGraphic" in2="moving-swell" scale="16" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <radialGradient id="pond-light">
-        <stop stop-color="#95e6cb" stop-opacity=".32"/>
-        <stop offset=".45" stop-color="#77d7ba" stop-opacity=".14"/>
-        <stop offset="1" stop-color="#77d7ba" stop-opacity="0"/>
-      </radialGradient>
-      <g id="pond-scene">
-        <use href="#pond-plate"/>
-        <g mask="url(#pond-water-mask)">
-          <use href="#pond-plate" filter="url(#pond-wave)" opacity=".9"/>
-          <g class="pond-caustics">
-            <ellipse class="pond-light pond-light-west" cx="376" cy="316" rx="196" ry="89"/>
-            <ellipse class="pond-light pond-light-east" cx="1138" cy="564" rx="213" ry="86"/>
-            <ellipse class="pond-light pond-light-south" cx="677" cy="843" rx="218" ry="88"/>
-          </g>
-
-        </g>
-        <g class="floating-pad" style="--pivot: 21px 280px; --drift-x: -5px; --drift-y: 5px; --turn: -.65deg; --cycle: 6.8s; --phase: -4s">
-          <use href="#pond-photo" clip-path="url(#pad-cut-upper-left)"/>
-        </g>
-        <g class="floating-pad" style="--pivot: 133px 603px; --drift-x: 6px; --drift-y: 4px; --turn: 1.1deg; --cycle: 5.2s; --phase: -1.4s">
-          <use href="#pond-photo" clip-path="url(#pad-cut-small-left)"/>
-        </g>
-        <g class="floating-pad" style="--pivot: 44px 932px; --drift-x: -4px; --drift-y: 5px; --turn: .62deg; --cycle: 8.4s; --phase: -3.3s">
-          <use href="#pond-photo" clip-path="url(#pad-cut-lower-left)"/>
-        </g>
-        <g class="floating-pad" style="--pivot: 1413px 272px; --drift-x: 5px; --drift-y: -5px; --turn: .74deg; --cycle: 7.6s; --phase: -.9s">
-          <use href="#pond-photo" clip-path="url(#pad-cut-upper-right)"/>
-        </g>
-        <g class="floating-pad" style="--pivot: 1514px 805px; --drift-x: 5px; --drift-y: 4px; --turn: -.6deg; --cycle: 9.2s; --phase: -6.4s">
-          <use href="#pond-photo" clip-path="url(#pad-cut-lower-right)"/>
-        </g>
-        <use href="#pond-photo" clip-path="url(#pond-bank-clip)"/>
-      </g>
-    </defs>
-  </svg>
   <div class="pond" aria-hidden="true">
-    <div class="pond-surface">
-      <svg class="pond-motion" viewBox="0 0 1533 1026" preserveAspectRatio="xMidYMid slice"><use href="#pond-scene"/></svg>
-      <div class="pond-edge pond-edge-left">
-        <svg class="pond-motion" viewBox="0 0 1533 1026" preserveAspectRatio="xMinYMid slice"><use href="#pond-scene"/></svg>
-      </div>
-      <div class="pond-edge pond-edge-right">
-        <svg class="pond-motion" viewBox="0 0 1533 1026" preserveAspectRatio="xMaxYMid slice"><use href="#pond-scene"/></svg>
-      </div>
-    </div>
+    <img id="pond-photo" class="pond-photo" src="./assets/pond-reference.png" width="1533" height="1026" alt="">
+    <canvas class="pond-render" width="1" height="1"></canvas>
+    <span class="pond-light pond-light-west"></span>
+    <span class="pond-light pond-light-east"></span>
+    <span class="pond-light pond-light-south"></span>
   </div>
   <section class="loading-screen" id="loading-screen" aria-label="Loading Petal Crash">
     <div class="loading-content">
@@ -151,10 +55,103 @@
 
     <div class="field">
       <div class="flower" id="flower">
+        <div class="petal-hint" aria-hidden="true">
+          <span>Choose a petal</span>
+          <svg viewBox="0 0 54 38" focusable="false">
+            <path d="M51 3C49 15 30 13 21 19C14 23 9 29 5 34M6 25L5 34l9-2"/>
+          </svg>
+        </div>
         <div class="round-result" id="round-result" aria-hidden="true" hidden>
           <strong id="round-result-title"></strong>
-          <span id="round-result-amount"></span>
+          <svg class="win-title" viewBox="0 0 560 108" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="win-title-gold" x2="0" y2="100%">
+                <stop stop-color="#fff9bf"/>
+                <stop offset=".35" stop-color="#ffe775"/>
+                <stop offset=".68" stop-color="#ffbf29"/>
+                <stop offset="1" stop-color="#ed810c"/>
+              </linearGradient>
+              <linearGradient id="win-title-arc-light">
+                <stop stop-color="#e7ab2900"/>
+                <stop offset=".5" stop-color="#ffc748"/>
+                <stop offset="1" stop-color="#e7ab2900"/>
+              </linearGradient>
+              <path id="win-title-baseline" d="M78 86Q280 43 482 86"/>
+              <text id="win-title-lettering" font-family="Georgia, Times New Roman, serif" font-size="59" font-weight="700"
+                text-anchor="middle" textLength="365" lengthAdjust="spacingAndGlyphs">
+                <textPath href="#win-title-baseline" startOffset="50%">ROUND WON</textPath>
+              </text>
+              <path id="win-laurel-leaf" d="M0 0C-5-5-5-11-2-17C4-14 5-5 0 0Z"/>
+              <g id="win-title-laurel">
+                <path d="M84 93C65 91 44 79 29 55" fill="none" stroke="#ffce52" stroke-width="1.65" stroke-linecap="round"/>
+                <use href="#win-laurel-leaf" transform="translate(33 61) rotate(-45) scale(.82)"/>
+                <use href="#win-laurel-leaf" transform="translate(38 67) rotate(19) scale(.86)"/>
+                <use href="#win-laurel-leaf" transform="translate(44 73) rotate(-65) scale(.90)"/>
+                <use href="#win-laurel-leaf" transform="translate(50 78) rotate(18)"/>
+                <use href="#win-laurel-leaf" transform="translate(56 83) rotate(-79) scale(.93)"/>
+                <use href="#win-laurel-leaf" transform="translate(64 88) rotate(-2) scale(.91)"/>
+                <use href="#win-laurel-leaf" transform="translate(72 91) rotate(-88) scale(.82)"/>
+              </g>
+            </defs>
+            <path d="M68 73Q280-24 492 73" fill="none" stroke="url(#win-title-arc-light)" stroke-width="1.3" opacity=".55"/>
+            <use href="#win-title-lettering" transform="translate(0 5)" fill="#924305" stroke="#673007" stroke-width="6" stroke-linejoin="round"/>
+            <use href="#win-title-lettering" transform="translate(0 2.6)" fill="#d8770c" stroke="#ad5108" stroke-width="4.6" stroke-linejoin="round"/>
+            <use href="#win-title-lettering" fill="url(#win-title-gold)" stroke="#fff2a8" stroke-width=".95"/>
+            <g fill="url(#win-title-gold)" stroke="#ffda67" stroke-width=".55">
+              <use href="#win-title-laurel"/>
+              <use href="#win-title-laurel" transform="translate(560) scale(-1 1)"/>
+            </g>
+          </svg>
+          <span class="round-result-amount" id="round-result-amount"></span>
+          <span class="round-result-multiplier" id="round-result-multiplier" hidden></span>
         </div>
+        <svg class="win-water" viewBox="0 0 520 410" aria-hidden="true" focusable="false" fill="none">
+          <defs>
+            <linearGradient id="win-water-light" x1="5%" y1="16%" x2="98%" y2="85%">
+              <stop stop-color="#eac360" stop-opacity="0"/>
+              <stop offset=".20" stop-color="#ffcd60" stop-opacity=".55"/>
+              <stop offset=".40" stop-color="#fff4bd"/>
+              <stop offset=".65" stop-color="#ffbb51" stop-opacity=".23"/>
+              <stop offset=".81" stop-color="#ffdf85" stop-opacity=".84"/>
+              <stop offset="1" stop-color="#f5bf59" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="water-reflection-gold">
+              <stop stop-color="#fff1ad" stop-opacity=".95"/>
+              <stop offset=".32" stop-color="#ffd877" stop-opacity=".66"/>
+              <stop offset=".74" stop-color="#fbb347" stop-opacity=".18"/>
+              <stop offset="1" stop-color="#f4a127" stop-opacity="0"/>
+            </radialGradient>
+            <path id="win-water-arcs" d="M85 190c8-28 38-59 79-74m19-8c36-12 74-17 111-14m29 4c43 5 69 21 86 40m15 21c13 19 15 40 8 60m-10 23c-16 28-50 53-91 64m-24 7c-61 14-128 8-174-16m-16-10c-30-18-47-43-49-64"/>
+          </defs>
+          <g class="win-water-wave">
+            <use href="#win-water-arcs" stroke-width="6" opacity=".16"/>
+            <use href="#win-water-arcs" stroke-width="2.1"/>
+          </g>
+          <g class="win-water-wave win-water-wave-following">
+            <use href="#win-water-arcs" transform="rotate(168 260 205)" stroke-width="4" opacity=".14"/>
+            <use href="#win-water-arcs" transform="rotate(168 260 205)" stroke-width="1.4"/>
+          </g>
+          <g class="win-water-reflections" fill="url(#water-reflection-gold)" stroke="none">
+            <ellipse cx="148" cy="153" rx="34" ry="2.5" transform="rotate(-7 148 153)"/>
+            <ellipse cx="107" cy="179" rx="42" ry="3"/>
+            <ellipse cx="123" cy="197" rx="47" ry="2"/>
+            <ellipse cx="71" cy="223" rx="35" ry="3"/>
+            <ellipse cx="128" cy="225" rx="48" ry="2.8" transform="rotate(6 128 225)"/>
+            <ellipse cx="108" cy="253" rx="50" ry="3.5"/>
+            <ellipse cx="155" cy="279" rx="38" ry="2.5"/>
+            <ellipse cx="180" cy="310" rx="51" ry="4"/>
+            <ellipse cx="219" cy="326" rx="46" ry="3" transform="rotate(-6 219 326)"/>
+            <ellipse cx="363" cy="148" rx="35" ry="2.3" transform="rotate(7 363 148)"/>
+            <ellipse cx="395" cy="170" rx="41" ry="3"/>
+            <ellipse cx="442" cy="195" rx="36" ry="2.5"/>
+            <ellipse cx="410" cy="222" rx="52" ry="3"/>
+            <ellipse cx="426" cy="241" rx="37" ry="2.8" transform="rotate(-6 426 241)"/>
+            <ellipse cx="378" cy="251" rx="39" ry="3.5"/>
+            <ellipse cx="413" cy="276" rx="48" ry="3"/>
+            <ellipse cx="353" cy="302" rx="39" ry="4"/>
+            <ellipse cx="300" cy="327" rx="43" ry="3" transform="rotate(6 300 327)"/>
+          </g>
+        </svg>
         <svg class="loss-waves" viewBox="0 0 420 420" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="loss-wave-light" x1=".19" y1="0" x2=".77" y2="1" gradientUnits="objectBoundingBox">
@@ -179,6 +176,29 @@
           <use class="loss-wave loss-wave-last" href="#loss-wave-shape"/>
         </svg>
         <div class="loss-depth" aria-hidden="true"></div>
+        <div class="toad-scene" aria-hidden="true">
+          <span class="toad-takeoff-wake"></span>
+          <svg class="toad-wake" viewBox="0 0 240 150" fill="none">
+            <path d="M12 88c-8-16 5-33 27-43m47-10c34-7 75-3 103 11 22 11 34 25 32 42m-12 16c-22 19-78 32-124 23m-25-5c-17-5-29-10-38-18" stroke-width="2.4"/>
+            <path d="M37 83c3-13 20-24 44-30m82 3c21 6 34 16 38 27m-34 25c-26 10-62 12-89 4" stroke-width="1.5"/>
+          </svg>
+          <div class="toad-reflection"></div>
+          <img class="toad-vine" src="./assets/toad-vine.svg" width="520" height="420" alt="">
+          <div class="toad-hop">
+            <svg class="toad" viewBox="0 0 1310 1200" focusable="false">
+              <defs>
+                <clipPath id="toad-eye-openings">
+                  <path d="M448 689C460 696 472 709 487 720c20 14 40 28 39 47-1 17-13 23-33 16-31-9-53-43-45-94z"/>
+                  <path d="M863 681c15 34 12 67-11 86-16 14-41 19-51 5-12-16 5-35 22-51 14-13 26-28 40-40z"/>
+                </clipPath>
+              </defs>
+              <image id="toad-photo" href="./assets/toad-painted.png" width="1310" height="1200"/>
+              <g clip-path="url(#toad-eye-openings)">
+                <use class="toad-lids" href="#toad-photo"/>
+              </g>
+            </svg>
+          </div>
+        </div>
         <div class="flower-float">
           <div class="bloom-light" aria-hidden="true"></div>
           <div class="water-contact" aria-hidden="true">

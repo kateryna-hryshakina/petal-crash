@@ -60,11 +60,19 @@ const unit = 3500;
 const openingBalance = 1000 * unit;
 const safeCount = petalGeometry.length - 1;
 const returnPercent = 99;
-const state = { balance: openingBalance, stakeIndex: 3, phase: 'ready', round: null, muted: false };
+const state = { balance: openingBalance, stakeIndex: 3, phase: 'ready', round: null, muted: false, hasPickedPetal: false };
 const game = document.querySelector('.game');
-const requestedLoss = new URLSearchParams(location.search).get('loss');
-const lossStyle = ['afloat', 'cracked'].includes(requestedLoss) ? requestedLoss : 'sink';
+const pond = byId('pond-photo').parentElement;
+const gameOptions = new URLSearchParams(location.search);
+const requestedLoss = gameOptions.get('loss');
+const lossStyle = ['afloat', 'bud', 'sink', 'cracked', 'toad', 'wind'].includes(requestedLoss) ? requestedLoss : 'wind';
+const foldsOnLoss = lossStyle === 'bud' || lossStyle === 'sink';
 game.dataset.lossStyle = lossStyle;
+if (lossStyle === 'toad') {
+  const syncToadMotion = () => game.toggleAttribute('data-toad-paused', document.hidden);
+  document.addEventListener('visibilitychange', syncToadMotion);
+  syncToadMotion();
+}
 const action = byId('action');
 const sound = byId('sound');
 const multiplier = byId('multiplier');
@@ -76,36 +84,12 @@ const rewardParticles = byId('reward-particles');
 const roundResult = byId('round-result');
 const resultTitle = byId('round-result-title');
 const resultAmount = byId('round-result-amount');
+const resultMultiplier = byId('round-result-multiplier');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const flowerArtwork = './assets/flower-vector.svg?v=medallion-fade';
+const flowerArtwork = './assets/flower-vector.svg?v=gold-petal-rims';
 const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const credits = amount => numberFormat.format(amount / unit);
 const stake = () => stakes[state.stakeIndex] * unit;
-
-const pondOffset = byId('pond-swell-offset');
-let pondFrame = 0;
-let lastPondPaint = -Infinity;
-
-function paintPond(time) {
-  // The filtered water needs fewer updates than the controls and floating leaves.
-  if (time - lastPondPaint >= 30) {
-    const x = -1 - 77 * Math.cos(2 * Math.PI * time / 12000);
-    const y = -1.5 + 58.5 * Math.cos(2 * Math.PI * time / 17000);
-    pondOffset.setAttribute('dx', x.toFixed(2));
-    pondOffset.setAttribute('dy', y.toFixed(2));
-    lastPondPaint = time;
-  }
-  pondFrame = requestAnimationFrame(paintPond);
-}
-
-function syncPondMotion() {
-  if (document.hidden || reducedMotion.matches) {
-    cancelAnimationFrame(pondFrame);
-    pondFrame = 0;
-  } else if (!pondFrame) {
-    pondFrame = requestAnimationFrame(paintPond);
-  }
-}
 
 const directions = petalGeometry.map(({ tip: [x, y] }) => {
   const dx = x - flowerCenter[0];
@@ -138,6 +122,7 @@ const petals = petalGeometry.map(({ outline }, i) => {
   slot.className = 'petal-slot';
   slot.style.setProperty('--outline', flowerPolygon(outline));
   slot.style.setProperty('--piece-image', `url("${flowerArtwork}#petal-${i + 1}")`);
+  slot.style.setProperty('--winning-piece-image', `url("${flowerArtwork}#win-petal-${i + 1}")`);
   const [x, y] = directions[i];
   const offsetX = 100 * x / flowerFrame.width;
   const offsetY = 100 * y / flowerFrame.height;
@@ -148,6 +133,7 @@ const petals = petalGeometry.map(({ outline }, i) => {
   slot.style.setProperty('--sway-cycle', (4.6 + i * .31) + 's');
   slot.style.setProperty('--sway-delay', (-i * .73) + 's');
   slot.style.setProperty('--sway-turn', i % 2 === 0 ? '1.8deg' : '-1.55deg');
+  slot.style.setProperty('--round-pull-delay', i * 90 + 'ms');
   const petal = document.createElement('button');
   petal.type = 'button';
   petal.className = 'petal';
@@ -176,6 +162,7 @@ for (let i = 0; i < 10; i++) {
   const petal = document.createElement('span');
   petal.className = 'inner-petal';
   petal.style.setProperty('--piece-image', `url("${flowerArtwork}#inner-${i + 1}")`);
+  petal.style.setProperty('--winning-piece-image', `url("${flowerArtwork}#win-inner-${i + 1}")`);
   petal.style.setProperty('--inner-axis', `${angle}deg`);
   petal.style.setProperty('--inner-root', `${50 + 3.9 * x}% ${50 + 4.1 * y}%`);
   petal.style.setProperty('--inner-x', `${-1.2 * x}%`);
@@ -184,7 +171,7 @@ for (let i = 0; i < 10; i++) {
   innerPetals.append(petal);
 }
 
-if (lossStyle === 'cracked') {
+if (lossStyle === 'cracked' || lossStyle === 'bud') {
   const core = byId('fractured-core');
   const seams = byId('medallion-seams');
   const origin = [83, 78];
@@ -271,12 +258,20 @@ function render() {
   byId('balance').textContent = credits(state.balance);
   byId('stake').textContent = stakes[state.stakeIndex];
   multiplierValue.textContent = numberFormat.format(phase === 'lost' ? 0 : factor(count));
+  if (game.dataset.phase === 'won' && phase !== 'won') pond.dispatchEvent(new Event('pond-win-clear'));
   game.dataset.phase = phase;
+  game.toggleAttribute('data-petal-hint', active && !state.hasPickedPetal);
   const won = phase === 'won';
   roundResult.hidden = !won && phase !== 'lost';
+  resultMultiplier.hidden = !won;
   if (!roundResult.hidden) {
     resultTitle.textContent = won ? 'Round Won' : 'Round Lost';
-    resultAmount.textContent = won ? 'Payout ' + credits(payout(round)) : '−' + credits(round.stake) + ' credits';
+    resultAmount.textContent = won ? '+' + credits(payout(round)) : '−' + credits(round.stake) + ' credits';
+
+    if (won) {
+      resultAmount.dataset.goldFace = resultAmount.textContent;
+      resultMultiplier.textContent = '×' + numberFormat.format(factor(count));
+    }
   }
   byId('less').disabled = active || state.stakeIndex === 0;
   byId('more').disabled = active || state.stakeIndex === stakes.length - 1;
@@ -292,7 +287,7 @@ function render() {
     const torn = !!round && round.safe.has(i);
     petal.disabled = !active || round.safe.has(i);
     petal.classList.toggle('torn', torn);
-    budPetals[i].hidden = lossStyle !== 'sink' || phase !== 'lost' || torn;
+    budPetals[i].hidden = !foldsOnLoss || phase !== 'lost' || torn;
     reflections[i].classList.toggle('is-clear', torn);
   });
   waterlines.forEach(line => {
@@ -321,13 +316,19 @@ function petalWake(index, radius, size, delay) {
 
 function pressWater(index) {
   if (reducedMotion.matches) return;
-  petalWake(index, 365, '12%', 0);
+  const [x, y] = directions[index];
+  const frame = document.querySelector('.flower-float').getBoundingClientRect();
+  pond.dispatchEvent(new CustomEvent('pond-impulse', { detail: {
+    x: frame.left + frame.width * (.5 + 400 * x / flowerFrame.width),
+    y: frame.top + frame.height * (.5 + 400 * y / flowerFrame.height),
+  } }));
+  if (pond.dataset.water !== 'gpgpu') petalWake(index, 365, '12%', 0);
   pulse(reflections[index], 'disturbed');
 }
 
 function showSafePick(index) {
   if (reducedMotion.matches) return;
-  petalWake(index, 191, '14%', 360);
+  if (pond.dataset.water !== 'gpgpu') petalWake(index, 191, '14%', 360);
   const [x, y] = directions[index];
   const frame = document.querySelector('.flower-float').getBoundingClientRect();
   const coin = document.querySelector('.balance .coin').getBoundingClientRect();
@@ -357,6 +358,101 @@ function showSafePick(index) {
 
 let audioContext;
 let pondGain;
+let effectGain;
+let activeRoundSound;
+let activeWindCue;
+let windCueRequest = 0;
+let loadingWindCues;
+let windSceneReady = false;
+
+const windCues = {
+  flying: { asset: 'loss-wind', volume: .76 },
+  sinking: { asset: 'loss-sink', volume: .60 },
+};
+const windBuffers = {};
+
+const roundSounds = {};
+for (const result of ['won', 'lost']) {
+  const path = window.petalRoundSounds?.[result];
+  if (!path) continue;
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.src = path;
+  roundSounds[result] = audio;
+}
+
+function stopRoundSound() {
+  if (!activeRoundSound) return;
+  activeRoundSound.pause();
+  activeRoundSound.currentTime = 0;
+  activeRoundSound = undefined;
+}
+
+function playRoundSound(result, fallbackNotes) {
+  if (state.muted) return;
+  const audio = roundSounds[result];
+  if (!audio || audio.error) {
+    play(fallbackNotes);
+    return;
+  }
+  stopRoundSound();
+  activeRoundSound = audio;
+  void audio.play().catch(() => {});
+}
+
+function prepareWindCues() {
+  if (lossStyle !== 'wind' || loadingWindCues) return;
+  loadingWindCues = Object.fromEntries(Object.values(windCues).map(({ asset }) => {
+    const url = window.petalRoundSounds?.[asset];
+    const load = url && fetch(url).then(response => {
+      if (!response.ok) throw new Error('Loss audio could not load.');
+      return response.arrayBuffer();
+    }).then(data => audioContext.decodeAudioData(data)).then(buffer => {
+      windBuffers[asset] = buffer;
+      return buffer;
+    }).catch(() => undefined);
+    return [asset, load];
+  }));
+}
+
+function stopWindCue(fade = 0) {
+  windCueRequest++;
+  if (!activeWindCue) return;
+  const { source, gain } = activeWindCue;
+  activeWindCue = undefined;
+  const now = audioContext.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(gain.gain.value, now);
+  gain.gain.linearRampToValueAtTime(0, now + fade);
+  source.stop(now + fade);
+}
+
+function playWindStage(stage) {
+  if (stage === 'calm') stopWindCue(.20);
+  const cue = windCues[stage];
+  if (!cue || state.phase !== 'lost' || state.muted || !startPondAudio()) return;
+  stopWindCue(.06);
+  const request = windCueRequest;
+  const requestedAt = audioContext.currentTime;
+  const start = buffer => {
+    const offset = audioContext.currentTime - requestedAt;
+    if (!buffer || request !== windCueRequest || state.phase !== 'lost' || state.muted || offset > .6) return;
+    const source = audioContext.createBufferSource();
+    const gain = audioContext.createGain();
+    gain.gain.value = cue.volume;
+    source.buffer = buffer;
+    source.connect(gain).connect(effectGain);
+    source.addEventListener('ended', () => {
+      if (activeWindCue?.source === source) activeWindCue = undefined;
+      source.disconnect();
+      gain.disconnect();
+    }, { once: true });
+    source.start(0, offset);
+    activeWindCue = { source, gain };
+  };
+  if (windBuffers[cue.asset]) start(windBuffers[cue.asset]);
+  else void loadingWindCues[cue.asset]?.then(start);
+}
 
 function startPondAudio() {
   const Context = window.AudioContext || window.webkitAudioContext;
@@ -364,6 +460,11 @@ function startPondAudio() {
   try {
     audioContext ??= new Context();
     if (audioContext.state !== 'running') void audioContext.resume().catch(() => {});
+    if (!effectGain) {
+      effectGain = audioContext.createGain();
+      effectGain.connect(audioContext.destination);
+    }
+    prepareWindCues();
     if (pondGain) return true;
 
     const duration = 10;
@@ -406,7 +507,7 @@ function play(notes) {
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.083, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.connect(gain).connect(effectGain);
       oscillator.start(now);
       oscillator.stop(now + duration);
     }
@@ -420,7 +521,11 @@ function finish(automatic) {
   state.balance += amount;
   state.phase = 'won';
   status.textContent = (automatic ? 'All seven petals! ' : '') + 'You won ' + credits(amount) + ' credits.';
-  play([[440, 460, 0, 0.22], [587, 610, 0.07, 0.23], [784, 810, 0.15, 0.31]]);
+  if (!reducedMotion.matches) {
+    const { left, top, width, height } = byId('flower').getBoundingClientRect();
+    pond.dispatchEvent(new CustomEvent('pond-win', { detail: { x: left + width / 2, y: top + height / 2 } }));
+  }
+  playRoundSound('won', [[440, 460, 0, 0.22], [587, 610, 0.07, 0.23], [784, 810, 0.15, 0.31]]);
 }
 
 function focusNext(index) {
@@ -437,12 +542,20 @@ function pluck(index, keyboard) {
   const { round, phase } = state;
   if (phase !== 'playing' || round.safe.has(index)) return;
 
+  state.hasPickedPetal = true;
   const trap = index === round.trap;
   if (trap) {
+    if (lossStyle === 'wind' && !reducedMotion.matches) game.dispatchEvent(new Event('before-wind-loss'));
     state.phase = 'lost';
     status.textContent = 'Round lost. You lost ' + credits(round.stake) + ' credits.';
-    play([[204, 52, 0, 0.33], [392, 96, 0.035, 0.2]]);
+    if (!windSceneReady || reducedMotion.matches) {
+      playRoundSound('lost', [[204, 52, 0, 0.33], [392, 96, 0.035, 0.2]]);
+    }
   } else {
+    const art = petals[index].nextElementSibling;
+    const pose = getComputedStyle(art);
+    art.style.setProperty('--release-start', pose.transform);
+    art.style.setProperty('--release-start-translate', pose.translate || 'none');
     round.safe.add(index);
     if (round.safe.size === safeCount) {
       finish(true);
@@ -463,6 +576,7 @@ function pluck(index, keyboard) {
 }
 
 action.addEventListener('click', event => {
+  if (state.phase === 'lost') stopWindCue(.08);
   if (state.phase === 'playing') {
     if (state.round.safe.size === 0) return;
     finish(false);
@@ -505,8 +619,7 @@ async function showLoadingScreen() {
   let completed = 0;
   let loading = true;
   let deadline;
-  const pond = new Image();
-  pond.src = byId('pond-photo').getAttribute('href');
+  const pond = byId('pond-photo');
   const flower = new Image();
   flower.src = flowerArtwork;
   const assets = [
@@ -568,11 +681,38 @@ sound.addEventListener('click', () => {
   state.muted = !state.muted;
   sound.setAttribute('aria-pressed', state.muted);
   if (pondGain) pondGain.gain.setTargetAtTime(state.muted ? 0 : .055, audioContext.currentTime, .12);
+  if (effectGain) effectGain.gain.value = state.muted ? 0 : 1;
+  if (state.muted) {
+    stopRoundSound();
+    stopWindCue();
+  }
   if (!state.muted) play([[420, 510, 0, 0.12]]);
 });
 document.addEventListener('click', startPondAudio, { once: true });
-document.addEventListener('visibilitychange', syncPondMotion);
-reducedMotion.addEventListener('change', syncPondMotion);
-syncPondMotion();
 render();
-showLoadingScreen();
+if (lossStyle === 'wind') {
+  void import('./flower-wind.mjs?v=wind-loss-audio').then(({ mountWindLoss }) => mountWindLoss({
+    game, pond, petals, directions, flowerFrame, flowerArtwork, reducedMotion,
+    onStage: stage => { if (windSceneReady) playWindStage(stage); },
+  })).then(() => { windSceneReady = true; }).catch(() => {
+    // The flower still sinks if the skeletal renderer fails to start.
+  });
+}
+if (gameOptions.get('flower') !== 'svg' && !reducedMotion.matches) {
+  void import('./flower-3d.mjs?v=gold-petal-rims').then(({ mountFlower3D }) => mountFlower3D({
+    game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion,
+  })).catch(() => {
+    // The vector flower remains visible when the optional WebGL renderer cannot start.
+  });
+}
+if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.matches) {
+  void import('./toad-3d.mjs?v=toad-vine').then(({ mountToad3D }) => mountToad3D(game)).catch(() => {
+    // The existing toad sprite still handles the loss scene if 3D can't start.
+  });
+}
+void showLoadingScreen().then(async () => {
+  const { mountPondMotion } = await import('./pond-motion.mjs?v=brighter-gold-water');
+  mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean' });
+}).catch(() => {
+  // The original pond image is already in place if the optional renderer fails.
+});
