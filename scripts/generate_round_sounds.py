@@ -17,9 +17,10 @@ ENDPOINT = "https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_4410
 SOUNDS = {
     "won": (
         "round-won.mp3", 2,
-        "Short magical game victory sound. A delicate water splash followed by three ascending "
-        "crystal chimes and a sparkling shimmer. Elegant, uplifting and rewarding, like a glowing "
-        "water lily opening. 2 seconds. No voice, no background music.",
+        "A joyful, bright 2-second victory jingle for an enchanted water lily game. A tiny water flick "
+        "on the first beat, then four quick, distinct ascending high crystal-bell notes in a playful major-key "
+        "fanfare. The last note lands with a clear, happy major chord and a short shower of glassy sparkles. "
+        "Crisp ringing attacks, sweet tone, clean finish. No voice, ambient bed, bass hit or backing track.",
     ),
     "lost": (
         "round-lost.mp3", 1.5,
@@ -110,8 +111,12 @@ def generate(result, duration, prompt, key, target, ffmpeg):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--regenerate", action="store_true", help="Replace all existing effects.")
+    parser.add_argument(
+        "--regenerate", nargs="*", choices=tuple(SOUNDS), metavar="EFFECT",
+        help="Replace the named effects. With no effect names, replace all effects.",
+    )
     args = parser.parse_args()
+    replace = SOUNDS if args.regenerate == [] else (args.regenerate or ())
     key = read_api_key()
     local_ffmpeg = ROOT / ".venv" / "bin" / "ffmpeg"
     ffmpeg = str(local_ffmpeg) if local_ffmpeg.is_file() else shutil.which("ffmpeg")
@@ -124,7 +129,7 @@ def main():
         staging = Path(tmp)
         for result, (filename, duration, prompt) in SOUNDS.items():
             source = assets / filename
-            if args.regenerate or not source.is_file() or not source.stat().st_size:
+            if result in replace or not source.is_file() or not source.stat().st_size:
                 source = staging / filename
                 generate(result, duration, prompt, key, source, ffmpeg)
             revision = sha256(source.read_bytes()).hexdigest()[:12]

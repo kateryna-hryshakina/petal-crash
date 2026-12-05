@@ -1,1 +1,1 @@
-window.petalRoundSounds = {"won": "./assets/round-won.mp3?v=85bbf6c42f1c", "lost": "./assets/round-lost.mp3?v=cac06561ae83", "loss-wind": "./assets/loss-wind.mp3?v=57048cd782c0", "loss-sink": "./assets/loss-sink.mp3?v=0e7f15e6ab56"};
+window.petalRoundSounds = {"won": "./assets/round-won.mp3?v=a871ee3463c7", "lost": "./assets/round-lost.mp3?v=cac06561ae83", "loss-wind": "./assets/loss-wind.mp3?v=57048cd782c0", "loss-sink": "./assets/loss-sink.mp3?v=0e7f15e6ab56"};
