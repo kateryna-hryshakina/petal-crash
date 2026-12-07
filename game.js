@@ -65,7 +65,8 @@ const game = document.querySelector('.game');
 const pond = byId('pond-photo').parentElement;
 const gameOptions = new URLSearchParams(location.search);
 const requestedLoss = gameOptions.get('loss');
-const lossStyle = ['afloat', 'bud', 'sink', 'cracked', 'toad', 'wind', 'quiet', 'impact', 'ink'].includes(requestedLoss) ? requestedLoss : 'wind';
+const lossStyle = ['afloat', 'bud', 'sink', 'cracked', 'toad', 'wind', 'quiet', 'impact', 'ink'].includes(requestedLoss) ? requestedLoss : 'ink';
+const compactDevice = matchMedia('(max-width: 760px), (pointer: coarse)');
 const foldsOnLoss = lossStyle === 'bud' || lossStyle === 'sink';
 game.dataset.lossStyle = lossStyle;
 if (lossStyle === 'toad') {
@@ -479,10 +480,11 @@ function startPondAudio() {
     if (pondGain) return true;
 
     const duration = 10;
-    const buffer = audioContext.createBuffer(1, audioContext.sampleRate * duration, audioContext.sampleRate);
+    const sampleRate = 16000;
+    const buffer = audioContext.createBuffer(1, sampleRate * duration, sampleRate);
     const samples = buffer.getChannelData(0);
     for (let i = 0; i < samples.length; i++) {
-      const time = i / audioContext.sampleRate;
+      const time = i / sampleRate;
       const swell = .32 + .1 * Math.sin(2 * Math.PI * time / 5) + .078 * Math.sin(2 * Math.PI * time / 2);
       samples[i] = (Math.random() * 2 - 1) * swell;
     }
@@ -687,7 +689,7 @@ async function showLoadingScreen() {
   setProgress(1);
 
   if (!reducedMotion.matches && !document.hidden) {
-    const delay = Math.max(started + 700, pondReadyAt + 340) - performance.now();
+    const delay = Math.max(started + 420, pondReadyAt + 140) - performance.now();
     if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
   }
 
@@ -699,7 +701,7 @@ async function showLoadingScreen() {
     const flight = logo.animate([
       { transform: 'none' },
       { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})` },
-    ], { duration: 660, easing: 'cubic-bezier(.38, 0, .18, 1)', fill: 'forwards' });
+    ], { duration: 450, easing: 'cubic-bezier(.38, 0, .18, 1)', fill: 'forwards' });
     const cancelFlight = () => flight.cancel();
     window.addEventListener('resize', cancelFlight);
     document.addEventListener('visibilitychange', cancelFlight);
@@ -729,6 +731,11 @@ sound.addEventListener('click', () => {
   if (!state.muted) play([[420, 510, 0, 0.12]]);
 });
 document.addEventListener('click', startPondAudio, { once: true });
+document.addEventListener('visibilitychange', () => {
+  if (!audioContext) return;
+  if (document.hidden) void audioContext.suspend().catch(() => {});
+  else if (!state.muted) void audioContext.resume().catch(() => {});
+});
 if (lossStyle === 'quiet') {
   game.addEventListener('animationstart', event => {
     if (event.animationName === 'quiet-water-veil') playWindStage('sinking');
@@ -736,8 +743,8 @@ if (lossStyle === 'quiet') {
 }
 render();
 if (lossStyle === 'ink') {
-  void import('./flower-ink.mjs?v=calm-pond').then(({ mountInkLoss }) => mountInkLoss({
-    game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion,
+  void import('./flower-ink.mjs?v=pond-performance').then(({ mountInkLoss }) => mountInkLoss({
+    game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion, compactDevice,
   })).catch(error => {
     console.warn('Ink animation unavailable.', error);
   });
@@ -750,22 +757,23 @@ if (lossStyle === 'wind') {
     // The flower still sinks if the skeletal renderer fails to start.
   });
 }
-if (gameOptions.get('flower') !== 'svg' && !reducedMotion.matches) {
-  void import('./flower-3d.mjs?v=calm-pond').then(({ mountFlower3D }) => mountFlower3D({
-    game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion,
-  })).catch(() => {
-    // The vector flower remains visible when the optional WebGL renderer cannot start.
-  });
-}
 if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.matches) {
   void import('./toad-3d.mjs?v=toad-vine').then(({ mountToad3D }) => mountToad3D(game)).catch(() => {
     // The existing toad sprite still handles the loss scene if 3D can't start.
   });
 }
-void showLoadingScreen().then(async () => {
-  const { mountPondMotion } = await import('./pond-motion.mjs?v=calm-pond');
-  mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean' });
-  showPondResult(state.phase);
-}).catch(() => {
-  // The original pond image is already in place if the optional renderer fails.
+void showLoadingScreen().then(() => {
+  void import('./pond-motion.mjs?v=pond-performance').then(({ mountPondMotion }) => {
+    mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean', compactDevice });
+    showPondResult(state.phase);
+  }).catch(() => {
+    // The pond image stays visible if the optional renderer fails.
+  });
+  const flowerMode = gameOptions.get('flower');
+  if (reducedMotion.matches || flowerMode === 'svg' || (flowerMode !== '3d' && compactDevice.matches)) return;
+  void import('./flower-3d.mjs?v=pond-performance').then(({ mountFlower3D }) => mountFlower3D({
+    game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion,
+  })).catch(() => {
+    // The vector flower remains visible if Pixi3D cannot start.
+  });
 });

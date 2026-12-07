@@ -5,6 +5,7 @@ const frames = 58;
 const duration = frames / fps;
 const impulseDuration = .22;
 const spreadSpeed = .84;
+const dissolveStart = 1.11;
 const states = ['clean', 'stained', 'inked'];
 const clamp = value => Math.max(0, Math.min(1, value));
 const ramp = (time, start, end) => {
@@ -131,8 +132,11 @@ async function makeTextures(svg, ids, crop) {
       if (!alpha && !litAlpha) continue;
       const light = (.25 * pixels.data[i] + .60 * pixels.data[i + 1] + .15 * pixels.data[i + 2]) / 255;
       const tone = [32 + 113 * light, 19 + 77 * light, 52 + 139 * light];
-      const difference = Math.max(...rimColor.map((_, channel) =>
-        Math.abs(rimPixels.data[i + channel] - pixels.data[i + channel])));
+      const difference = Math.max(
+        Math.abs(rimPixels.data[i] - pixels.data[i]),
+        Math.abs(rimPixels.data[i + 1] - pixels.data[i + 1]),
+        Math.abs(rimPixels.data[i + 2] - pixels.data[i + 2]),
+      );
       const outlined = ramp(difference, 4, 81) * amount;
       tinted.data[i + 3] = Math.max(alpha, litAlpha * outlined);
       for (let channel = 0; channel < 3; channel++) {
@@ -147,7 +151,7 @@ async function makeTextures(svg, ids, crop) {
   return textures;
 }
 
-function drawFlowMask(ctx, origin, aim, coverage, selected, time, index, length) {
+function drawFlowMask(ctx, origin, aim, coverage, selected, time, index, piece) {
   const [x, y] = origin;
   const dx = aim[0] - x;
   const dy = aim[1] - y;
@@ -181,7 +185,7 @@ function drawFlowMask(ctx, origin, aim, coverage, selected, time, index, length)
     return;
   }
   const magnitude = Math.hypot(dx, dy) || 1;
-  const front = length * coverage;
+  const front = piece.length * coverage;
   const normalX = dx / magnitude;
   const normalY = dy / magnitude;
   const penumbra = 27 + (index % 3) * 8;
@@ -190,7 +194,7 @@ function drawFlowMask(ctx, origin, aim, coverage, selected, time, index, length)
   gradient.addColorStop(0, '#fff');
   gradient.addColorStop(1, '#fff0');
   ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.fillRect(0, 0, piece.crop.width, piece.crop.height);
   ctx.strokeStyle = '#ffffff9c';
   ctx.lineWidth = 2.3;
   for (let branch = -1; branch <= 1; branch++) {
@@ -204,8 +208,19 @@ function drawFlowMask(ctx, origin, aim, coverage, selected, time, index, length)
   }
 }
 
-function erode(layer, piece, time) {
-  const progress = ramp(time, 1.11, 1.82);
+function createErosionBrush() {
+  const brush = surface(64, 64);
+  const gradient = brush.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, '#000');
+  gradient.addColorStop(.58, '#000c');
+  gradient.addColorStop(1, '#0000');
+  brush.fillStyle = gradient;
+  brush.fillRect(0, 0, 64, 64);
+  return brush.canvas;
+}
+
+function erode(layer, piece, brush, time) {
+  const progress = ramp(time, dissolveStart, 1.82);
   if (!progress) return;
   layer.globalCompositeOperation = 'destination-out';
   for (let i = 0; i < piece.outline.length; i++) {
@@ -215,26 +230,25 @@ function erode(layer, piece, time) {
     const radius = (17 + (i * 5 % 16)) * amount;
     const localX = x - piece.crop.x;
     const localY = y - piece.crop.y;
-    const gradient = layer.createRadialGradient(localX, localY, 0, localX, localY, radius);
-    gradient.addColorStop(0, '#000');
-    gradient.addColorStop(.58, '#000c');
-    gradient.addColorStop(1, '#0000');
-    layer.fillStyle = gradient;
-    layer.fillRect(localX - radius, localY - radius, radius * 2, radius * 2);
+    layer.drawImage(brush, localX - radius, localY - radius, radius * 2, radius * 2);
   }
   layer.globalCompositeOperation = 'source-over';
 }
 
-function drawPiece(ctx, layer, ink, mask, piece, slot, index, timing, origin, center, time) {
-  if (slot.opacity <= .006) return;
+function composePiece(layer, ink, mask, piece, slot, index, input, center, time, start, end, brush) {
   const { x, y, width, height } = piece.crop;
-  const [start, end] = spreadTiming(index, timing.index);
+  const { origin } = input;
   const coverage = ramp(time, start, end);
-  const selected = index === timing.index;
+  const selected = index === input.index;
+  const finishedTint = slot.displayIndex === 2 && time >= end + .16;
+  if (time < dissolveStart) {
+    if (slot.displayIndex === 0 && !selected) return piece.textures[0];
+    if (finishedTint) return piece.textures[2];
+  }
   // Leave transparent pixels around the source rectangle for texture sampling.
   layer.clearRect(0, 0, width + 2, height + 2);
-  layer.drawImage(piece.textures[0], 0, 0, width, height);
-  if (slot.displayIndex > 0 || selected) {
+  layer.drawImage(piece.textures[finishedTint ? 2 : 0], 0, 0, width, height);
+  if (!finishedTint && (slot.displayIndex > 0 || selected)) {
     ink.clearRect(0, 0, width + 2, height + 2);
     ink.drawImage(piece.textures[slot.displayIndex === 2 ? 1 : 0], 0, 0, width, height);
     const tint = clamp((1 - slot.redMultiplier) * 4);
@@ -242,24 +256,24 @@ function drawPiece(ctx, layer, ink, mask, piece, slot, index, timing, origin, ce
     ink.globalAlpha = transition;
     ink.drawImage(piece.textures[slot.displayIndex === 2 ? 2 : 1], 0, 0, width, height);
     ink.globalAlpha = 1;
-    mask.clearRect(0, 0, width + 2, height + 2);
     if (coverage < 1) {
+      mask.clearRect(0, 0, width + 2, height + 2);
       const local = (point) => [point[0] - x, point[1] - y];
       const source = selected ? origin : index === 8
         ? center.map((coordinate, axis) => coordinate + .39 * (origin[axis] - coordinate)) : center;
       const aim = selected ? center : index === 8
         ? center.map((coordinate, axis) => 2 * coordinate - origin[axis]) : piece.tip;
-      drawFlowMask(mask, local(source), local(aim), coverage, selected, time, index, piece.length);
+      drawFlowMask(mask, local(source), local(aim), coverage, selected, time, index, piece);
+      if (coverage > .72) {
+        mask.globalAlpha = ramp(coverage, .72, 1);
+        mask.fillStyle = '#fff';
+        mask.fillRect(0, 0, width, height);
+        mask.globalAlpha = 1;
+      }
+      ink.globalCompositeOperation = 'destination-in';
+      ink.drawImage(mask.canvas, 0, 0, width, height, 0, 0, width, height);
+      ink.globalCompositeOperation = 'source-over';
     }
-    if (coverage > .72) {
-      mask.globalAlpha = ramp(coverage, .72, 1);
-      mask.fillStyle = '#fff';
-      mask.fillRect(0, 0, width, height);
-      mask.globalAlpha = 1;
-    }
-    ink.globalCompositeOperation = 'destination-in';
-    ink.drawImage(mask.canvas, 0, 0, width, height, 0, 0, width, height);
-    ink.globalCompositeOperation = 'source-over';
     layer.drawImage(ink.canvas, 0, 0, width, height, 0, 0, width, height);
   }
   if (selected && time < .23) {
@@ -274,7 +288,16 @@ function drawPiece(ctx, layer, ink, mask, piece, slot, index, timing, origin, ce
     layer.fillRect(0, 0, width, height);
     layer.globalCompositeOperation = 'source-over';
   }
-  erode(layer, piece, time);
+  erode(layer, piece, brush, time);
+  return layer.canvas;
+}
+
+function drawPiece(ctx, buffers, piece, slot, index, input, center, time) {
+  if (slot.opacity <= .006) return;
+  const { x, y, width, height } = piece.crop;
+  const [start, end] = spreadTiming(index, input.index);
+  const { layer, ink, mask, brush } = buffers;
+  const source = composePiece(layer, ink, mask, piece, slot, index, input, center, time, start, end, brush);
   const { a, b, c, d, tx, ty } = slot.globalTransformMatrix;
   ctx.save();
   ctx.globalAlpha = slot.opacity;
@@ -282,11 +305,14 @@ function drawPiece(ctx, layer, ink, mask, piece, slot, index, timing, origin, ce
   ctx.transform(a, b, c, d, tx, ty);
   const shear = .009 * ramp(time, 1.18, 1.68) * Math.sin(time * 6 + index);
   ctx.transform(1, 0, shear, 1, -center[0] - shear * center[1], -center[1]);
-  ctx.drawImage(layer.canvas, 0, 0, width, height, x, y, width, height);
+  const composited = source === layer.canvas;
+  ctx.drawImage(source, 0, 0, composited ? width : source.width, composited ? height : source.height, x, y, width, height);
   ctx.restore();
 }
 
-export async function mountInkLoss({ game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion }) {
+export async function mountInkLoss({
+  game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion, compactDevice,
+}) {
   const [db, response] = await Promise.all([loadDragonBones(), fetch(flowerArtwork)]);
   if (!response.ok) throw new Error('Ink flower art could not load.');
   const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
@@ -313,15 +339,21 @@ export async function mountInkLoss({ game, petals, directions, petalGeometry, fl
   canvas.setAttribute('aria-hidden', 'true');
   flower.append(canvas);
   const ctx = canvas.getContext('2d');
-  const layer = surface(flowerFrame.width, flowerFrame.height);
-  const ink = surface(flowerFrame.width, flowerFrame.height);
-  const mask = surface(flowerFrame.width, flowerFrame.height);
+  const scratchWidth = Math.ceil(Math.max(...pieces.map(({ crop }) => crop.width))) + 2;
+  const scratchHeight = Math.ceil(Math.max(...pieces.map(({ crop }) => crop.height))) + 2;
+  const buffers = {
+    layer: surface(scratchWidth, scratchHeight),
+    ink: surface(scratchWidth, scratchHeight),
+    mask: surface(scratchWidth, scratchHeight),
+    brush: createErosionBrush(),
+  };
   const lifecycle = new AbortController();
   const options = { signal: lifecycle.signal };
   let input;
   let frame = 0;
   let elapsed = 0;
   let last = 0;
+  let nextPaint = 0;
   let scale = 1;
   let seen = false;
 
@@ -332,34 +364,41 @@ export async function mountInkLoss({ game, petals, directions, petalGeometry, fl
       (canvas.height - flowerFrame.height * scale) / 2 - flowerFrame.top * scale);
     pieces.forEach((piece, i) => {
       if (i === 8 || !petals[i].classList.contains('torn')) {
-        drawPiece(ctx, layer, ink, mask, piece, slots[i], i, input, input.origin, flowerCenter, elapsed);
+        drawPiece(ctx, buffers, piece, slots[i], i, input, flowerCenter, elapsed);
       }
     });
   }
 
   function resize() {
-    scale = Math.min(1.22, flower.clientWidth / flowerFrame.width * Math.min(devicePixelRatio, 1.55));
-    canvas.width = Math.max(1, Math.ceil(flowerFrame.width * 1.48 * scale));
-    canvas.height = Math.max(1, Math.ceil(flowerFrame.height * 1.48 * scale));
+    scale = Math.min(1.12, flower.clientWidth / flowerFrame.width *
+      Math.min(devicePixelRatio, compactDevice.matches ? 1.15 : 1.35));
+    const width = Math.max(1, Math.ceil(flowerFrame.width * 1.48 * scale));
+    const height = Math.max(1, Math.ceil(flowerFrame.height * 1.48 * scale));
+    if (width === canvas.width && height === canvas.height) return;
+    canvas.width = width;
+    canvas.height = height;
     if (seen && !canvas.hidden) draw();
   }
 
   function stop() {
     cancelAnimationFrame(frame);
-    frame = last = 0;
+    frame = last = nextPaint = 0;
   }
 
   function paint(now) {
-    frame = 0;
-    const delta = last ? Math.min(.07, (now - last) / 1000) : 0;
+    frame = requestAnimationFrame(paint);
+    if (now + .5 < nextPaint) return;
+    const interval = 1000 / (compactDevice.matches ? 24 : 30);
+    const delta = last ? Math.min(.12, (now - last) / 1000) : 0;
+    nextPaint = Math.max(now, nextPaint ? nextPaint + interval : now + interval);
     last = now;
     const impulseTime = Math.min(delta, Math.max(0, impulseDuration - elapsed));
     const sceneDelta = impulseTime + (delta - impulseTime) * spreadSpeed;
     elapsed += sceneDelta;
     rig.advance(sceneDelta);
     draw();
-    if (elapsed < duration) frame = requestAnimationFrame(paint);
-    else {
+    if (elapsed >= duration) {
+      stop();
       canvas.hidden = true;
       game.dataset.inkStage = 'clear';
     }
@@ -399,6 +438,7 @@ export async function mountInkLoss({ game, petals, directions, petalGeometry, fl
   const sizing = new ResizeObserver(resize);
   phase.observe(game, { attributeFilter: ['data-phase'] });
   sizing.observe(flower);
+  compactDevice.addEventListener('change', resize, options);
   game.addEventListener('before-ink-loss', ({ detail: { index, point } }) => {
     const bounds = flower.getBoundingClientRect();
     const [x, y] = directions[index];

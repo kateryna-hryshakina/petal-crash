@@ -1,4 +1,4 @@
-import { createBoneRig, loadDragonBones } from './dragonbones-rig.mjs';
+import { createBoneRig, loadDragonBones } from './dragonbones-rig.mjs?v=ink-slots';
 import { readTransform } from './flower-transform.mjs';
 
 const frameRate = 30;

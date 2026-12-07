@@ -1,4 +1,4 @@
-import { createBoneRig, loadDragonBones } from './dragonbones-rig.mjs';
+import { createBoneRig, loadDragonBones } from './dragonbones-rig.mjs?v=ink-slots';
 
 const frameRate = 30;
 const cycleSeconds = 16;
@@ -366,7 +366,7 @@ function linkProgram(gl, vertexSource, fragmentSource) {
   }
 }
 
-function createRenderer(canvas, image, waveFactory, surface) {
+function createRenderer(canvas, image, waveFactory, surface, compactDevice) {
   const gl = canvas.getContext('webgl', {
     alpha: false, antialias: false, depth: false, powerPreference: 'low-power',
   });
@@ -469,8 +469,11 @@ function createRenderer(canvas, image, waveFactory, surface) {
           width: paintedWidth,
           height: paintedHeight,
         };
-        // Keep the GPU surface near CSS resolution and cap large displays.
-        const ratio = Math.min(devicePixelRatio || 1, 1, Math.sqrt(850000 / (viewport.width * viewport.height)));
+        // Water is already soft in motion. Keep the leaf artwork sharp at a bounded pixel cost.
+        const compact = compactDevice.matches;
+        const pixelBudget = compact ? 270000 : 540000;
+        const ratio = Math.min(devicePixelRatio || 1, compact ? .88 : 1,
+          Math.sqrt(pixelBudget / (viewport.width * viewport.height)));
         const w = Math.max(1, Math.round(viewport.width * ratio));
         const h = Math.max(1, Math.round(viewport.height * ratio));
         if (canvas.width !== w) canvas.width = w;
@@ -563,7 +566,10 @@ function createRenderer(canvas, image, waveFactory, surface) {
   }
 }
 
-export function mountPondMotion(pond, { waterMode } = {}) {
+export function mountPondMotion(pond, {
+  waterMode,
+  compactDevice = matchMedia('(max-width: 760px), (pointer: coarse)'),
+} = {}) {
   const experimentalWaves = waterMode === 'gpgpu';
   const surface = ['backdrop', 'ocean'].includes(waterMode) ? waterMode : null;
   const canvas = pond.querySelector('canvas');
@@ -571,11 +577,11 @@ export function mountPondMotion(pond, { waterMode } = {}) {
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const lifecycle = new AbortController();
   const options = { signal: lifecycle.signal };
-  const interval = 1000 / frameRate;
   let rig;
   let display;
   let frame = 0;
   let lastPaint = 0;
+  let nextPaint = 0;
   let suspended = false;
   let contextLost = false;
   let unavailable = false;
@@ -586,7 +592,7 @@ export function mountPondMotion(pond, { waterMode } = {}) {
 
   function stop() {
     cancelAnimationFrame(frame);
-    frame = lastPaint = 0;
+    frame = lastPaint = nextPaint = 0;
   }
 
   function showStill(useCss = false) {
@@ -599,11 +605,13 @@ export function mountPondMotion(pond, { waterMode } = {}) {
   function paint(now) {
     frame = requestAnimationFrame(paint);
     if (now < hitStopUntil) {
-      lastPaint = now;
+      lastPaint = nextPaint = now;
       return;
     }
+    if (now + .5 < nextPaint) return;
+    const interval = 1000 / (compactDevice.matches && display.waterMode !== 'gpgpu' ? 24 : frameRate);
     const elapsed = lastPaint ? now - lastPaint : interval;
-    if (elapsed < interval - 1.5) return;
+    nextPaint = Math.max(now, nextPaint ? nextPaint + interval : now + interval);
     lastPaint = now;
     const seconds = Math.min(elapsed, 80) / 1000;
     display.draw(rig.advance(seconds), seconds);
@@ -652,7 +660,7 @@ export function mountPondMotion(pond, { waterMode } = {}) {
     }
     if (!rig || frame) return;
     try {
-      display ??= createRenderer(canvas, image, waveFactory, surface);
+      display ??= createRenderer(canvas, image, waveFactory, surface, compactDevice);
       if (!display) throw Error('WebGL is unavailable.');
       resize();
       frame = requestAnimationFrame(paint);
@@ -664,6 +672,7 @@ export function mountPondMotion(pond, { waterMode } = {}) {
 
   const observer = new ResizeObserver(resize);
   observer.observe(pond);
+  compactDevice.addEventListener('change', resize, options);
   document.addEventListener('visibilitychange', sync, options);
   preference.addEventListener('change', sync, options);
   window.addEventListener('pageshow', () => {
