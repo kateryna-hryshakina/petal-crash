@@ -253,7 +253,7 @@ const vertexSource = (useWaves, surface) => `
 const fragmentSource = (useWaves, surface) => `
   precision mediump float;
   uniform sampler2D uPond;
-  uniform vec4 uVictory;
+  uniform vec4 uRoundWater;
   varying vec2 vUV;
   varying float vShimmer;
   varying vec2 vGustSlope;
@@ -272,9 +272,10 @@ const fragmentSource = (useWaves, surface) => `
     float caustics = smoothstep(.15, .56, max(color.g, color.b));
     color *= 1.0 + .024 * caustics * vShimmer;
     color += vec3(.018, .042, .036) * dot(vGustSlope, vec2(.44, -.75)) * (.35 + .65 * caustics);
-    if (uVictory.w > 0.0) {
-      vec2 offset = (vUV - uVictory.xy) * vec2(1.42, 1.0);
-      float age = uVictory.z;
+    if (uRoundWater.w != 0.0) {
+      vec2 offset = (vUV - uRoundWater.xy) * vec2(1.42, 1.0);
+      float age = uRoundWater.z;
+      float strength = abs(uRoundWater.w);
       float water = smoothstep(.04, .92, vOpenWater) * (1.0 - foliage(color));
       float reflectionDistance = length((offset - vec2(0.0, .08)) * vec2(.91, 1.34));
       float pool = smoothstep(.08, .22, reflectionDistance) * (1.0 - smoothstep(.40, .83, reflectionDistance));
@@ -288,12 +289,15 @@ const fragmentSource = (useWaves, surface) => `
       float seams = sheen * breaks + .68 * crossSheen * (1.0 - .58 * breaks);
       float crossings = pow(sheen * crossSheen, .72);
       float reflectedLight = smoothstep(.22, .54, max(color.g, color.b));
-      vec3 gold = vec3(1.0, .62, .13);
-      float goldPool = water * pool * lowerLight * uVictory.w;
-      vec3 warmedWater = color * vec3(1.0, .88, .52) + gold * (.72 * reflectedLight);
-      color = mix(color, warmedWater, .87 * goldPool * reflectedLight);
-      color += gold * goldPool * (.026 + .37 * reflectedLight + seams * (.29 + .37 * reflectedLight));
-      color += vec3(1.0, .81, .39) * goldPool * crossings * (.68 + .34 * reflectedLight);
+      bool ink = uRoundWater.w < 0.0;
+      vec3 reflection = ink ? vec3(.48, .16, .69) : vec3(1.0, .62, .13);
+      vec3 crossingLight = ink ? vec3(.62, .31, .79) : vec3(1.0, .81, .39);
+      vec3 surfaceTint = ink ? vec3(1.0, .94, 1.0) : vec3(1.0, .88, .52);
+      float reflectionPool = water * pool * lowerLight * strength;
+      vec3 litWater = color * surfaceTint + reflection * (.72 * reflectedLight);
+      color = mix(color, litWater, .87 * reflectionPool * reflectedLight);
+      color += reflection * reflectionPool * (.026 + .37 * reflectedLight + seams * (.29 + .37 * reflectedLight));
+      color += crossingLight * reflectionPool * crossings * (.68 + .34 * reflectedLight);
       if (age < ${victoryLength}) {
         float angle = atan(offset.y + .0001, offset.x + .0001);
         float distance = length(offset);
@@ -306,7 +310,7 @@ const fragmentSource = (useWaves, surface) => `
         float glints = pow(.5 + .5 * cos(angle * 13.0 + sin(angle * 5.0 + age) * 2.1 - age * 4.2), 4.0);
         float openings = .29 + .71 * smoothstep(-.52, .83, sin(angle * 4.0 - age * 1.05));
         float wave = 1.0 - smoothstep(1.72, ${victoryLength}, age);
-        color += gold * water * uVictory.w * openings * wave
+        color += reflection * water * strength * openings * wave
           * (crests * (.21 + .79 * glints + .32 * caustics)
             + halos * (.037 + .15 * glints) + swell * (.016 + .077 * caustics));
       }
@@ -419,7 +423,7 @@ function createRenderer(canvas, image, waveFactory, surface) {
     const bones = gl.getUniformLocation(program, 'uBone[0]');
     const padAffine = gl.getUniformLocation(program, 'uPadAffine[0]');
     const gustUniform = gl.getUniformLocation(program, 'uGust');
-    const victoryUniform = gl.getUniformLocation(program, 'uVictory');
+    const roundWaterUniform = gl.getUniformLocation(program, 'uRoundWater');
     const displacedPose = new Float32Array(regions.length * 2);
     const padCount = regions.filter(region => !region.water).length;
     const rockedPose = new Float32Array(padCount * 4);
@@ -428,7 +432,7 @@ function createRenderer(canvas, image, waveFactory, surface) {
     let seconds = 0;
     let artwork;
     let gust;
-    let victory;
+    let roundWater;
 
     function wake(x, y, strength, isGust = false) {
       if (!artwork) return;
@@ -487,10 +491,12 @@ function createRenderer(canvas, image, waveFactory, surface) {
           if (origin.isGust) origin.settlingAt = origin.age;
         });
       },
-      win(x, y) {
-        if (artwork) victory = { x: (x - artwork.left) / artwork.width, y: (y - artwork.top) / artwork.height, age: 0 };
+      showResult(x, y, kind) {
+        if (artwork) roundWater = {
+          x: (x - artwork.left) / artwork.width, y: (y - artwork.top) / artwork.height, age: 0, kind,
+        };
       },
-      clearWin() { victory = undefined; },
+      clearResult() { roundWater = undefined; },
       draw(pose, elapsed = 0) {
         if (waves) {
           if (elapsed) waves.step();
@@ -513,12 +519,14 @@ function createRenderer(canvas, image, waveFactory, surface) {
           gl.uniform4f(gustUniform, gust.x, gust.y, gust.age, strength);
           if (gust.age >= gustLength) gust = undefined;
         } else gl.uniform4f(gustUniform, 0, 0, 0, 0);
-        if (victory) {
-          victory.age += elapsed;
-          if (victory.age >= victoryLength + Math.PI * 2) victory.age -= Math.PI * 2;
-          const strength = gustEase(victory.age / .39);
-          gl.uniform4f(victoryUniform, victory.x, victory.y, victory.age, strength);
-        } else gl.uniform4f(victoryUniform, 0, 0, 0, 0);
+        if (roundWater) {
+          roundWater.age += elapsed;
+          if (roundWater.age >= victoryLength + Math.PI * 2) roundWater.age -= Math.PI * 2;
+          const ink = roundWater.kind === 'ink';
+          const age = ink ? Math.max(0, roundWater.age - .32) : roundWater.age;
+          const strength = gustEase(age / (ink ? .73 : .39)) * (ink ? -1 : 1);
+          gl.uniform4f(roundWaterUniform, roundWater.x, roundWater.y, age, strength);
+        } else gl.uniform4f(roundWaterUniform, 0, 0, 0, 0);
         displacedPose.set(pose.travel);
         rockedPose.set(pose.affine.subarray(0, padCount * 4));
         for (let i = disturbances.length - 1; i >= 0; i--) {
@@ -572,7 +580,8 @@ export function mountPondMotion(pond, { waterMode } = {}) {
   let unavailable = false;
   let loading;
   let waveFactory;
-  let pendingWin;
+  let pendingResult;
+  let hitStopUntil = 0;
 
   function stop() {
     cancelAnimationFrame(frame);
@@ -588,6 +597,10 @@ export function mountPondMotion(pond, { waterMode } = {}) {
 
   function paint(now) {
     frame = requestAnimationFrame(paint);
+    if (now < hitStopUntil) {
+      lastPaint = now;
+      return;
+    }
     const elapsed = lastPaint ? now - lastPaint : interval;
     if (elapsed < interval - 1.5) return;
     lastPaint = now;
@@ -598,9 +611,9 @@ export function mountPondMotion(pond, { waterMode } = {}) {
   function resize() {
     if (!display || !rig || document.hidden || suspended || preference.matches) return;
     if (display.resize()) {
-      if (pendingWin) {
-        display.win(pendingWin.x, pendingWin.y);
-        pendingWin = undefined;
+      if (pendingResult) {
+        display.showResult(pendingResult.x, pendingResult.y, pendingResult.kind);
+        pendingResult = undefined;
       }
       display.draw(rig.advance(0));
       if (canvas.hidden) {
@@ -686,13 +699,14 @@ export function mountPondMotion(pond, { waterMode } = {}) {
     if (frame) display.gust(detail.x, detail.y);
   }, options);
   pond.addEventListener('pond-gust-settle', () => display?.settleGust(), options);
-  pond.addEventListener('pond-win', ({ detail }) => {
-    if (frame) display.win(detail.x, detail.y);
-    else pendingWin = detail;
+  pond.addEventListener('pond-hit-stop', () => { hitStopUntil = performance.now() + 100; }, options);
+  pond.addEventListener('pond-round-result', ({ detail }) => {
+    if (frame) display.showResult(detail.x, detail.y, detail.kind);
+    else pendingResult = detail;
   }, options);
-  pond.addEventListener('pond-win-clear', () => {
-    pendingWin = undefined;
-    display?.clearWin();
+  pond.addEventListener('pond-round-clear', () => {
+    pendingResult = undefined;
+    display?.clearResult();
   }, options);
   pond.addEventListener('pond-impulse', ({ detail }) => {
     if (frame) display.disturb(detail.x, detail.y, .53);

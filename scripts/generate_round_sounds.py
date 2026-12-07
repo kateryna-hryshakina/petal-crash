@@ -28,6 +28,14 @@ SOUNDS = {
         "water drop. A brief sense of disappointment, like a water lily losing its glow. Gentle "
         "but clearly recognizable as defeat. 1.5 seconds. No voice, no background music.",
     ),
+    "loss-ink": (
+        "loss-ink.mp3", 1.7,
+        "Polished fantasy game defeat sound. A short muted dark magical pulse, followed by a silky "
+        "ink-spreading sound across flower petals. Then a soft reverse airy whoosh with fine magical "
+        "particles as the flower dissolves, ending with a subtle low descending tonal fade. "
+        "Elegant, clearly negative, and gentle. "
+        "No water splash, no metallic ding, no bell, no buzzer, no voice, no melody, no long reverb.",
+    ),
     "loss-wind": (
         "loss-wind.mp3", 3.35,
         "A single soft natural wind gust passing over a quiet enchanted pond, for a water lily game loss. "

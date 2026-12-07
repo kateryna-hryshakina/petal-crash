@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#062923">
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash</title>
-  <link rel="stylesheet" href="./game.css?v=golden-victory-title">
+  <link rel="stylesheet" href="./game.css?v=deep-violet">
   <script type="importmap">
     {"imports":{"pixi.js":"./vendor/pixi/pixi.min.mjs","@pixi/3d":"./vendor/pixi/pixijs-3d.min.mjs"}}
   </script>
-  <script src="./assets/round-sounds.js?v=bright-victory" defer></script>
-  <script src="./game.js?v=brighter-gold-water" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <script src="./assets/round-sounds.js?v=ink-sound" defer></script>
+  <script src="./game.js?v=ink-sound-alt" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <div class="pond" aria-hidden="true">
@@ -176,6 +176,25 @@
           <use class="loss-wave loss-wave-last" href="#loss-wave-shape"/>
         </svg>
         <div class="loss-depth" aria-hidden="true"></div>
+        <div class="impact-pulse" aria-hidden="true"></div>
+        <svg class="impact-water" viewBox="0 0 340 260" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="impact-water-ring" d="M71 128C69 96 104 77 147 75c47-7 88 5 110 23 25 20 27 40 6 61-27 24-73 29-111 27-44-3-78-24-81-58z"/>
+          </defs>
+          <g class="impact-wave">
+            <use href="#impact-water-ring" stroke="#171326" stroke-width="8"/>
+            <use href="#impact-water-ring" transform="translate(0 -2)" stroke="#726582" stroke-width="1.9" opacity=".65"/>
+          </g>
+          <g class="impact-wave impact-wave-late">
+            <use href="#impact-water-ring" transform="rotate(13 170 130)" stroke="#17172b" stroke-width="6"/>
+          </g>
+          <g class="impact-splash" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M89 136c11-21 34-33 51-37m-12 67c-15-4-27-13-31-23m77 33c29-3 50-12 65-28m-32-51c16 3 38 14 48 30" stroke="#9bc9b9" stroke-width="4.5"/>
+            <path d="M103 119q-13-20-28-23m55 9q-2-19-18-30m95 31q18-22 32-24m-8 66q22 1 30 16m-123-4q-9 13-26 13" stroke="#c5e8d9" stroke-width="3.4"/>
+            <path d="M78 83l-5-8m45-12-4-6m124 17 6-7m28 101 7 3m-177 3-8 5m128 6 5 5" stroke="#e2f9ec" stroke-width="4.5"/>
+          </g>
+        </svg>
+        <div class="quiet-bubbles" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="toad-scene" aria-hidden="true">
           <span class="toad-takeoff-wake"></span>
           <svg class="toad-wake" viewBox="0 0 240 150" fill="none">

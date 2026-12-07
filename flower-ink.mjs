@@ -1,0 +1,429 @@
+import { createBoneRig, loadDragonBones } from './dragonbones-rig.mjs?v=ink-slots';
+
+const fps = 30;
+const frames = 58;
+const duration = frames / fps;
+const impulseDuration = .22;
+const spreadSpeed = .84;
+const states = ['clean', 'stained', 'inked'];
+const clamp = value => Math.max(0, Math.min(1, value));
+const ramp = (time, start, end) => {
+  const t = clamp((time - start) / (end - start));
+  return t * t * (3 - 2 * t);
+};
+
+function spreadTiming(index, selected) {
+  if (index === selected) return [.07, .46];
+  if (index === 8) return [.37, .70];
+  const distance = Math.min(Math.abs(index - selected), 8 - Math.abs(index - selected));
+  return [.52 + .036 * distance, .86 + .037 * distance];
+}
+
+export function createInkRig(db, names) {
+  const timeline = sample => Array.from({ length: frames }, (_, frame) => ({
+    duration: 1, tweenEasing: 0, ...sample(frame / fps),
+  }));
+  return createBoneRig(db, {
+    name: 'Petal Crash ink', version: '5.6', compatibleVersion: '5.6', frameRate: fps,
+    armature: [{
+      name: 'InkBloom',
+      bone: [{ name: 'root' }, ...names.map(name => ({ name, parent: 'root' }))],
+      slot: names.map(name => ({ name, parent: name, displayIndex: 0 })),
+      skin: [{ name: 'default', slot: names.map(name => ({
+        name, display: states.map(state => ({ name: name + '-' + state, type: 'image' })),
+      })) }],
+      animation: Array.from({ length: 8 }, (_, selected) => ({
+        name: 'Ink' + selected, duration: frames, playTimes: 1,
+        bone: names.map((name, index) => ({ name, frame: timeline(time => {
+          const melt = ramp(time, 1.16, 1.80);
+          const pulse = index === selected ? ramp(time, 0, .08) - ramp(time, .08, .22) : 0;
+          return { transform: { y: 9 * melt, rotate: .8 * pulse - .8 * melt,
+            scX: 1 - .08 * melt + .012 * pulse, scY: 1 - .10 * melt } };
+        }) })),
+        slot: names.map((name, index) => {
+          const [start, end] = spreadTiming(index, selected);
+          return { name,
+            displayFrame: timeline(time => ({ value: time < start ? 0 : time < end ? 1 : 2 })),
+            colorFrame: timeline(time => {
+              const dull = ramp(time, start, end);
+              return { value: { aM: 100 * (1 - ramp(time, 1.16 + index % 3 * .017, 1.83)),
+                rM: 100 - 25 * dull, gM: 100 - 34 * dull, bM: 100 - 13 * dull } };
+            }),
+          };
+        }),
+      })),
+    }],
+  }, 'InkBloom');
+}
+
+function cropRegion(outline, frame) {
+  const xs = outline.map(([x]) => x);
+  const ys = outline.map(([, y]) => y);
+  const x = Math.max(frame.left, Math.min(...xs) - 22);
+  const y = Math.max(frame.top, Math.min(...ys) - 22);
+  const width = Math.min(frame.left + frame.width, Math.max(...xs) + 22) - x;
+  const height = Math.min(frame.top + frame.height, Math.max(...ys) + 22) - y;
+  return { x, y, width, height };
+}
+
+function surface(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas.getContext('2d');
+}
+
+async function rasterize(artwork, target) {
+  const source = new XMLSerializer().serializeToString(artwork);
+  const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    target.drawImage(image, 0, 0);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function makeTextures(svg, ids, crop) {
+  const artwork = svg.cloneNode(true);
+  for (const group of artwork.querySelectorAll('.bloom > .piece')) {
+    if (!ids.includes(group.id)) group.remove();
+  }
+  artwork.setAttribute('viewBox', [crop.x, crop.y, crop.width, crop.height].join(' '));
+  const width = Math.ceil(crop.width * .82);
+  const height = Math.ceil(crop.height * .82);
+  artwork.setAttribute('width', width);
+  artwork.setAttribute('height', height);
+  const clean = surface(width, height);
+  await rasterize(artwork, clean);
+  const pixels = clean.getImageData(0, 0, width, height);
+  artwork.querySelector('style').textContent += `
+    .bloom .piece > .win-rim {
+      display: inline;
+      stroke: #d9b2ff;
+      filter: drop-shadow(0 0 3px #b46fff) drop-shadow(0 0 7px #8e42ed);
+    }`;
+  const lit = surface(width, height);
+  await rasterize(artwork, lit);
+  const rimPixels = lit.getImageData(0, 0, width, height);
+  // Fade the faint SVG shadows where they meet the edges of a cropped texture.
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const alpha = (y * width + x) * 4 + 3;
+      const edge = Math.min(x, y, width - 1 - x, height - 1 - y);
+      const fade = ramp(edge, 1, 11);
+      pixels.data[alpha] *= fade;
+      rimPixels.data[alpha] *= fade;
+    }
+  }
+  clean.putImageData(pixels, 0, 0);
+  const textures = [clean.canvas];
+  const rimColor = [220, 178, 255];
+  for (const amount of [.57, 1]) {
+    const ink = surface(width, height);
+    const tinted = ink.createImageData(width, height);
+    tinted.data.set(pixels.data);
+    for (let i = 0; i < tinted.data.length; i += 4) {
+      const alpha = pixels.data[i + 3];
+      const litAlpha = rimPixels.data[i + 3];
+      if (!alpha && !litAlpha) continue;
+      const light = (.25 * pixels.data[i] + .60 * pixels.data[i + 1] + .15 * pixels.data[i + 2]) / 255;
+      const tone = [32 + 113 * light, 19 + 77 * light, 52 + 139 * light];
+      const difference = Math.max(...rimColor.map((_, channel) =>
+        Math.abs(rimPixels.data[i + channel] - pixels.data[i + channel])));
+      const outlined = ramp(difference, 4, 81) * amount;
+      tinted.data[i + 3] = Math.max(alpha, litAlpha * outlined);
+      for (let channel = 0; channel < 3; channel++) {
+        const original = pixels.data[i + channel];
+        const shaded = original * (1 - amount) + tone[channel] * amount;
+        tinted.data[i + channel] = shaded * (1 - outlined) + rimColor[channel] * outlined;
+      }
+    }
+    ink.putImageData(tinted, 0, 0);
+    textures.push(ink.canvas);
+  }
+  return textures;
+}
+
+function drawFlowMask(ctx, origin, aim, coverage, selected, time, index, length) {
+  const [x, y] = origin;
+  const dx = aim[0] - x;
+  const dy = aim[1] - y;
+  if (selected) {
+    const front = Math.min(1.22, .025 + coverage * 1.32);
+    ctx.strokeStyle = '#fff';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let branch = -1; branch <= 1; branch++) {
+      const travel = Math.min(1.12, front * (branch ? 1.04 : 1));
+      ctx.lineWidth = branch ? 3.5 + 49 * coverage ** 1.8 : 13 + 225 * coverage ** 1.35;
+      ctx.globalAlpha = branch ? .74 : 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let i = 1; i <= 14; i++) {
+        const u = travel * i / 14;
+        const curl = Math.sin(Math.PI * u) * branch * (.17 + .19 * coverage);
+        ctx.lineTo(x + dx * u - dy * curl, y + dy * u + dx * curl);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const pulse = ramp(time, 0, .061) * (1 - ramp(time, .065, .23));
+    if (pulse > 0) {
+      const halo = ctx.createRadialGradient(x, y, 0, x, y, 43 + 21 * pulse);
+      halo.addColorStop(0, 'rgba(255,255,255,' + pulse + ')');
+      halo.addColorStop(1, '#fff0');
+      ctx.fillStyle = halo;
+      ctx.fillRect(x - 65, y - 65, 130, 130);
+    }
+    return;
+  }
+  const magnitude = Math.hypot(dx, dy) || 1;
+  const front = length * coverage;
+  const normalX = dx / magnitude;
+  const normalY = dy / magnitude;
+  const penumbra = 27 + (index % 3) * 8;
+  const gradient = ctx.createLinearGradient(x + (front - penumbra) * normalX, y + (front - penumbra) * normalY,
+    x + front * normalX, y + front * normalY);
+  gradient.addColorStop(0, '#fff');
+  gradient.addColorStop(1, '#fff0');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.strokeStyle = '#ffffff9c';
+  ctx.lineWidth = 2.3;
+  for (let branch = -1; branch <= 1; branch++) {
+    const reach = front + 16 + (branch + 1) * 5;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + normalX * reach * .46 - normalY * branch * 13,
+      y + normalY * reach * .46 + normalX * branch * 13,
+      x + normalX * reach - normalY * branch * 18, y + normalY * reach + normalX * branch * 18);
+    ctx.stroke();
+  }
+}
+
+function erode(layer, piece, time) {
+  const progress = ramp(time, 1.11, 1.82);
+  if (!progress) return;
+  layer.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < piece.outline.length; i++) {
+    const [x, y] = piece.outline[i];
+    const amount = clamp(progress * 1.45 - (i % 5) * .095);
+    if (!amount) continue;
+    const radius = (17 + (i * 5 % 16)) * amount;
+    const localX = x - piece.crop.x;
+    const localY = y - piece.crop.y;
+    const gradient = layer.createRadialGradient(localX, localY, 0, localX, localY, radius);
+    gradient.addColorStop(0, '#000');
+    gradient.addColorStop(.58, '#000c');
+    gradient.addColorStop(1, '#0000');
+    layer.fillStyle = gradient;
+    layer.fillRect(localX - radius, localY - radius, radius * 2, radius * 2);
+  }
+  layer.globalCompositeOperation = 'source-over';
+}
+
+function drawPiece(ctx, layer, ink, mask, piece, slot, index, timing, origin, center, time) {
+  if (slot.opacity <= .006) return;
+  const { x, y, width, height } = piece.crop;
+  const [start, end] = spreadTiming(index, timing.index);
+  const coverage = ramp(time, start, end);
+  const selected = index === timing.index;
+  layer.clearRect(0, 0, width, height);
+  layer.drawImage(piece.textures[0], 0, 0, width, height);
+  if (slot.displayIndex > 0 || selected) {
+    ink.clearRect(0, 0, width, height);
+    ink.drawImage(piece.textures[slot.displayIndex === 2 ? 1 : 0], 0, 0, width, height);
+    const tint = clamp((1 - slot.redMultiplier) * 4);
+    const transition = slot.displayIndex === 2 ? ramp(time, end, end + .16) : Math.max(tint, selected ? .21 * ramp(time, 0, .18) : 0);
+    ink.globalAlpha = transition;
+    ink.drawImage(piece.textures[slot.displayIndex === 2 ? 2 : 1], 0, 0, width, height);
+    ink.globalAlpha = 1;
+    mask.clearRect(0, 0, width, height);
+    if (coverage < 1) {
+      const local = (point) => [point[0] - x, point[1] - y];
+      const source = selected ? origin : index === 8
+        ? center.map((coordinate, axis) => coordinate + .39 * (origin[axis] - coordinate)) : center;
+      const aim = selected ? center : index === 8
+        ? center.map((coordinate, axis) => 2 * coordinate - origin[axis]) : piece.tip;
+      drawFlowMask(mask, local(source), local(aim), coverage, selected, time, index, piece.length);
+    }
+    if (coverage > .72) {
+      mask.globalAlpha = ramp(coverage, .72, 1);
+      mask.fillStyle = '#fff';
+      mask.fillRect(0, 0, width, height);
+      mask.globalAlpha = 1;
+    }
+    ink.globalCompositeOperation = 'destination-in';
+    ink.drawImage(mask.canvas, 0, 0, width, height, 0, 0, width, height);
+    ink.globalCompositeOperation = 'source-over';
+    layer.drawImage(ink.canvas, 0, 0, width, height, 0, 0, width, height);
+  }
+  if (selected && time < .23) {
+    const pulse = (1 - ramp(time, .065, .23)) * .48 * ramp(time, 0, .085);
+    const hitX = origin[0] - x;
+    const hitY = origin[1] - y;
+    const stain = layer.createRadialGradient(hitX, hitY, 0, hitX, hitY, 38 + 22 * pulse);
+    stain.addColorStop(0, `rgba(26, 8, 47, ${pulse})`);
+    stain.addColorStop(1, '#200b3100');
+    layer.globalCompositeOperation = 'source-atop';
+    layer.fillStyle = stain;
+    layer.fillRect(0, 0, width, height);
+    layer.globalCompositeOperation = 'source-over';
+  }
+  erode(layer, piece, time);
+  const { a, b, c, d, tx, ty } = slot.globalTransformMatrix;
+  ctx.save();
+  ctx.globalAlpha = slot.opacity;
+  ctx.translate(center[0], center[1]);
+  ctx.transform(a, b, c, d, tx, ty);
+  ctx.translate(-center[0], -center[1]);
+  const distortion = ramp(time, 1.18, 1.68) * 3.2;
+  if (distortion) {
+    for (let row = 0; row < height; row += 18) {
+      const band = Math.min(18, height - row);
+      const shift = Math.sin(row * .062 + time * 12 + index) * distortion;
+      ctx.drawImage(layer.canvas, 0, row, width, band, x + shift, y + row, width, band);
+    }
+  } else ctx.drawImage(layer.canvas, 0, 0, width, height, x, y, width, height);
+  ctx.restore();
+}
+
+export async function mountInkLoss({ game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion }) {
+  const [db, response] = await Promise.all([loadDragonBones(), fetch(flowerArtwork)]);
+  if (!response.ok) throw new Error('Ink flower art could not load.');
+  const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
+  const names = directions.map((_, i) => 'petal-' + (i + 1)).concat('heart');
+  const [cx, cy] = flowerCenter;
+  const heartOutline = Array.from({ length: 24 }, (_, i) => {
+    const a = i * Math.PI / 12;
+    return [cx + 207 * Math.cos(a), cy + 207 * Math.sin(a)];
+  });
+  const heartIds = ['corolla', 'stamens', ...Array.from({ length: 10 }, (_, i) => 'inner-' + (i + 1))];
+  const structures = [...petalGeometry, { tip: [cx, cy + 215], outline: heartOutline }];
+  const pieces = await Promise.all(structures.map(async ({ tip, outline }, i) => {
+    const crop = cropRegion(outline, flowerFrame);
+    const textures = await makeTextures(svg, i === 8 ? heartIds : [names[i]], crop);
+    return { crop, tip, outline, textures, length: Math.hypot(tip[0] - cx, tip[1] - cy) + 65 };
+  }));
+
+  const rig = createInkRig(db, names);
+  const slots = names.map(name => rig.armature.getSlot(name));
+  const flower = game.querySelector('.flower');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'ink-scene';
+  canvas.hidden = true;
+  canvas.setAttribute('aria-hidden', 'true');
+  flower.append(canvas);
+  const ctx = canvas.getContext('2d');
+  const layer = surface(flowerFrame.width, flowerFrame.height);
+  const ink = surface(flowerFrame.width, flowerFrame.height);
+  const mask = surface(flowerFrame.width, flowerFrame.height);
+  const lifecycle = new AbortController();
+  const options = { signal: lifecycle.signal };
+  let input;
+  let frame = 0;
+  let elapsed = 0;
+  let last = 0;
+  let scale = 1;
+  let seen = false;
+
+  function draw() {
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(scale, 0, 0, scale, (canvas.width - flowerFrame.width * scale) / 2 - flowerFrame.left * scale,
+      (canvas.height - flowerFrame.height * scale) / 2 - flowerFrame.top * scale);
+    pieces.forEach((piece, i) => {
+      if (i === 8 || !petals[i].classList.contains('torn')) {
+        drawPiece(ctx, layer, ink, mask, piece, slots[i], i, input, input.origin, flowerCenter, elapsed);
+      }
+    });
+  }
+
+  function resize() {
+    scale = Math.min(1.22, flower.clientWidth / flowerFrame.width * Math.min(devicePixelRatio, 1.55));
+    canvas.width = Math.max(1, Math.ceil(flowerFrame.width * 1.48 * scale));
+    canvas.height = Math.max(1, Math.ceil(flowerFrame.height * 1.48 * scale));
+    if (seen && !canvas.hidden) draw();
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+  }
+
+  function paint(now) {
+    frame = 0;
+    const delta = last ? Math.min(.07, (now - last) / 1000) : 0;
+    last = now;
+    const impulseTime = Math.min(delta, Math.max(0, impulseDuration - elapsed));
+    const sceneDelta = impulseTime + (delta - impulseTime) * spreadSpeed;
+    elapsed += sceneDelta;
+    rig.advance(sceneDelta);
+    draw();
+    if (elapsed < duration) frame = requestAnimationFrame(paint);
+    else {
+      canvas.hidden = true;
+      game.dataset.inkStage = 'clear';
+    }
+  }
+
+  function sync() {
+    if (game.dataset.phase !== 'lost' || reducedMotion.matches) {
+      stop();
+      canvas.hidden = true;
+      input = undefined;
+      seen = false;
+      delete game.dataset.inkRig;
+      delete game.dataset.inkStage;
+      return;
+    }
+    if (document.hidden) {
+      stop();
+      return;
+    }
+    if (!input) return;
+    if (!seen) {
+      seen = true;
+      elapsed = 0;
+      rig.armature.animation.reset();
+      rig.armature.animation.play('Ink' + input.index, 1);
+      rig.advance(.001);
+      resize();
+      draw();
+      canvas.hidden = false;
+      game.dataset.inkRig = 'dragonbones';
+      game.dataset.inkStage = 'spreading';
+    }
+    if (!frame && elapsed < duration) frame = requestAnimationFrame(paint);
+  }
+
+  const phase = new MutationObserver(sync);
+  const sizing = new ResizeObserver(resize);
+  phase.observe(game, { attributeFilter: ['data-phase'] });
+  sizing.observe(flower);
+  game.addEventListener('before-ink-loss', ({ detail: { index, point } }) => {
+    const bounds = flower.getBoundingClientRect();
+    const [x, y] = directions[index];
+    const origin = point ? [
+      flowerFrame.left + (point[0] - bounds.left) * flowerFrame.width / bounds.width,
+      flowerFrame.top + (point[1] - bounds.top) * flowerFrame.height / bounds.height,
+    ] : [cx + x * 280, cy + y * 280];
+    input = { index, origin };
+  }, options);
+  reducedMotion.addEventListener('change', sync, options);
+  document.addEventListener('visibilitychange', sync, options);
+  window.addEventListener('pageshow', sync, options);
+  window.addEventListener('pagehide', event => {
+    stop();
+    if (event.persisted) return;
+    phase.disconnect();
+    sizing.disconnect();
+    lifecycle.abort();
+    rig.dispose();
+    canvas.remove();
+  }, options);
+  resize();
+}

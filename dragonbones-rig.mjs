@@ -20,6 +20,25 @@ export function createBoneRig(db, data, armatureName) {
     dbInit() {}, dbClear() {}, dbUpdate() {}, dispatchDBEvent() {},
     hasDBEventListener() { return false; },
   };
+  // The canvas renderer consumes slot transforms and colours directly.
+  class CanvasSlot extends db.Slot {
+    static toString() { return '[class CanvasSlot]'; }
+    _initDisplay() {}
+    _disposeDisplay() {}
+    _onUpdateDisplay() {}
+    _addDisplay() {}
+    _replaceDisplay() {}
+    _removeDisplay() {}
+    _updateZOrder() {}
+    _updateVisible() {}
+    _updateBlendMode() {}
+    _updateColor() {}
+    _updateFrame() {}
+    _updateTransform() {}
+    _identityTransform() {}
+    get opacity() { return this._colorTransform.alphaMultiplier; }
+    get redMultiplier() { return this._colorTransform.redMultiplier; }
+  }
   class Factory extends db.BaseFactory {
     constructor() {
       super();
@@ -30,6 +49,12 @@ export function createBoneRig(db, data, armatureName) {
       const armature = db.BaseObject.borrowObject(db.Armature);
       armature.init(build.armature, proxy, null, this.dragonBones);
       return armature;
+    }
+    _buildSlot(_build, data, armature) {
+      const slot = db.BaseObject.borrowObject(CanvasSlot);
+      const display = {};
+      slot.init(data, armature, display, display);
+      return slot;
     }
   }
 

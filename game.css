@@ -691,8 +691,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   transform-box: view-box;
   transform-origin: center;
 }
-.game[data-phase="won"] .win-water { display: block; }
-.pond[data-renderer="dragonbones"] ~ .game[data-phase="won"] .win-water { display: none; }
+.game:is([data-phase="won"], [data-phase="lost"][data-loss-style="ink"]) .win-water { display: block; }
+.pond[data-renderer="dragonbones"] ~ .game .win-water { display: none; }
+.game[data-phase="lost"][data-loss-style="ink"] .win-water stop { stop-color: #8248bb; }
+.game[data-phase="lost"][data-loss-style="ink"] :is(#win-water-light stop:nth-child(3), #water-reflection-gold stop:first-child) {
+  stop-color: #ae79dc;
+}
 .win-water-reflections { opacity: .78; transform-origin: center; }
 .game[data-phase="won"] :is(.petal-art, .corolla, .inner-petal) {
   background-image: var(--winning-piece-image);
@@ -723,6 +727,79 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .game[data-phase="lost"] .bloom-light { opacity: 0; }
 .game[data-phase="lost"] .water-contact { opacity: .83; }
 .game[data-phase="lost"][data-loss-style="wind"] .flower-float { opacity: 0; }
+.game[data-phase="lost"][data-loss-style="impact"] .flower-float { opacity: 0; }
+.game[data-phase="lost"][data-loss-style="ink"] .flower-float { opacity: 0; }
+.ink-scene {
+  position: absolute;
+  z-index: 2;
+  inset: -24%;
+  width: 148%;
+  height: 148%;
+  pointer-events: none;
+}
+.game[data-phase="lost"]:is([data-loss-style="impact"], [data-loss-style="ink"]) .round-result {
+  inset: 0;
+  width: auto;
+  transform: none;
+  place-content: center;
+  gap: .25rem;
+  color: #f8e9f7;
+  font-family: Georgia, "Times New Roman", serif;
+  text-shadow: 0 2px 0 #302239, 0 3px 14px #120e23;
+  animation: impact-result .27s .97s both;
+}
+.game[data-phase="lost"][data-loss-style="ink"] .round-result { animation: ink-result-fade .48s 1.58s both; }
+.game[data-phase="lost"]:is([data-loss-style="impact"], [data-loss-style="ink"]) .round-result strong {
+  font-size: clamp(1rem, 6.4cqw, 2.5rem);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.game[data-phase="lost"]:is([data-loss-style="impact"], [data-loss-style="ink"]) .round-result-amount {
+  color: #e1bccf;
+  font-size: clamp(1.55rem, 12.5cqw, 4.5rem);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.impact-pulse, .impact-water { display: none; pointer-events: none; }
+.impact-pulse {
+  position: absolute;
+  z-index: 2;
+  inset: -10%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #26163800 18%, #40215182 42%, #4c2b68bb 53%, #35204f85 61%, transparent 72%);
+}
+.impact-water {
+  position: absolute;
+  z-index: 2;
+  inset: -12% -19%;
+  width: 138%;
+  height: 124%;
+  overflow: visible;
+}
+.impact-water g { transform-box: view-box; transform-origin: center; }
+.game[data-phase="lost"][data-loss-style="quiet"] .flower-float { opacity: 0; }
+.game[data-phase="lost"][data-loss-style="quiet"] .round-result {
+  color: #f1e5d1;
+  animation-delay: .56s;
+}
+.game[data-phase="lost"][data-loss-style="quiet"] .round-result-amount { color: #e3bcb0; }
+.quiet-bubbles {
+  position: absolute;
+  z-index: 2;
+  inset: 44% 42%;
+  pointer-events: none;
+}
+.quiet-bubbles i {
+  position: absolute;
+  inset: 38% auto auto 33%;
+  width: clamp(4px, 2cqw, 8px);
+  aspect-ratio: 1;
+  border: 1px solid #a3e6cd99;
+  border-radius: 50%;
+  box-shadow: inset 1px 1px 1px #e2f5c843;
+  opacity: 0;
+}
+.quiet-bubbles i:nth-child(2) { inset: 54% auto auto 66%; width: 5px; }
+.quiet-bubbles i:nth-child(3) { inset: 65% auto auto 49%; width: 4px; }
 .wind-loss, .wind-petal, .wind-heart {
   position: absolute;
   inset: 0;
@@ -825,9 +902,34 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .game[data-phase="won"] .win-water-wave { animation: win-water-crest 3.2s ease-out both; }
-  .game[data-phase="won"] .win-water-wave-following { animation-delay: .46s; }
-  .game[data-phase="won"] .win-water-reflections { animation: win-water-shimmer 3.6s ease-in-out infinite alternate; }
+  .game[data-phase="lost"][data-loss-style="impact"] .flower-float { opacity: 1; }
+  .game[data-phase="lost"][data-loss-style="impact"] :is(.flower-float, .petal-slot, .flower-waterline) { animation-play-state: paused; }
+  .game[data-phase="lost"][data-loss-style="impact"] :is(.press-wakes, .reward-particles) { visibility: hidden; }
+  .game[data-phase="lost"][data-loss-style="ink"] :is(.press-wakes, .reward-particles) { visibility: hidden; }
+  .game[data-phase="lost"][data-loss-style="ink"]:not([data-ink-rig]) .flower-float { animation: quiet-flower-sink 1.35s both; }
+  .game[data-phase="lost"][data-loss-style="ink"] .water-contact { animation: impact-contact .69s .82s both; }
+  .game[data-phase="lost"][data-loss-style="impact"] .water-contact { animation: impact-contact .52s .21s both; }
+  .game[data-phase="lost"][data-loss-style="impact"] .petal:not(.torn) + .petal-art {
+    transform: var(--impact-start, none);
+    translate: var(--impact-translate, none);
+    animation: impact-petal-flight .83s .24s cubic-bezier(.14, .67, .24, 1) forwards;
+  }
+  .game[data-phase="lost"][data-loss-style="impact"] .petal.is-trap + .petal-art {
+    --impact-shade: brightness(.44) saturate(.68);
+    animation: impact-trap-jolt .24s linear, impact-petal-flight .83s .24s cubic-bezier(.14, .67, .24, 1) forwards;
+  }
+  .game[data-phase="lost"][data-loss-style="impact"] .heart { animation: impact-heart-sink .55s .25s cubic-bezier(.37, .03, .29, 1) both; }
+  .game[data-phase="lost"][data-loss-style="impact"] .inner-petal { animation: impact-inner-fold .34s .24s ease-out both; }
+  .game[data-phase="lost"][data-loss-style="impact"] :is(.impact-pulse, .impact-water) { display: block; }
+  .game[data-phase="lost"][data-loss-style="impact"] .impact-pulse { animation: impact-violet-pulse .51s .20s ease-out both; }
+  .game[data-phase="lost"][data-loss-style="impact"] .impact-wave { animation: impact-water-ring 1s .61s ease-out both; }
+  .game[data-phase="lost"][data-loss-style="impact"] .impact-wave-late { animation-delay: .80s; }
+  .game[data-phase="lost"][data-loss-style="impact"] .impact-splash { animation: impact-splash .60s .57s ease-out both; }
+  .game:is([data-phase="won"], [data-phase="lost"][data-loss-style="ink"]) .win-water-wave { animation: win-water-crest 3.2s ease-out both; }
+  .game:is([data-phase="won"], [data-phase="lost"][data-loss-style="ink"]) .win-water-wave-following { animation-delay: .46s; }
+  .game:is([data-phase="won"], [data-phase="lost"][data-loss-style="ink"]) .win-water-reflections { animation: win-water-shimmer 3.6s ease-in-out infinite alternate; }
+  .game[data-phase="lost"][data-loss-style="ink"] .win-water { animation: ink-result-fade .73s .32s both; }
+  .pond[data-motion="paused"] ~ .game .win-water,
   .pond[data-motion="paused"] ~ .game .win-water :is(.win-water-wave, .win-water-reflections) { animation-play-state: paused; }
   .pond[data-motion]:where([data-renderer="css"]) .pond-light {
     display: block;
@@ -918,6 +1020,29 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .game[data-phase="lost"][data-loss-style="toad"] .flower-float {
     animation: toad-flower-submerge 1.08s both;
   }
+  .game[data-phase="lost"][data-loss-style="quiet"] .flower-float {
+    animation: quiet-flower-sink 3.4s both;
+  }
+  .game[data-phase="lost"][data-loss-style="quiet"] .petal-slot { animation-play-state: paused; }
+  .game[data-phase="lost"][data-loss-style="quiet"] .petal.is-trap + .petal-art { animation: quiet-trap-glow .86s ease-in-out both; }
+  .game[data-phase="lost"][data-loss-style="quiet"] .loss-depth { animation: quiet-water-veil 2.85s .52s both; }
+  .game[data-phase="lost"][data-loss-style="quiet"] :is(.loss-wave-first, .loss-wave-second) {
+    --wave-start: .68;
+    --wave-end: 1.27;
+    --wave-delay: .76s;
+    --wave-length: 2s;
+    --wave-peak: .24;
+    animation: loss-wave-out var(--wave-length) var(--wave-delay) both;
+  }
+  .game[data-phase="lost"][data-loss-style="quiet"] .loss-wave-second {
+    --wave-start: .28;
+    --wave-end: .71;
+    --wave-delay: 1.75s;
+    --wave-peak: .17;
+  }
+  .game[data-phase="lost"][data-loss-style="quiet"] .quiet-bubbles i { animation: quiet-bubble .7s 1.84s ease-out both; }
+  .game[data-phase="lost"][data-loss-style="quiet"] .quiet-bubbles i:nth-child(2) { animation-delay: 2.18s; }
+  .game[data-phase="lost"][data-loss-style="quiet"] .quiet-bubbles i:nth-child(3) { animation-delay: 2.39s; }
   .game[data-phase="lost"][data-loss-style="wind"]:not([data-wind-rig]) .flower-float {
     animation: toad-flower-submerge 1.48s both;
   }
@@ -944,6 +1069,58 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .toad-reflection { animation: toad-water-shadow .36s .99s both; }
   .toad-wake { animation: toad-land-wake 1.35s 1.01s both; }
 }
+@keyframes impact-trap-jolt {
+  0% { transform: var(--impact-start, none); translate: var(--impact-translate, none); filter: none; }
+  18% { transform: translate(calc(.42 * var(--out-x)), calc(.42 * var(--out-y))) rotate(-2.2deg); filter: var(--impact-shade); }
+  37%, 100% { transform: translate(calc(-.105 * var(--out-x)), calc(-.105 * var(--out-y))); translate: none; filter: var(--impact-shade); }
+}
+@keyframes impact-petal-flight {
+  0% { transform: var(--impact-start, none); translate: var(--impact-translate, none); opacity: 1; filter: var(--impact-shade, none); }
+  28% {
+    transform: translate(calc(7 * var(--out-x)), calc(7 * var(--out-y))) rotate(calc(.28 * var(--impact-spin))) scale(.99, .90);
+    translate: none;
+    filter: blur(2px) brightness(.94);
+  }
+  62% { opacity: .68; filter: blur(2.6px) brightness(.86); }
+  100% {
+    transform: translate(calc(18 * var(--out-x)), calc(18 * var(--out-y))) rotate(var(--impact-spin)) scale(.80, .64);
+    translate: none;
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes impact-contact { from { opacity: .83; } to { opacity: 0; } }
+@keyframes impact-heart-sink {
+  0% { opacity: 1; transform: none; }
+  33% { opacity: .93; transform: translateY(1.9%) scale(.82, .74); filter: saturate(.71) brightness(.92); }
+  70% { opacity: .56; transform: translateY(5.6%) rotate(4deg) scale(.53, .38); filter: saturate(.49) brightness(.77); }
+  100% { opacity: 0; transform: translateY(9%) rotate(6deg) scale(.25, .15); filter: saturate(.35) brightness(.64); }
+}
+@keyframes impact-inner-fold {
+  0% { transform: none; }
+  100% { transform: translate(calc(2.5 * var(--inner-x)), calc(2.5 * var(--inner-y)))
+    rotate(var(--inner-axis)) scale(.86, .50) rotate(calc(-1 * var(--inner-axis))); }
+}
+@keyframes impact-violet-pulse {
+  0% { opacity: 0; transform: scale(.22); }
+  23% { opacity: .88; }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+@keyframes impact-splash {
+  0% { opacity: 0; transform: scale(.44); }
+  21% { opacity: .92; }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+@keyframes impact-water-ring {
+  0% { opacity: 0; transform: scale(.48); }
+  28% { opacity: .73; }
+  100% { opacity: 0; transform: scale(1.43); }
+}
+@keyframes impact-result {
+  0% { opacity: 0; scale: .92; }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes ink-result-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes win-water-crest {
   0% { transform: scale(.48, .57) rotate(-4deg); opacity: 0; }
   24% { opacity: .68; }
@@ -953,6 +1130,28 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 @keyframes win-water-shimmer {
   from { opacity: .57; transform: translateX(-.45%) scaleX(.985); }
   to { opacity: .95; transform: translateX(.45%) scaleX(1.015); }
+}
+@keyframes quiet-flower-sink {
+  0% { transform: var(--quiet-start, none); opacity: 1; }
+  18% { transform: translate(.7%, .3%) rotate(-1.4deg) scale(.99); opacity: 1; }
+  37% { transform: translate(.9%, 1.2%) rotate(-2.2deg) scale(.95, .89); opacity: .90; }
+  62% { transform: translate(1.2%, 4%) rotate(-2.8deg) scale(.80, .72); opacity: .59; }
+  83% { transform: translate(1.7%, 8%) rotate(-2.4deg) scale(.65, .56); opacity: .23; }
+  100% { transform: translate(2%, 12%) rotate(-1.5deg) scale(.56, .48); opacity: 0; }
+}
+@keyframes quiet-trap-glow {
+  0%, 100% { filter: none; }
+  44% { filter: sepia(.2) saturate(1.48) drop-shadow(0 0 5px #f6918178); }
+}
+@keyframes quiet-water-veil {
+  0%, 100% { opacity: 0; scale: 1; }
+  44% { opacity: .68; scale: 1.02; }
+  71% { opacity: .38; scale: .83; }
+}
+@keyframes quiet-bubble {
+  0% { opacity: 0; transform: translateY(4px) scale(.49); }
+  43% { opacity: .57; }
+  100% { opacity: 0; transform: translateY(-4px) scale(1.34); }
 }
 @keyframes gust-mote {
   0% { transform: translate(0, 0) rotate(-24deg); opacity: 0; }
@@ -1411,6 +1610,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .petal:enabled:is(:hover, :focus-visible, :active) + .petal-art { transform: none; }
+  .game[data-phase="lost"]:is([data-loss-style="impact"], [data-loss-style="ink"]) .round-result { animation-delay: 0s; }
   .game[data-phase="lost"][data-loss-style="bud"] :is(.petal-art, .corolla, .inner-petals, .water-contact) { opacity: 0; }
   .game[data-phase="lost"][data-loss-style="bud"] :is(.bud-back, .bud-front) { opacity: 1; }
 }

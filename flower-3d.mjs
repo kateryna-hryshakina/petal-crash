@@ -82,7 +82,7 @@ function surface(crop, frame, texture, center, tip, winningTexture = texture) {
   const mesh = new Mesh3D({ geometry, material: baseMaterial, castShadow: false });
   mesh.position.z = petal ? 0 : .24;
 
-  function pose({ matrix, size, bend = 0, release = 0, opening = 0, sink = 0, opacity = 1, shimmer = 0, won = false }) {
+  function pose({ matrix, size, bend = 0, release = 0, opening = 0, sink = 0, opacity = 1, shimmer = 0, coral = 0, won = false }) {
     mesh.visible = opacity > .005;
     if (!mesh.visible) return;
     const material = won ? winMaterial : baseMaterial;
@@ -113,9 +113,9 @@ function surface(crop, frame, texture, center, tip, winningTexture = texture) {
       const glint = petal ? Math.exp(-distance * distance) * Math.exp(-42 * across ** 2)
         * (.19 * bend + .27 * Math.sin(Math.PI * release) + shimmer) : 0;
       const k = i * 4;
-      colors[k] = 1 - .52 * sink + glint;
-      colors[k + 1] = 1 - .15 * sink + .77 * glint;
-      colors[k + 2] = 1 - .07 * sink + .48 * glint;
+      colors[k] = 1 - .52 * sink + glint + .16 * coral;
+      colors[k + 1] = 1 - .15 * sink + .77 * glint - .25 * coral;
+      colors[k + 2] = 1 - .07 * sink + .48 * glint - .28 * coral;
     }
     geometry.attributes.aPosition.buffer.update();
     geometry.attributes.aColor.buffer.update();
@@ -174,7 +174,7 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
     else dispose();
   }
 
-  const enabled = () => !reducedMotion.matches && (game.dataset.phase !== 'lost' || game.dataset.lossStyle === 'toad');
+  const enabled = () => !reducedMotion.matches && (game.dataset.phase !== 'lost' || ['toad', 'quiet'].includes(game.dataset.lossStyle));
   function sync() {
     if (!enabled()) hide();
     else if (document.hidden) {
@@ -197,7 +197,8 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
       previous = now;
       try {
         const { phase } = game.dataset;
-        const depth = phase === 'lost' ? animationProgress(float, 'toad-flower-submerge') : 0;
+        const quiet = phase === 'lost' && game.dataset.lossStyle === 'quiet';
+        const depth = phase === 'lost' ? animationProgress(float, quiet ? 'quiet-flower-sink' : 'toad-flower-submerge') : 0;
         const sink = ease((depth - .24) / .74);
         sinkSettled = depth >= 1;
         for (let i = 0; i < petals.length; i++) {
@@ -221,6 +222,7 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
           const start = phase === 'playing' && !torn ? animationProgress(art, 'round-petal-pull') : 0;
           piece.pose({ matrix, size, opacity, bend: piece.bend, release: age,
             opening: Math.sin(start * Math.PI), sink, won: phase === 'won',
+            coral: quiet && button.classList.contains('is-trap') ? Math.sin(Math.PI * clamp(depth / .25)) : 0,
             shimmer: button.disabled ? 0 : .029 * (1 + Math.sin(now * .0018)) });
         }
         center.pose({ matrix: identity, size, sink, opacity: phase === 'won' ? 0 : 1 });
