@@ -692,7 +692,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   transform-origin: center;
 }
 .game:is([data-phase="won"], [data-phase="lost"][data-loss-style="ink"]) .win-water { display: block; }
-.pond[data-renderer="dragonbones"] ~ .game .win-water { display: none; }
+.pond[data-result-renderer] ~ .game .win-water { display: none; }
 .game[data-phase="lost"][data-loss-style="ink"] .win-water stop { stop-color: #8248bb; }
 .game[data-phase="lost"][data-loss-style="ink"] :is(#win-water-light stop:nth-child(3), #water-reflection-gold stop:first-child) {
   stop-color: #ae79dc;
@@ -1556,15 +1556,13 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .odds-table tbody th { font-weight: 500; }
 .rules-content .confirm { width: 100%; margin-top: 17px; min-height: 44px; }
 
-@media (max-aspect-ratio: 3/2) {
-  /* Keep both shores in frame using the same continuous artwork on narrow screens. */
-  .pond-photo {
-    left: 50%;
-    width: max(100%, 53vh);
-    width: max(100%, 53svh);
-    object-fit: fill;
-    transform: translateX(-50%);
-  }
+@media (max-width: 760px), (pointer: coarse) {
+  .game:is([data-phase="won"], [data-phase="lost"]) .botanical { filter: none; }
+  .game:is([data-phase="won"], [data-phase="lost"]) :is(.petal-reflections, .press-wakes, .reward-particles) { visibility: hidden; }
+  .game[data-phase="won"] :is(.corolla, .inner-petal) { background-image: var(--piece-image); }
+  .game[data-phase="won"] .heart { filter: drop-shadow(0 0 3px #f9c96593); }
+  .game[data-phase="won"] .win-title { filter: none; }
+  .win-water { inset: -35%; width: 170%; height: 170%; }
 }
 @media (max-width: 720px) {
   .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }

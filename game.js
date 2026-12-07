@@ -62,7 +62,7 @@ const safeCount = petalGeometry.length - 1;
 const returnPercent = 99;
 const state = { balance: openingBalance, stakeIndex: 3, phase: 'ready', round: null, muted: false, hasPickedPetal: false };
 const game = document.querySelector('.game');
-const pond = byId('pond-photo').parentElement;
+const pond = byId('pond-photo').closest('.pond');
 const gameOptions = new URLSearchParams(location.search);
 const requestedLoss = gameOptions.get('loss');
 const lossStyle = ['afloat', 'bud', 'sink', 'cracked', 'toad', 'wind', 'quiet', 'impact', 'ink'].includes(requestedLoss) ? requestedLoss : 'ink';
@@ -743,7 +743,7 @@ if (lossStyle === 'quiet') {
 }
 render();
 if (lossStyle === 'ink') {
-  void import('./flower-ink.mjs?v=pond-performance').then(({ mountInkLoss }) => mountInkLoss({
+  void import('./flower-ink.mjs?v=portrait-pond').then(({ mountInkLoss }) => mountInkLoss({
     game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion, compactDevice,
   })).catch(error => {
     console.warn('Ink animation unavailable.', error);
@@ -763,7 +763,7 @@ if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.m
   });
 }
 void showLoadingScreen().then(() => {
-  void import('./pond-motion.mjs?v=pond-performance').then(({ mountPondMotion }) => {
+  void import('./pond-motion.mjs?v=portrait-pond-4').then(({ mountPondMotion }) => {
     mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean', compactDevice });
     showPondResult(state.phase);
   }).catch(() => {

@@ -7,16 +7,19 @@
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash by obby.studio</title>
   <meta property="og:title" content="Petal Crash by obby.studio">
-  <link rel="stylesheet" href="./game.css?v=pond-performance">
+  <link rel="stylesheet" href="./game.css?v=portrait-pond-4">
   <script type="importmap">
     {"imports":{"pixi.js":"./vendor/pixi/pixi.min.mjs","@pixi/3d":"./vendor/pixi/pixijs-3d.min.mjs"}}
   </script>
   <script src="./assets/round-sounds.js?v=ink-sound" defer></script>
-  <script src="./game.js?v=pond-performance" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <script src="./game.js?v=portrait-pond-4" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <div class="pond" aria-hidden="true">
-    <img id="pond-photo" class="pond-photo" src="./assets/pond-reference.webp" width="1533" height="1026" alt="" fetchpriority="high">
+    <picture>
+      <source media="(max-aspect-ratio: 3/4)" srcset="./assets/pond-portrait.webp" width="560" height="1080">
+      <img id="pond-photo" class="pond-photo" src="./assets/pond-reference.webp" width="1533" height="1026" alt="" fetchpriority="high">
+    </picture>
     <canvas class="pond-render" width="1" height="1"></canvas>
     <span class="pond-light pond-light-west"></span>
     <span class="pond-light pond-light-east"></span>

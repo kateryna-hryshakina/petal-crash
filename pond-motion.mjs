@@ -11,7 +11,7 @@ const gustEase = value => {
 
 // Footprints and pivots are normalized to pond-reference.png. Travel is in source pixels.
 // Move the complete leaf and its contact shadow, then blend into the neighbouring water.
-const regions = [
+const landscapeRegions = [
   { name: 'padUpperLeft', area: [.012, .278, .134, .208], pivot: [.015, .274], travel: [7, 5], rock: 1.45, lag: .02 },
   { name: 'padSmallLeft', area: [.086, .590, .065, .084], travel: [8.5, 6.8], rock: 2.55, lag: .035 },
   { name: 'padLowerLeft', area: [.015, .917, .165, .224], pivot: [.028, .908], travel: [6.5, 4.8], rock: 1.4, lag: .08 },
@@ -21,8 +21,16 @@ const regions = [
   { name: 'waterEast', area: [.69, .45, .31, .39], travel: [2.5, 2.6], water: true },
   { name: 'waterSouth', area: [.47, .80, .37, .32], travel: [2.3, 1.9], water: true },
 ];
+const portraitAreas = [
+  [.022, .170, .235, .126], [.153, .502, .107, .048], [.027, .951, .289, .136],
+  [.861, .162, .195, .092], [.989, .868, .311, .153],
+  [.32, .29, .29, .32], [.69, .45, .31, .39], [.47, .80, .37, .32],
+];
+const portraitRegions = landscapeRegions.map((region, index) => ({
+  ...region, pivot: undefined, area: portraitAreas[index], travel: region.travel.map(distance => distance * .67),
+}));
 
-export function createPondRig(db) {
+export function createPondRig(db, regions = landscapeRegions) {
   const keyCount = 48;
   const duration = cycleSeconds * frameRate;
   const rig = createBoneRig(db, {
@@ -178,7 +186,7 @@ const oceanFragment = `
   }
 `;
 
-const vertexSource = (useWaves, surface) => `
+const vertexSource = (useWaves, surface, regions) => `
   attribute vec2 aUV;
   uniform vec2 uBone[${regions.length}];
   uniform vec4 uPadAffine[${regions.filter(region => !region.water).length}];
@@ -251,7 +259,23 @@ const vertexSource = (useWaves, surface) => `
   }
 `;
 
-const fragmentSource = (useWaves, surface) => `
+const compactReflections = `
+      vec2 offset = (vUV - uRoundWater.xy) * vec2(1.0, 1.22);
+      float age = uRoundWater.z;
+      float strength = abs(uRoundWater.w);
+      float water = smoothstep(.06, .90, vOpenWater) * (1.0 - foliage(color));
+      float radius = length(offset);
+      float pool = (1.0 - smoothstep(.24, .58, radius)) * smoothstep(.035, .16, radius);
+      vec3 light = uRoundWater.w < 0.0 ? vec3(.48, .19, .72) : vec3(1.0, .70, .21);
+      float bend = sin(offset.x * 29.0 + offset.y * 15.0 + age);
+      float crest = smoothstep(.62, .99, sin(123.0 * offset.y + 8.0 * offset.x + 2.3 * bend - age));
+      float glint = .33 + .67 * smoothstep(-.4, .92, cos(offset.x * 43.0 - offset.y * 25.0 + age));
+      float distanceToRing = abs(radius - (.09 + .19 * age) + .009 * bend);
+      float ring = (1.0 - smoothstep(.006, .027, distanceToRing)) * (1.0 - smoothstep(1.28, 2.65, age));
+      color += light * water * strength * (pool * (.028 + .30 * crest * glint) + .18 * ring * glint);
+`;
+
+const fragmentSource = (useWaves, surface, compact) => `
   precision mediump float;
   uniform sampler2D uPond;
   uniform vec4 uRoundWater;
@@ -274,6 +298,7 @@ const fragmentSource = (useWaves, surface) => `
     color *= 1.0 + .024 * caustics * vShimmer;
     color += vec3(.018, .042, .036) * dot(vGustSlope, vec2(.44, -.75)) * (.35 + .65 * caustics);
     if (uRoundWater.w != 0.0) {
+      ${compact ? compactReflections : `
       vec2 offset = (vUV - uRoundWater.xy) * vec2(1.42, 1.0);
       float age = uRoundWater.z;
       float strength = abs(uRoundWater.w);
@@ -315,6 +340,7 @@ const fragmentSource = (useWaves, surface) => `
           * (crests * (.21 + .79 * glints + .32 * caustics)
             + halos * (.037 + .15 * glints) + swell * (.016 + .077 * caustics));
       }
+      `}
     }
     ${useWaves ? `
       vec3 normal = normalize(vec3(clamp(vSlope, -.4, .4) * 5.0, 1.0));
@@ -366,11 +392,12 @@ function linkProgram(gl, vertexSource, fragmentSource) {
   }
 }
 
-function createRenderer(canvas, image, waveFactory, surface, compactDevice) {
+function createRenderer(canvas, image, waveFactory, surface, compactDevice, regions) {
   const gl = canvas.getContext('webgl', {
     alpha: false, antialias: false, depth: false, powerPreference: 'low-power',
   });
   if (!gl) return null;
+  const compact = compactDevice.matches;
 
   let waves;
   let program;
@@ -395,13 +422,13 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice) {
     if (gl.getError() !== gl.NO_ERROR) throw Error('Pond texture upload failed.');
     waves = waveFactory?.(gl, linkProgram);
     try {
-      program = linkProgram(gl, vertexSource(Boolean(waves), surface), fragmentSource(Boolean(waves), surface));
+      program = linkProgram(gl, vertexSource(Boolean(waves), surface, regions), fragmentSource(Boolean(waves), surface, compact));
     } catch (error) {
       if (!waves && !surface) throw error;
       waves?.dispose();
       waves = null;
       surface = null;
-      program = linkProgram(gl, vertexSource(false, null), fragmentSource(false, null));
+      program = linkProgram(gl, vertexSource(false, null, regions), fragmentSource(false, null, compact));
     }
     gl.useProgram(program);
     const mesh = pondMesh();
@@ -578,6 +605,9 @@ export function mountPondMotion(pond, {
   const lifecycle = new AbortController();
   const options = { signal: lifecycle.signal };
   let rig;
+  let dragonBones;
+  let artworkSource;
+  let activeRegions;
   let display;
   let frame = 0;
   let lastPaint = 0;
@@ -587,7 +617,7 @@ export function mountPondMotion(pond, {
   let unavailable = false;
   let loading;
   let waveFactory;
-  let pendingResult;
+  let result;
   let hitStopUntil = 0;
 
   function stop() {
@@ -598,6 +628,7 @@ export function mountPondMotion(pond, {
   function showStill(useCss = false) {
     canvas.hidden = true;
     delete pond.dataset.water;
+    delete pond.dataset.resultRenderer;
     if (useCss) pond.dataset.renderer = 'css';
     else delete pond.dataset.renderer;
   }
@@ -620,10 +651,6 @@ export function mountPondMotion(pond, {
   function resize() {
     if (!display || !rig || document.hidden || suspended || preference.matches) return;
     if (display.resize()) {
-      if (pendingResult) {
-        display.showResult(pendingResult.x, pendingResult.y, pendingResult.kind);
-        pendingResult = undefined;
-      }
       display.draw(rig.advance(0));
       if (canvas.hidden) {
         canvas.hidden = false;
@@ -631,6 +658,7 @@ export function mountPondMotion(pond, {
         void canvas.offsetWidth;
       }
       pond.dataset.renderer = 'dragonbones';
+      pond.dataset.resultRenderer = compactDevice.matches ? 'webgl-compact' : 'webgl';
       if (display.waterMode) pond.dataset.water = display.waterMode;
     }
   }
@@ -644,13 +672,13 @@ export function mountPondMotion(pond, {
       else if (unavailable || contextLost) showStill(true);
       return;
     }
-    if (!rig && !loading) {
+    if (!dragonBones && !loading) {
       const waveModule = experimentalWaves ? import('./pond-waves.mjs?v=water-test').catch(() => null) : null;
       loading = Promise.all([loadDragonBones(), image.decode(), waveModule])
         .then(([db, , simulation]) => {
           if (lifecycle.signal.aborted) return;
           waveFactory = simulation?.createPondWaves;
-          rig = createPondRig(db);
+          dragonBones = db;
           sync();
         }).catch(() => {
           unavailable = true;
@@ -658,21 +686,44 @@ export function mountPondMotion(pond, {
         });
       return;
     }
-    if (!rig || frame) return;
+    if (!dragonBones || frame || !image.complete || !image.naturalWidth) return;
     try {
-      display ??= createRenderer(canvas, image, waveFactory, surface, compactDevice);
+      const source = image.currentSrc;
+      if (!rig) {
+        activeRegions = source.endsWith('/pond-portrait.webp') ? portraitRegions : landscapeRegions;
+        rig = createPondRig(dragonBones, activeRegions);
+      }
+      const isNewDisplay = !display;
+      display ??= createRenderer(canvas, image, waveFactory,
+        compactDevice.matches && surface === 'ocean' ? null : surface, compactDevice, activeRegions);
       if (!display) throw Error('WebGL is unavailable.');
+      artworkSource = source;
       resize();
+      if (isNewDisplay && result) display.showResult(result.x, result.y, result.kind);
       frame = requestAnimationFrame(paint);
-    } catch {
+    } catch (error) {
       unavailable = true;
       showStill(true);
+      console.warn('Pond animation unavailable.', error);
     }
   }
 
   const observer = new ResizeObserver(resize);
   observer.observe(pond);
-  compactDevice.addEventListener('change', resize, options);
+  function resetArtwork() {
+    if (!dragonBones || contextLost) return;
+    stop();
+    display?.dispose();
+    rig?.dispose();
+    display = rig = undefined;
+    unavailable = false;
+    showStill();
+    sync();
+  }
+  image.addEventListener('load', () => {
+    if (image.currentSrc !== artworkSource) resetArtwork();
+  }, options);
+  compactDevice.addEventListener('change', resetArtwork, options);
   document.addEventListener('visibilitychange', sync, options);
   preference.addEventListener('change', sync, options);
   window.addEventListener('pageshow', () => {
@@ -703,7 +754,7 @@ export function mountPondMotion(pond, {
   }, options);
   canvas.addEventListener('webglcontextrestored', () => {
     contextLost = false;
-    sync();
+    resetArtwork();
   }, options);
   pond.addEventListener('pond-gust', ({ detail }) => {
     if (frame) display.gust(detail.x, detail.y);
@@ -711,11 +762,11 @@ export function mountPondMotion(pond, {
   pond.addEventListener('pond-gust-settle', () => display?.settleGust(), options);
   pond.addEventListener('pond-hit-stop', () => { hitStopUntil = performance.now() + 100; }, options);
   pond.addEventListener('pond-round-result', ({ detail }) => {
-    if (frame) display.showResult(detail.x, detail.y, detail.kind);
-    else pendingResult = detail;
+    result = detail;
+    display?.showResult(detail.x, detail.y, detail.kind);
   }, options);
   pond.addEventListener('pond-round-clear', () => {
-    pendingResult = undefined;
+    result = undefined;
     display?.clearResult();
   }, options);
   pond.addEventListener('pond-impulse', ({ detail }) => {
