@@ -42,12 +42,13 @@ export function createPondRig(db) {
             const t = key / keyCount - lag;
             const swell = Math.PI * 2 * (2 * t - .77 * area[0] - .31 * area[1]);
             const ripple = Math.PI * 2 * (3 * t + .45 * area[0] - .58 * area[1]);
-            const x = travel[0] * (.76 * Math.sin(swell) + .24 * Math.sin(ripple));
-            const y = travel[1] * (.69 * Math.cos(swell + .22) + .31 * Math.sin(ripple - .7));
+            const drift = rock ? .60 : 1;
+            const x = drift * travel[0] * (.76 * Math.sin(swell) + .24 * Math.sin(ripple));
+            const y = drift * travel[1] * (.69 * Math.cos(swell + .22) + .31 * Math.sin(ripple - .7));
             const tilt = .72 * Math.sin(swell + .73) + .28 * Math.cos(ripple);
-            const rotate = rock * tilt * (index % 2 ? -1 : 1);
+            const rotate = drift * rock * tilt * (index % 2 ? -1 : 1);
             return { duration: duration / keyCount, tweenEasing: 0, transform: {
-              x, y, rotate, scX: 1 + .002 * rock * tilt, scY: 1 - .004 * rock * tilt,
+              x, y, rotate, scX: 1 + .002 * drift * rock * tilt, scY: 1 - .004 * drift * rock * tilt,
             } };
           }),
         })),
@@ -480,7 +481,7 @@ function createRenderer(canvas, image, waveFactory, surface) {
         return true;
       },
       disturb(x, y, strength) {
-        const origin = wake(x, y, 11 * strength);
+        const origin = wake(x, y, 3.6 * strength);
         if (origin && waves) waves.disturb(origin.x, origin.y, strength);
       },
       gust(x, y) {
@@ -542,7 +543,7 @@ function createRenderer(canvas, image, waveFactory, surface) {
             if (time <= 0 || time >= 1.28) return;
             const wave = origin.isGust
               ? Math.sin(time * 5.2) * gustEase(time / .31) * (1 - gustEase((time - .57) / .71))
-              : Math.sin(time * 8.2) * Math.exp(-3.3 * time);
+              : gustEase(time / .34) * (1 - gustEase((time - .34) / .94));
             const impulse = wave * gain * strength;
             displacedPose[2 * index] += dx * impulse;
             displacedPose[2 * index + 1] += (.62 * dy - .32) * impulse;

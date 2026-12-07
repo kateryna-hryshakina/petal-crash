@@ -491,8 +491,8 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   }
 }
 .petal:enabled:active + .petal-art {
-  transform: translate(calc(.53 * var(--out-x)), calc(.53 * var(--out-y))) scale(1.025);
-  transition-duration: .12s;
+  transform: translate(calc(.46 * var(--out-x)), calc(.46 * var(--out-y))) scale(1.02);
+  transition-duration: .20s;
 }
 .botanical[data-renderer="pixi3d"] .petal:enabled + .petal-art { transform: none; }
 .petal-slot:has(.torn) { z-index: 1; transition: opacity .46s ease-out; }
@@ -941,7 +941,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .flower-float { animation: pond-float 8s ease-in-out infinite; }
   .petal-slot { animation: petal-sway var(--sway-cycle) ease-in-out var(--sway-delay) infinite; }
   .game[data-phase="playing"] .petal:enabled + .petal-art {
-    animation: round-petal-pull .27s var(--round-pull-delay) both;
+    animation: round-petal-pull .40s var(--round-pull-delay) ease-in-out both;
   }
   .petal:enabled + .petal-art::before {
     animation: petal-contour-glow 3.4s ease-in-out infinite;
@@ -1224,11 +1224,9 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 @keyframes round-petal-pull {
   0% {
     translate: 0 0;
-    animation-timing-function: cubic-bezier(.21, .64, .35, 1);
   }
-  36% {
-    translate: calc(.34 * var(--out-x)) calc(.34 * var(--out-y));
-    animation-timing-function: cubic-bezier(.25, .68, .42, 1);
+  47% {
+    translate: calc(.22 * var(--out-x)) calc(.22 * var(--out-y));
   }
   100% { translate: 0 0; }
 }
@@ -1257,8 +1255,8 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
     translate: var(--release-start-translate, none);
   }
   14% {
-    transform: translate(calc(1.25 * var(--out-x)), calc(1.25 * var(--out-y)))
-      rotate(var(--axis)) scaleY(1.045) rotate(calc(-1 * var(--axis)));
+    transform: translate(calc(.96 * var(--out-x)), calc(.96 * var(--out-y)))
+      rotate(var(--axis)) scaleY(1.018) rotate(calc(-1 * var(--axis)));
     translate: none;
   }
   26% {

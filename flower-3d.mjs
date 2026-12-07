@@ -91,8 +91,8 @@ function surface(crop, frame, texture, center, tip, winningTexture = texture) {
     const { width, height } = size;
     const halfWidth = width / 2;
     const halfHeight = height / 2;
-    const driftTilt = Math.sin(release * 9) * Math.sin(Math.PI * release) * .21;
-    mesh.position.z = petal ? (release ? -.045 : 0) : .24;
+    const driftTilt = Math.sin(release * 7) * Math.sin(Math.PI * release) * .13;
+    mesh.position.z = petal ? -.045 * ease(release / .25) : .24;
     for (let i = 0; i < vertices.length; i++) {
       const { x, y, along, across } = vertices[i];
       const hinge = Math.sin(along * Math.PI * .5);
@@ -106,7 +106,7 @@ function surface(crop, frame, texture, center, tip, winningTexture = texture) {
       positions[j + 1] = (halfHeight - matrix.b * px - matrix.d * py - matrix.f) / width;
       positions[j + 2] = petal
         ? .023 * Math.sin(Math.PI * along) - .24 * across ** 2
-          + lift + .027 * opening * hinge + across * driftTilt - .11 * sink * along
+          + lift + .018 * opening * hinge + across * driftTilt - .11 * sink * along
         : .044 * Math.max(0, 1 - 18 * (x * x + y * y)) - .10 * sink;
       const glintCenter = .24 + .50 * release + .45 * bend;
       const distance = (along - glintCenter) / .22;
@@ -221,7 +221,7 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
           const age = torn ? animationProgress(art, 'release-petal') : 0;
           const start = phase === 'playing' && !torn ? animationProgress(art, 'round-petal-pull') : 0;
           piece.pose({ matrix, size, opacity, bend: piece.bend, release: age,
-            opening: Math.sin(start * Math.PI), sink, won: phase === 'won',
+            opening: Math.sin(start * Math.PI) ** 2, sink, won: phase === 'won',
             coral: quiet && button.classList.contains('is-trap') ? Math.sin(Math.PI * clamp(depth / .25)) : 0,
             shimmer: button.disabled ? 0 : .029 * (1 + Math.sin(now * .0018)) });
         }

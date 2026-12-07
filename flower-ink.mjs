@@ -59,10 +59,10 @@ export function createInkRig(db, names) {
 function cropRegion(outline, frame) {
   const xs = outline.map(([x]) => x);
   const ys = outline.map(([, y]) => y);
-  const x = Math.max(frame.left, Math.min(...xs) - 22);
-  const y = Math.max(frame.top, Math.min(...ys) - 22);
-  const width = Math.min(frame.left + frame.width, Math.max(...xs) + 22) - x;
-  const height = Math.min(frame.top + frame.height, Math.max(...ys) + 22) - y;
+  const x = Math.max(frame.left, Math.floor(Math.min(...xs)) - 30);
+  const y = Math.max(frame.top, Math.floor(Math.min(...ys)) - 30);
+  const width = Math.min(frame.left + frame.width, Math.ceil(Math.max(...xs)) + 30) - x;
+  const height = Math.min(frame.top + frame.height, Math.ceil(Math.max(...ys)) + 30) - y;
   return { x, y, width, height };
 }
 
@@ -113,7 +113,7 @@ async function makeTextures(svg, ids, crop) {
     for (let x = 0; x < width; x++) {
       const alpha = (y * width + x) * 4 + 3;
       const edge = Math.min(x, y, width - 1 - x, height - 1 - y);
-      const fade = ramp(edge, 1, 11);
+      const fade = ramp(edge, 3, 14);
       pixels.data[alpha] *= fade;
       rimPixels.data[alpha] *= fade;
     }
@@ -231,17 +231,18 @@ function drawPiece(ctx, layer, ink, mask, piece, slot, index, timing, origin, ce
   const [start, end] = spreadTiming(index, timing.index);
   const coverage = ramp(time, start, end);
   const selected = index === timing.index;
-  layer.clearRect(0, 0, width, height);
+  // Leave transparent pixels around the source rectangle for texture sampling.
+  layer.clearRect(0, 0, width + 2, height + 2);
   layer.drawImage(piece.textures[0], 0, 0, width, height);
   if (slot.displayIndex > 0 || selected) {
-    ink.clearRect(0, 0, width, height);
+    ink.clearRect(0, 0, width + 2, height + 2);
     ink.drawImage(piece.textures[slot.displayIndex === 2 ? 1 : 0], 0, 0, width, height);
     const tint = clamp((1 - slot.redMultiplier) * 4);
     const transition = slot.displayIndex === 2 ? ramp(time, end, end + .16) : Math.max(tint, selected ? .21 * ramp(time, 0, .18) : 0);
     ink.globalAlpha = transition;
     ink.drawImage(piece.textures[slot.displayIndex === 2 ? 2 : 1], 0, 0, width, height);
     ink.globalAlpha = 1;
-    mask.clearRect(0, 0, width, height);
+    mask.clearRect(0, 0, width + 2, height + 2);
     if (coverage < 1) {
       const local = (point) => [point[0] - x, point[1] - y];
       const source = selected ? origin : index === 8
@@ -279,15 +280,9 @@ function drawPiece(ctx, layer, ink, mask, piece, slot, index, timing, origin, ce
   ctx.globalAlpha = slot.opacity;
   ctx.translate(center[0], center[1]);
   ctx.transform(a, b, c, d, tx, ty);
-  ctx.translate(-center[0], -center[1]);
-  const distortion = ramp(time, 1.18, 1.68) * 3.2;
-  if (distortion) {
-    for (let row = 0; row < height; row += 18) {
-      const band = Math.min(18, height - row);
-      const shift = Math.sin(row * .062 + time * 12 + index) * distortion;
-      ctx.drawImage(layer.canvas, 0, row, width, band, x + shift, y + row, width, band);
-    }
-  } else ctx.drawImage(layer.canvas, 0, 0, width, height, x, y, width, height);
+  const shear = .009 * ramp(time, 1.18, 1.68) * Math.sin(time * 6 + index);
+  ctx.transform(1, 0, shear, 1, -center[0] - shear * center[1], -center[1]);
+  ctx.drawImage(layer.canvas, 0, 0, width, height, x, y, width, height);
   ctx.restore();
 }
 

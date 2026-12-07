@@ -736,7 +736,7 @@ if (lossStyle === 'quiet') {
 }
 render();
 if (lossStyle === 'ink') {
-  void import('./flower-ink.mjs?v=violet-waves').then(({ mountInkLoss }) => mountInkLoss({
+  void import('./flower-ink.mjs?v=calm-pond').then(({ mountInkLoss }) => mountInkLoss({
     game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion,
   })).catch(error => {
     console.warn('Ink animation unavailable.', error);
@@ -751,7 +751,7 @@ if (lossStyle === 'wind') {
   });
 }
 if (gameOptions.get('flower') !== 'svg' && !reducedMotion.matches) {
-  void import('./flower-3d.mjs?v=quiet-pond-loss').then(({ mountFlower3D }) => mountFlower3D({
+  void import('./flower-3d.mjs?v=calm-pond').then(({ mountFlower3D }) => mountFlower3D({
     game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion,
   })).catch(() => {
     // The vector flower remains visible when the optional WebGL renderer cannot start.
@@ -763,7 +763,7 @@ if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.m
   });
 }
 void showLoadingScreen().then(async () => {
-  const { mountPondMotion } = await import('./pond-motion.mjs?v=deep-violet');
+  const { mountPondMotion } = await import('./pond-motion.mjs?v=calm-pond');
   mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean' });
   showPondResult(state.phase);
 }).catch(() => {
