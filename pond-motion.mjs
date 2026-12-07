@@ -297,7 +297,7 @@ const fragmentSource = (useWaves, surface, compact) => `
     float caustics = smoothstep(.15, .56, max(color.g, color.b));
     color *= 1.0 + .024 * caustics * vShimmer;
     color += vec3(.018, .042, .036) * dot(vGustSlope, vec2(.44, -.75)) * (.35 + .65 * caustics);
-    if (uRoundWater.w != 0.0) {
+    if (uRoundWater.w != 0.0 && vOpenWater > .04) {
       ${compact ? compactReflections : `
       vec2 offset = (vUV - uRoundWater.xy) * vec2(1.42, 1.0);
       float age = uRoundWater.z;
@@ -352,9 +352,9 @@ const fragmentSource = (useWaves, surface, compact) => `
   }
 `;
 
-function pondMesh() {
-  const columns = 72;
-  const rows = 48;
+function pondMesh(compact) {
+  const columns = compact ? 48 : 72;
+  const rows = compact ? 32 : 48;
   const points = [];
   const triangles = [];
   for (let y = 0; y <= rows; y++) {
@@ -431,7 +431,7 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice, regi
       program = linkProgram(gl, vertexSource(false, null, regions), fragmentSource(false, null, compact));
     }
     gl.useProgram(program);
-    const mesh = pondMesh();
+    const mesh = pondMesh(compact && !waves);
     gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.points, gl.STATIC_DRAW);
     const uvLocation = gl.getAttribLocation(program, 'aUV');

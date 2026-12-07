@@ -244,9 +244,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   transform-origin: right center;
 }
 .multiplier-sign { font-size: .77em; margin-left: .07em; }
-.multiplier.bump { animation: bump .36s ease-out; }
 .game[data-phase="lost"] .multiplier { color: #ffaaa1; }
-@keyframes bump { 40% { transform: scale(1.09); filter: brightness(1.25); } }
 .trail {
   --progress: 0%;
   position: relative;
@@ -406,7 +404,6 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   transform: translate(calc(1.28 * var(--reflection-x) + .45%), calc(1.28 * var(--reflection-y) + .65%)) scale(1.02);
 }
 .petal-reflection:nth-child(-n + 2).under-raised-petal:not(.is-clear) { opacity: .042; }
-.petal-reflection.disturbed { animation: reflection-disturbance .52s ease-out; }
 .flower-waterline {
   overflow: visible;
   fill: none;
@@ -906,6 +903,8 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .game[data-phase="lost"][data-loss-style="impact"] :is(.flower-float, .petal-slot, .flower-waterline) { animation-play-state: paused; }
   .game[data-phase="lost"][data-loss-style="impact"] :is(.press-wakes, .reward-particles) { visibility: hidden; }
   .game[data-phase="lost"][data-loss-style="ink"] :is(.press-wakes, .reward-particles) { visibility: hidden; }
+  .game[data-phase="lost"][data-ink-rig] :is(.flower-float, .petal-slot, .flower-waterline),
+  .game[data-phase="won"] .petal-slot { animation-play-state: paused; }
   .game[data-phase="lost"][data-loss-style="ink"]:not([data-ink-rig]) .flower-float { animation: quiet-flower-sink 1.35s both; }
   .game[data-phase="lost"][data-loss-style="ink"] .water-contact { animation: impact-contact .69s .82s both; }
   .game[data-phase="lost"][data-loss-style="impact"] .water-contact { animation: impact-contact .52s .21s both; }
@@ -1238,12 +1237,6 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   from { opacity: .49; }
   to { opacity: .79; }
 }
-@keyframes reflection-disturbance {
-  28% {
-    transform: translate(calc(1.18 * var(--reflection-x)), calc(1.18 * var(--reflection-y))) scale(1.024);
-    filter: blur(4.5px) saturate(1.25) brightness(.83);
-  }
-}
 @keyframes petal-wake {
   from { transform: translate(-50%, -50%) rotate(var(--wave-angle)) scale(.72); }
   23% { opacity: .4; }
@@ -1557,6 +1550,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .rules-content .confirm { width: 100%; margin-top: 17px; min-height: 44px; }
 
 @media (max-width: 760px), (pointer: coarse) {
+  .petal-reflections { display: none; }
   .game:is([data-phase="won"], [data-phase="lost"]) .botanical { filter: none; }
   .game:is([data-phase="won"], [data-phase="lost"]) :is(.petal-reflections, .press-wakes, .reward-particles) { visibility: hidden; }
   .game[data-phase="won"] :is(.corolla, .inner-petal) { background-image: var(--piece-image); }

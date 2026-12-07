@@ -200,7 +200,9 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
   let centerSize;
   let centerSink;
   let centerVisible;
-  let sinkSettled = false;
+  let settled = false;
+  let lastPhase;
+  let openingUntil = 0;
   function paint(now) {
     request = 0;
     if (disposed || document.hidden || !enabled()) return;
@@ -209,10 +211,16 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
       previous = now;
       try {
         const { phase } = game.dataset;
+        if (phase !== lastPhase) {
+          openingUntil = phase === 'playing' ? now + 1150 : 0;
+          lastPhase = phase;
+        }
+        const won = phase === 'won';
         const quiet = phase === 'lost' && game.dataset.lossStyle === 'quiet';
         const depth = phase === 'lost' ? animationProgress(float, quiet ? 'quiet-flower-sink' : 'toad-flower-submerge') : 0;
         const sink = ease((depth - .24) / .74);
-        sinkSettled = depth >= 1;
+        settled = won || depth >= 1;
+        const easing = 1 - Math.exp(-17 * step);
         for (let i = 0; i < petals.length; i++) {
           const piece = pieces[i];
           const button = petals[i];
@@ -220,7 +228,7 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
           const target = !button.disabled && (button.matches(':focus-visible, :active')
             || pointer.matches && button.matches(':hover')) ? 1 : 0;
           reflections[i].classList.toggle('under-raised-petal', target === 1);
-          piece.bend += (target - piece.bend) * (1 - Math.exp(-17 * step));
+          piece.bend += (target - piece.bend) * easing;
           const art = button.nextElementSibling;
           const style = getComputedStyle(art);
           const parentStyle = getComputedStyle(button.parentElement);
@@ -229,15 +237,16 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
             piece.pose({ opacity });
             continue;
           }
+          if (won && (torn || piece.bend > .005)) settled = false;
           const matrix = readTransform(parentStyle, size).multiplySelf(readTransform(style, size));
           const age = torn ? animationProgress(art, 'release-petal') : 0;
-          const start = phase === 'playing' && !torn ? animationProgress(art, 'round-petal-pull') : 0;
+          const start = now < openingUntil && !torn ? animationProgress(art, 'round-petal-pull') : 0;
           piece.pose({ matrix, size, opacity, bend: piece.bend, release: age,
-            opening: Math.sin(start * Math.PI) ** 2, sink, won: phase === 'won',
+            opening: Math.sin(start * Math.PI) ** 2, sink, won,
             coral: quiet && button.classList.contains('is-trap') ? Math.sin(Math.PI * clamp(depth / .25)) : 0,
             shimmer: button.disabled ? 0 : .029 * (1 + Math.sin(now * .0018)) });
         }
-        const visible = phase !== 'won';
+        const visible = !won;
         if (visible !== centerVisible || centerSize !== size || centerSink !== sink) {
           center.pose({ matrix: identity, size, sink, opacity: Number(visible) });
           centerVisible = visible;
@@ -251,7 +260,7 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
         return;
       }
     }
-    if (!sinkSettled || game.dataset.phase !== 'lost') request = requestAnimationFrame(paint);
+    if (!settled) request = requestAnimationFrame(paint);
   }
 
   try {

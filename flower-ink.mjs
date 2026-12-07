@@ -13,10 +13,10 @@ const ramp = (time, start, end) => {
   return t * t * (3 - 2 * t);
 };
 
-function spreadTiming(index, selected) {
-  if (index === selected) return [.07, .46];
+function spreadTiming(index) {
+  if (index === 0) return [.07, .46];
   if (index === 8) return [.37, .70];
-  const distance = Math.min(Math.abs(index - selected), 8 - Math.abs(index - selected));
+  const distance = Math.min(index, 8 - index);
   return [.52 + .036 * distance, .86 + .037 * distance];
 }
 
@@ -33,16 +33,16 @@ export function createInkRig(db, names) {
       skin: [{ name: 'default', slot: names.map(name => ({
         name, display: states.map(state => ({ name: name + '-' + state, type: 'image' })),
       })) }],
-      animation: Array.from({ length: 8 }, (_, selected) => ({
-        name: 'Ink' + selected, duration: frames, playTimes: 1,
+      animation: [{
+        name: 'Spread', duration: frames, playTimes: 1,
         bone: names.map((name, index) => ({ name, frame: timeline(time => {
           const melt = ramp(time, 1.16, 1.80);
-          const pulse = index === selected ? ramp(time, 0, .08) - ramp(time, .08, .22) : 0;
+          const pulse = index === 0 ? ramp(time, 0, .08) - ramp(time, .08, .22) : 0;
           return { transform: { y: 9 * melt, rotate: .8 * pulse - .8 * melt,
             scX: 1 - .08 * melt + .012 * pulse, scY: 1 - .10 * melt } };
         }) })),
         slot: names.map((name, index) => {
-          const [start, end] = spreadTiming(index, selected);
+          const [start, end] = spreadTiming(index);
           return { name,
             displayFrame: timeline(time => ({ value: time < start ? 0 : time < end ? 1 : 2 })),
             colorFrame: timeline(time => {
@@ -52,7 +52,7 @@ export function createInkRig(db, names) {
             }),
           };
         }),
-      })),
+      }],
     }],
   }, 'InkBloom');
 }
@@ -120,35 +120,37 @@ async function makeTextures(svg, ids, crop) {
     }
   }
   clean.putImageData(pixels, 0, 0);
-  const textures = [clean.canvas];
+  const shades = [.57, 1].map(amount => {
+    const ctx = surface(width, height);
+    return { ctx, amount, image: ctx.createImageData(width, height) };
+  });
   const rimColor = [220, 178, 255];
-  for (const amount of [.57, 1]) {
-    const ink = surface(width, height);
-    const tinted = ink.createImageData(width, height);
-    tinted.data.set(pixels.data);
-    for (let i = 0; i < tinted.data.length; i += 4) {
-      const alpha = pixels.data[i + 3];
-      const litAlpha = rimPixels.data[i + 3];
-      if (!alpha && !litAlpha) continue;
-      const light = (.25 * pixels.data[i] + .60 * pixels.data[i + 1] + .15 * pixels.data[i + 2]) / 255;
-      const tone = [32 + 113 * light, 19 + 77 * light, 52 + 139 * light];
-      const difference = Math.max(
-        Math.abs(rimPixels.data[i] - pixels.data[i]),
-        Math.abs(rimPixels.data[i + 1] - pixels.data[i + 1]),
-        Math.abs(rimPixels.data[i + 2] - pixels.data[i + 2]),
-      );
-      const outlined = ramp(difference, 4, 81) * amount;
-      tinted.data[i + 3] = Math.max(alpha, litAlpha * outlined);
+  const toneBase = [32, 19, 52];
+  const toneRange = [113, 77, 139];
+  const original = pixels.data;
+  const luminous = rimPixels.data;
+  for (let i = 0; i < original.length; i += 4) {
+    const alpha = original[i + 3];
+    const litAlpha = luminous[i + 3];
+    if (!alpha && !litAlpha) continue;
+    const light = (.25 * original[i] + .60 * original[i + 1] + .15 * original[i + 2]) / 255;
+    const rim = ramp(Math.max(
+      Math.abs(luminous[i] - original[i]),
+      Math.abs(luminous[i + 1] - original[i + 1]),
+      Math.abs(luminous[i + 2] - original[i + 2]),
+    ), 4, 81);
+    for (const { amount, image } of shades) {
+      const outlined = rim * amount;
+      image.data[i + 3] = Math.max(alpha, litAlpha * outlined);
       for (let channel = 0; channel < 3; channel++) {
-        const original = pixels.data[i + channel];
-        const shaded = original * (1 - amount) + tone[channel] * amount;
-        tinted.data[i + channel] = shaded * (1 - outlined) + rimColor[channel] * outlined;
+        const base = original[i + channel];
+        const shaded = base + (toneBase[channel] + toneRange[channel] * light - base) * amount;
+        image.data[i + channel] = shaded + (rimColor[channel] - shaded) * outlined;
       }
     }
-    ink.putImageData(tinted, 0, 0);
-    textures.push(ink.canvas);
   }
-  return textures;
+  for (const { ctx, image } of shades) ctx.putImageData(image, 0, 0);
+  return [clean.canvas, ...shades.map(({ ctx }) => ctx.canvas)];
 }
 
 function drawFlowMask(ctx, origin, aim, coverage, selected, time, index, piece) {
@@ -292,7 +294,7 @@ function composePiece(layer, ink, mask, piece, slot, index, input, center, time,
   return layer.canvas;
 }
 
-function drawPiece(ctx, buffers, piece, slot, index, input, center, time, compact) {
+function drawPiece(ctx, buffers, piece, slot, index, track, input, center, time, compact) {
   if (slot.opacity <= .006) return;
   const { x, y, width, height } = piece.crop;
   const { a, b, c, d, tx, ty } = slot.globalTransformMatrix;
@@ -311,7 +313,7 @@ function drawPiece(ctx, buffers, piece, slot, index, input, center, time, compac
       ctx.drawImage(piece.textures[2], x, y, width, height);
     }
   } else {
-    const [start, end] = spreadTiming(index, input.index);
+    const [start, end] = spreadTiming(track);
     const { layer, ink, mask, brush } = buffers;
     const source = composePiece(layer, ink, mask, piece, slot, index, input, center, time, start, end, brush);
     const composited = source === layer.canvas;
@@ -351,12 +353,7 @@ export async function mountInkLoss({
   const ctx = canvas.getContext('2d');
   const scratchWidth = Math.ceil(Math.max(...pieces.map(({ crop }) => crop.width))) + 2;
   const scratchHeight = Math.ceil(Math.max(...pieces.map(({ crop }) => crop.height))) + 2;
-  const buffers = {
-    layer: surface(scratchWidth, scratchHeight),
-    ink: surface(scratchWidth, scratchHeight),
-    mask: surface(scratchWidth, scratchHeight),
-    brush: createErosionBrush(),
-  };
+  let buffers;
   const lifecycle = new AbortController();
   const options = { signal: lifecycle.signal };
   let input;
@@ -373,9 +370,17 @@ export async function mountInkLoss({
     ctx.setTransform(scale, 0, 0, scale, (canvas.width - flowerFrame.width * scale) / 2 - flowerFrame.left * scale,
       (canvas.height - flowerFrame.height * scale) / 2 - flowerFrame.top * scale);
     const compact = compactDevice.matches;
+    if (!compact) buffers ??= {
+      layer: surface(scratchWidth, scratchHeight),
+      ink: surface(scratchWidth, scratchHeight),
+      mask: surface(scratchWidth, scratchHeight),
+      brush: createErosionBrush(),
+    };
     pieces.forEach((piece, i) => {
       if (i === 8 || !petals[i].classList.contains('torn')) {
-        drawPiece(ctx, buffers, piece, slots[i], i, input, flowerCenter, elapsed, compact);
+        // Track zero always starts the spread. Rotate the tracks to the clicked petal.
+        const track = i === 8 ? 8 : (i - input.index + 8) % 8;
+        drawPiece(ctx, buffers, piece, slots[track], i, track, input, flowerCenter, elapsed, compact);
       }
     });
   }
@@ -434,7 +439,7 @@ export async function mountInkLoss({
       seen = true;
       elapsed = 0;
       rig.armature.animation.reset();
-      rig.armature.animation.play('Ink' + input.index, 1);
+      rig.armature.animation.play('Spread', 1);
       rig.advance(.001);
       resize();
       draw();

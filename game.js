@@ -75,6 +75,15 @@ if (lossStyle === 'toad') {
   syncToadMotion();
 }
 const action = byId('action');
+const actionLabel = byId('action-label');
+const actionDetail = byId('action-detail');
+const minusStake = byId('less');
+const plusStake = byId('more');
+const balanceValue = byId('balance');
+const stakeValue = byId('stake');
+const flower = byId('flower');
+const flowerFloat = flower.querySelector('.flower-float');
+const coinIcon = document.querySelector('.balance .coin');
 const sound = byId('sound');
 const multiplier = byId('multiplier');
 const multiplierValue = byId('multiplier-value');
@@ -108,16 +117,18 @@ const reflections = directions.map(([x, y], i) => {
   reflectionLayer.append(reflection);
   return reflection;
 });
-const waterlines = document.querySelectorAll('[data-waterline]');
+const waterlines = Array.from(document.querySelectorAll('[data-waterline]'), line => ({
+  line, index: Number(line.dataset.waterline),
+}));
 const budBack = byId('bud-back');
 const budFront = byId('bud-front');
-const budPetals = directions.map(([, y], i) => {
+const budPetals = foldsOnLoss ? directions.map(([, y], i) => {
   const petal = document.createElement('span');
   petal.className = 'bud-petal';
   petal.style.setProperty('--piece-image', `url("${flowerArtwork}#closed-${i + 1}")`);
   (y > .25 ? budFront : budBack).append(petal);
   return petal;
-});
+}) : [];
 const petals = petalGeometry.map(({ outline }, i) => {
   const slot = document.createElement('div');
   slot.className = 'petal-slot';
@@ -141,7 +152,7 @@ const petals = petalGeometry.map(({ outline }, i) => {
   petal.className = 'petal';
   petal.setAttribute('aria-label', 'Petal ' + (i + 1));
   petal.addEventListener('pointerdown', event => {
-    if (event.isPrimary && event.button === 0 && !petal.disabled) pressWater(i);
+    if (event.isPrimary && event.button === 0 && !petal.disabled) pressWater(i, event);
   });
   petal.addEventListener('keydown', event => {
     if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) pressWater(i);
@@ -252,62 +263,77 @@ function payout(round) {
   return step ? round.stake * returnPercent * petals.length / (100 * (petals.length - step)) : 0;
 }
 
+let renderedRound;
+let renderedCount;
+
+function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
 function render() {
   const { round, phase } = state;
   const previousPhase = game.dataset.phase;
   const count = round?.safe.size ?? 0;
   const active = phase === 'playing';
   const refill = !active && state.balance < unit;
-  byId('balance').textContent = credits(state.balance);
-  byId('stake').textContent = stakes[state.stakeIndex];
-  multiplierValue.textContent = numberFormat.format(phase === 'lost' ? 0 : factor(count));
-  game.dataset.phase = phase;
-  if (previousPhase !== phase) {
+  const phaseChanged = previousPhase !== phase;
+  const progressChanged = count !== renderedCount;
+  setText(balanceValue, credits(state.balance));
+  setText(stakeValue, String(stakes[state.stakeIndex]));
+  if (phaseChanged) {
+    game.dataset.phase = phase;
     if (previousPhase === 'won' || previousPhase === 'lost') {
       pond.dispatchEvent(new Event('pond-round-clear'));
     }
     showPondResult(phase);
+    const won = phase === 'won';
+    roundResult.hidden = !won && phase !== 'lost';
+    resultMultiplier.hidden = !won;
+    if (!roundResult.hidden) {
+      resultTitle.textContent = won ? 'Round Won' : 'Round Lost';
+      resultAmount.textContent = won ? '+' + credits(payout(round)) : '−' + credits(round.stake) + (['impact', 'ink'].includes(lossStyle) ? '' : ' credits');
+      if (won) {
+        resultAmount.dataset.goldFace = resultAmount.textContent;
+        resultMultiplier.textContent = '×' + numberFormat.format(factor(count));
+      }
+    }
+    action.dataset.cash = active;
   }
   game.toggleAttribute('data-petal-hint', active && !state.hasPickedPetal);
-  const won = phase === 'won';
-  roundResult.hidden = !won && phase !== 'lost';
-  resultMultiplier.hidden = !won;
-  if (!roundResult.hidden) {
-    resultTitle.textContent = won ? 'Round Won' : 'Round Lost';
-    resultAmount.textContent = won ? '+' + credits(payout(round)) : '−' + credits(round.stake) + (['impact', 'ink'].includes(lossStyle) ? '' : ' credits');
-
-    if (won) {
-      resultAmount.dataset.goldFace = resultAmount.textContent;
-      resultMultiplier.textContent = '×' + numberFormat.format(factor(count));
-    }
-  }
-  byId('less').disabled = active || state.stakeIndex === 0;
-  byId('more').disabled = active || state.stakeIndex === stakes.length - 1;
-  byId('action-label').textContent = active ? 'Cash Out' : refill ? 'Refill Credits' : 'Play';
-  byId('action-detail').hidden = !active || count === 0;
-  if (active && count) byId('action-detail').textContent = credits(payout(round));
+  minusStake.disabled = active || state.stakeIndex === 0;
+  plusStake.disabled = active || state.stakeIndex === stakes.length - 1;
+  setText(actionLabel, active ? 'Cash Out' : refill ? 'Refill Credits' : 'Play');
+  actionDetail.hidden = !active || count === 0;
+  if (active && count) setText(actionDetail, credits(payout(round)));
   action.disabled = active ? count === 0 : !refill && stake() > state.balance;
-  action.dataset.cash = active;
-  trail.setAttribute('aria-valuenow', count);
-  trail.setAttribute('aria-valuetext', count + ' of ' + safeCount);
-  trail.style.setProperty('--progress', 100 * count / safeCount + '%');
+  if (phaseChanged || progressChanged) {
+    setText(multiplierValue, numberFormat.format(phase === 'lost' ? 0 : factor(count)));
+  }
+  if (progressChanged) {
+    trail.setAttribute('aria-valuenow', count);
+    trail.setAttribute('aria-valuetext', count + ' of ' + safeCount);
+    trail.style.setProperty('--progress', 100 * count / safeCount + '%');
+  }
+  if (!phaseChanged && !progressChanged && round === renderedRound) return;
   petals.forEach((petal, i) => {
-    const torn = !!round && round.safe.has(i);
-    petal.disabled = !active || round.safe.has(i);
+    const torn = round?.safe.has(i) ?? false;
+    petal.disabled = !active || torn;
     petal.classList.toggle('torn', torn);
     petal.classList.toggle('is-trap', (lossStyle === 'quiet' || lossStyle === 'impact') && phase === 'lost' && round.trap === i);
-    budPetals[i].hidden = !foldsOnLoss || phase !== 'lost' || torn;
+    if (foldsOnLoss) budPetals[i].hidden = phase !== 'lost' || torn;
     reflections[i].classList.toggle('is-clear', torn);
   });
-  waterlines.forEach(line => {
-    line.classList.toggle('is-clear', reflections[line.dataset.waterline].classList.contains('is-clear'));
+  waterlines.forEach(({ line, index }) => {
+    line.classList.toggle('is-clear', round?.safe.has(index) ?? false);
   });
+  renderedRound = round;
+  renderedCount = count;
 }
 
-function pulse(element, className) {
-  element.classList.remove(className);
-  void element.offsetWidth;
-  element.classList.add(className);
+const pulses = new WeakMap();
+function pulse(element, frames, duration) {
+  pulses.get(element)?.cancel();
+  pulses.set(element, element.animate(frames, { duration, easing: 'ease-out' }));
 }
 
 function petalWake(index, radius, size, delay) {
@@ -323,31 +349,41 @@ function petalWake(index, radius, size, delay) {
   pressWakes.append(wake);
 }
 
-function pressWater(index) {
+function pressWater(index, event) {
   if (reducedMotion.matches) return;
   const [x, y] = directions[index];
-  const frame = document.querySelector('.flower-float').getBoundingClientRect();
-  pond.dispatchEvent(new CustomEvent('pond-impulse', { detail: {
-    x: frame.left + frame.width * (.5 + 400 * x / flowerFrame.width),
-    y: frame.top + frame.height * (.5 + 400 * y / flowerFrame.height),
-  } }));
+  let detail = event && { x: event.clientX, y: event.clientY };
+  if (!detail) {
+    const frame = flower.getBoundingClientRect();
+    detail = {
+      x: frame.left + frame.width * (.5 + 400 * x / flowerFrame.width),
+      y: frame.top + frame.height * (.5 + 400 * y / flowerFrame.height),
+    };
+  }
+  pond.dispatchEvent(new CustomEvent('pond-impulse', { detail }));
   if (pond.dataset.water !== 'gpgpu') petalWake(index, 365, '12%', 0);
-  pulse(reflections[index], 'disturbed');
+  if (!compactDevice.matches) pulse(reflections[index], [{
+    offset: .28,
+    transform: 'translate(calc(1.18 * var(--reflection-x)), calc(1.18 * var(--reflection-y))) scale(1.024)',
+    opacity: .19,
+  }], 520);
 }
 
 function showSafePick(index) {
   if (reducedMotion.matches) return;
   if (pond.dataset.water !== 'gpgpu') petalWake(index, 191, '14%', 360);
   const [x, y] = directions[index];
-  const frame = document.querySelector('.flower-float').getBoundingClientRect();
-  const coin = document.querySelector('.balance .coin').getBoundingClientRect();
+  const frame = flower.getBoundingClientRect();
+  const coin = coinIcon.getBoundingClientRect();
   const startX = frame.left + frame.width * (.5 + 205 * x / flowerFrame.width);
   const startY = frame.top + frame.height * (.5 + 205 * y / flowerFrame.height);
   const targetX = coin.left + coin.width / 2;
   const targetY = coin.top + coin.height / 2;
-  for (let i = 0; i < 4; i++) {
+  const particleCount = compactDevice.matches ? 2 : 4;
+  const particles = document.createDocumentFragment();
+  for (let i = 0; i < particleCount; i++) {
     const particle = document.createElement('i');
-    const spread = (i - 1.5) * 5;
+    const spread = (i - (particleCount - 1) / 2) * 5;
     const left = startX - y * spread;
     const top = startY + x * spread;
     const dx = targetX - left;
@@ -361,8 +397,9 @@ function showSafePick(index) {
     particle.style.setProperty('--curve-x', .43 * dx + y * 9 + 'px');
     particle.style.setProperty('--curve-y', .43 * dy + x * 9 - 12 + 'px');
     particle.addEventListener('animationend', () => particle.remove(), { once: true });
-    rewardParticles.append(particle);
+    particles.append(particle);
   }
+  rewardParticles.append(particles);
 }
 
 let audioContext;
@@ -483,9 +520,16 @@ function startPondAudio() {
     const sampleRate = 16000;
     const buffer = audioContext.createBuffer(1, sampleRate * duration, sampleRate);
     const samples = buffer.getChannelData(0);
+    const envelope = new Float32Array(1001);
+    for (let i = 0; i < envelope.length; i++) {
+      const time = i / 100;
+      envelope[i] = .32 + .1 * Math.sin(2 * Math.PI * time / 5) + .078 * Math.sin(2 * Math.PI * time / 2);
+    }
+    const samplesPerPoint = sampleRate / 100;
     for (let i = 0; i < samples.length; i++) {
-      const time = i / sampleRate;
-      const swell = .32 + .1 * Math.sin(2 * Math.PI * time / 5) + .078 * Math.sin(2 * Math.PI * time / 2);
+      const point = Math.floor(i / samplesPerPoint);
+      const fraction = (i % samplesPerPoint) / samplesPerPoint;
+      const swell = envelope[point] + fraction * (envelope[point + 1] - envelope[point]);
       samples[i] = (Math.random() * 2 - 1) * swell;
     }
 
@@ -532,7 +576,7 @@ function play(notes) {
 function showPondResult(phase) {
   const ink = phase === 'lost' && lossStyle === 'ink';
   if ((!ink && phase !== 'won') || reducedMotion.matches) return;
-  const { left, top, width, height } = byId('flower').getBoundingClientRect();
+  const { left, top, width, height } = flower.getBoundingClientRect();
   pond.dispatchEvent(new CustomEvent('pond-round-result', {
     detail: { x: left + width / 2, y: top + height / 2, kind: ink ? 'ink' : 'gold' },
   }));
@@ -570,8 +614,7 @@ function pluck(index, event) {
       game.dispatchEvent(new CustomEvent('before-ink-loss', { detail: { index, point } }));
     }
     if (lossStyle === 'quiet' && !reducedMotion.matches) {
-      const bloom = document.querySelector('.flower-float');
-      bloom.style.setProperty('--quiet-start', getComputedStyle(bloom).transform);
+      flowerFloat.style.setProperty('--quiet-start', getComputedStyle(flowerFloat).transform);
     }
     if (lossStyle === 'impact' && !reducedMotion.matches) {
       for (const petal of petals) {
@@ -605,7 +648,7 @@ function pluck(index, event) {
       play([[pitch, pitch * 1.3, 0, 0.17]]);
       status.textContent = 'Pluck another petal or cash out';
     }
-    pulse(multiplier, 'bump');
+    if (!reducedMotion.matches) pulse(multiplier, [{ offset: .4, transform: 'scale(1.09)' }], 360);
   }
 
   render();
@@ -673,7 +716,7 @@ async function showLoadingScreen() {
       pondReadyAt = performance.now();
     }),
     flower.decode(),
-    document.querySelector('.balance .coin').decode(),
+    coinIcon.decode(),
   ];
   const setProgress = progress => {
     track.style.setProperty('--load-progress', progress);
@@ -716,8 +759,8 @@ async function showLoadingScreen() {
   game.inert = false;
 }
 
-byId('less').addEventListener('click', () => changeStake(-1));
-byId('more').addEventListener('click', () => changeStake(1));
+minusStake.addEventListener('click', () => changeStake(-1));
+plusStake.addEventListener('click', () => changeStake(1));
 byId('help').addEventListener('click', () => byId('rules').showModal());
 sound.addEventListener('click', () => {
   state.muted = !state.muted;
@@ -743,7 +786,7 @@ if (lossStyle === 'quiet') {
 }
 render();
 if (lossStyle === 'ink') {
-  void import('./flower-ink.mjs?v=portrait-pond').then(({ mountInkLoss }) => mountInkLoss({
+  void import('./flower-ink.mjs?v=render-audit').then(({ mountInkLoss }) => mountInkLoss({
     game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion, compactDevice,
   })).catch(error => {
     console.warn('Ink animation unavailable.', error);
@@ -763,7 +806,7 @@ if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.m
   });
 }
 void showLoadingScreen().then(() => {
-  void import('./pond-motion.mjs?v=portrait-pond-4').then(({ mountPondMotion }) => {
+  void import('./pond-motion.mjs?v=render-audit').then(({ mountPondMotion }) => {
     mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean', compactDevice });
     showPondResult(state.phase);
   }).catch(() => {
@@ -771,7 +814,7 @@ void showLoadingScreen().then(() => {
   });
   const flowerMode = gameOptions.get('flower');
   if (reducedMotion.matches || flowerMode === 'svg' || (flowerMode !== '3d' && compactDevice.matches)) return;
-  void import('./flower-3d.mjs?v=pond-performance').then(({ mountFlower3D }) => mountFlower3D({
+  void import('./flower-3d.mjs?v=render-audit').then(({ mountFlower3D }) => mountFlower3D({
     game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion,
   })).catch(() => {
     // The vector flower remains visible if Pixi3D cannot start.
