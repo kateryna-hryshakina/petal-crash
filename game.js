@@ -164,7 +164,7 @@ const petals = petalGeometry.map(({ outline }, i) => {
   slot.style.setProperty('--sway-turn', i % 2 === 0 ? '1.8deg' : '-1.55deg');
   slot.style.setProperty('--impact-spin', (i % 2 === 0 ? 1 : -1) * (72 + (i % 3) * 19) + 'deg');
   slot.style.setProperty('--round-pull-delay', i * 90 + 'ms');
-  slot.style.setProperty('--fold-angle', (-112 + 3 * y) + 'deg');
+  slot.style.setProperty('--fold-angle', (-38 + 4 * y) + 'deg');
   slot.style.setProperty('--unfold-delay', (110 * (1 - y) + 43 * (1 - x)) + 'ms');
   const petal = document.createElement('button');
   petal.type = 'button';
