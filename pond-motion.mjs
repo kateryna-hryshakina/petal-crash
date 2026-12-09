@@ -2,7 +2,8 @@ import { createBoneRig, loadDragonBones } from './dragonbones-rig.mjs?v=ink-slot
 
 const frameRate = 30;
 const renderRate = 24;
-const pixelBudget = 270000;
+const waterPixelBudget = 270000;
+const displayPixelBudget = 1920 * 1080;
 const cycleSeconds = 16;
 const gustLength = 2.95;
 const victoryLength = 3.7;
@@ -264,6 +265,9 @@ const vertexSource = (useWaves, surface, regions) => `
 const fragmentSource = (useWaves, surface) => `
   precision mediump float;
   uniform sampler2D uPond;
+  uniform sampler2D uRenderedWater;
+  uniform vec2 uOutputSize;
+  uniform bool uResolveDetail;
   uniform vec4 uRoundWater;
   uniform vec2 uResultScale;
   varying vec2 vUV;
@@ -276,6 +280,16 @@ const fragmentSource = (useWaves, surface) => `
   ${useWaves ? 'varying vec2 vSlope;' : ''}
 
   void main() {
+    if (uResolveDetail) {
+      vec3 water = texture2D(uRenderedWater, gl_FragCoord.xy / uOutputSize).rgb;
+      float detail = 1.0 - smoothstep(.13, .82, vOpenWater);
+      if (detail > .0) {
+        vec3 leaf = texture2D(uPond, vUV).rgb;
+        water = mix(water, leaf, detail);
+      }
+      gl_FragColor = vec4(water, 1.0);
+      return;
+    }
     vec2 uv = vUV + .0032 * vGustSlope;
     ${useWaves ? 'uv -= clamp(vSlope, -.22, .22) * .015;' : ''}
     vec3 color = texture2D(uPond, uv).rgb;
@@ -388,12 +402,16 @@ function createRenderer(canvas, image, waveFactory, surface, regions, getResultB
   const uvBuffer = gl.createBuffer();
   const indexBuffer = gl.createBuffer();
   const texture = gl.createTexture();
+  const waterTexture = gl.createTexture();
+  const waterFramebuffer = gl.createFramebuffer();
   function dispose() {
     waves?.dispose();
     if (program) gl.deleteProgram(program);
     gl.deleteBuffer(uvBuffer);
     gl.deleteBuffer(indexBuffer);
     gl.deleteTexture(texture);
+    gl.deleteTexture(waterTexture);
+    gl.deleteFramebuffer(waterFramebuffer);
   }
   try {
     gl.activeTexture(gl.TEXTURE0);
@@ -404,6 +422,13 @@ function createRenderer(canvas, image, waveFactory, surface, regions, getResultB
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
     if (gl.getError() !== gl.NO_ERROR) throw Error('Pond texture upload failed.');
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, waterTexture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.activeTexture(gl.TEXTURE0);
     waves = waveFactory?.(gl, linkProgram);
     try {
       program = linkProgram(gl, vertexSource(Boolean(waves), surface, regions), fragmentSource(Boolean(waves), surface));
@@ -437,6 +462,9 @@ function createRenderer(canvas, image, waveFactory, surface, regions, getResultB
     const gustUniform = gl.getUniformLocation(program, 'uGust');
     const roundWaterUniform = gl.getUniformLocation(program, 'uRoundWater');
     const resultScaleUniform = gl.getUniformLocation(program, 'uResultScale');
+    const outputSizeUniform = gl.getUniformLocation(program, 'uOutputSize');
+    const resolveDetailUniform = gl.getUniformLocation(program, 'uResolveDetail');
+    gl.uniform1i(gl.getUniformLocation(program, 'uRenderedWater'), 2);
     const displacedPose = new Float32Array(regions.length * 2);
     const padCount = regions.filter(region => !region.water).length;
     const rockedPose = new Float32Array(padCount * 4);
@@ -446,6 +474,22 @@ function createRenderer(canvas, image, waveFactory, surface, regions, getResultB
     let artwork;
     let gust;
     let roundWater;
+    let waterWidth = 0;
+    let waterHeight = 0;
+    let usesDetailPass = false;
+    function resizeWater(width, height) {
+      if (width === waterWidth && height === waterHeight) return;
+      waterWidth = width;
+      waterHeight = height;
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, waterTexture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, waterFramebuffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, waterTexture, 0);
+      usesDetailPass = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     function positionResult() {
       if (!roundWater || !artwork) return;
       const { left, top, width, height } = getResultBounds();
@@ -490,14 +534,18 @@ function createRenderer(canvas, image, waveFactory, surface, regions, getResultB
           width: paintedWidth,
           height: paintedHeight,
         };
-        // Water is already soft in motion. Keep the leaf artwork sharp at a bounded pixel cost.
-        const ratio = Math.min(devicePixelRatio || 1, 1,
-          Math.sqrt(pixelBudget / (viewport.width * viewport.height)));
-        const w = Math.max(1, Math.round(viewport.width * ratio));
-        const h = Math.max(1, Math.round(viewport.height * ratio));
+        const area = viewport.width * viewport.height;
+        const displayRatio = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(displayPixelBudget / area));
+        const waterRatio = Math.min(displayRatio, Math.sqrt(waterPixelBudget / area));
+        const waterW = Math.max(1, Math.round(viewport.width * waterRatio));
+        const waterH = Math.max(1, Math.round(viewport.height * waterRatio));
+        resizeWater(waterW, waterH);
+        const w = usesDetailPass ? Math.max(1, Math.round(viewport.width * displayRatio)) : waterW;
+        const h = usesDetailPass ? Math.max(1, Math.round(viewport.height * displayRatio)) : waterH;
         if (canvas.width !== w) canvas.width = w;
         if (canvas.height !== h) canvas.height = h;
         gl.viewport(0, 0, w, h);
+        gl.uniform2f(outputSizeUniform, w, h);
         gl.uniform4f(frame, left / viewport.width, top / viewport.height,
           paintedWidth / viewport.width, paintedHeight / viewport.height);
         positionResult();
@@ -575,6 +623,20 @@ function createRenderer(canvas, image, waveFactory, surface, regions, getResultB
         }
         gl.uniform2fv(bones, displacedPose);
         gl.uniform4fv(padAffine, rockedPose);
+        gl.uniform1i(resolveDetailUniform, 0);
+        if (usesDetailPass) {
+          // Draw the expensive water once, then restore leaf detail at display resolution.
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, waterFramebuffer);
+          gl.viewport(0, 0, waterWidth, waterHeight);
+          gl.drawElements(gl.TRIANGLES, mesh.triangles.length, gl.UNSIGNED_SHORT, 0);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.bindTexture(gl.TEXTURE_2D, waterTexture);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.uniform1i(resolveDetailUniform, 1);
+          gl.activeTexture(gl.TEXTURE0);
+        }
         gl.drawElements(gl.TRIANGLES, mesh.triangles.length, gl.UNSIGNED_SHORT, 0);
       },
       dispose,
