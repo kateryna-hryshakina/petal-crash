@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="64" viewBox="0 0 100 64">
+  <view id="leaf" viewBox="0 68 100 64"/>
+  <view id="amber" viewBox="0 136 100 64"/>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#f8dfa1"/>
+      <stop offset=".45" stop-color="#bd9852"/>
+      <stop offset=".77" stop-color="#97713a"/>
+      <stop offset="1" stop-color="#d4ab66"/>
+    </linearGradient>
+    <linearGradient id="pond" x2="0" y2="1">
+      <stop stop-color="#23493b"/>
+      <stop offset=".55" stop-color="#12352b"/>
+      <stop offset="1" stop-color="#0a261e"/>
+    </linearGradient>
+    <linearGradient id="moss" x2="0" y2="1">
+      <stop stop-color="#86a353"/>
+      <stop offset=".23" stop-color="#648138"/>
+      <stop offset=".56" stop-color="#476426"/>
+      <stop offset="1" stop-color="#344c20"/>
+    </linearGradient>
+    <linearGradient id="honey" x2="0" y2="1">
+      <stop stop-color="#bd9049"/>
+      <stop offset=".5" stop-color="#90632a"/>
+      <stop offset="1" stop-color="#663f18"/>
+    </linearGradient>
+    <path id="cover" d="M17 2H83Q85 7 92 8Q93 14 98 16V48Q93 50 92 56Q85 57 83 62H17Q15 57 8 56Q7 50 2 48V16Q7 14 8 8Q15 7 17 2Z"/>
+    <path id="lining" d="M19 5H81Q83 9 89 11Q91 17 95 18V46Q91 47 89 53Q83 55 81 59H19Q17 55 11 53Q9 47 5 46V18Q9 17 11 11Q17 9 19 5Z"/>
+    <g id="engraving" fill="none" stroke-linejoin="round">
+      <use href="#cover" stroke="#1e150b" stroke-width="2.4"/>
+      <use href="#cover" stroke="url(#gold)" stroke-width="1.25"/>
+      <use href="#lining" stroke="#e5bb75" stroke-width=".52" opacity=".65"/>
+    </g>
+  </defs>
+  <use href="#cover" fill="url(#pond)"/>
+  <use href="#engraving"/>
+  <g transform="translate(0 68)">
+    <use href="#cover" fill="url(#moss)"/>
+    <use href="#engraving"/>
+  </g>
+  <g transform="translate(0 136)">
+    <use href="#cover" fill="url(#honey)"/>
+    <use href="#engraving"/>
+  </g>
+</svg>
