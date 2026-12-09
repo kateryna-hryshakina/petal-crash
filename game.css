@@ -1,6 +1,18 @@
+@font-face {
+  font-family: "Berkshire Swash";
+  src: url("./assets/berkshire-swash.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF;
+}
+
 :root {
   color-scheme: dark;
-  font-family: "Trebuchet MS", system-ui, sans-serif;
+  --ui-font: "Trebuchet MS", system-ui, sans-serif;
+  --storybook-font: "Berkshire Swash", var(--ui-font);
+  --storybook-title-font: "Berkshire Swash", Georgia, "Times New Roman", serif;
+  font-family: var(--storybook-font);
   color: #fff7de;
   background: #052923;
   --gold: #e5c67c;
@@ -321,7 +333,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   bottom: calc(var(--arrow-height) + 5px);
   width: max-content;
   color: #fff0cf;
-  font: 700 clamp(.81rem, 1.55vw, 1.06rem)/1.2 Georgia, serif;
+  font: 400 clamp(.81rem, 1.55vw, 1.06rem)/1.2 var(--storybook-title-font);
   text-shadow: 0 1px 4px #07261b, 0 1px 9px #05231e;
 }
 .petal-hint svg {
@@ -595,6 +607,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   animation: reveal-result .3s ease-out both;
 }
 .round-result strong { font-size: clamp(1.13rem, 2.65vw, 1.54rem); }
+.round-result strong, #win-title-lettering {
+  font-family: var(--storybook-title-font);
+  font-weight: 400;
+}
 .round-result-amount { color: #ffb7a8; font-size: .94rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .game[data-phase="won"] .round-result {
   inset: 0;
@@ -1541,7 +1557,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   border-bottom: 1px solid #b7cf9270;
   background: linear-gradient(#224d39, #163b2f);
 }
-.rules-header h2 { margin: 0; font: 700 clamp(1.5rem, 5vw, 2rem) Georgia, serif; }
+.rules-header h2 { margin: 0; font: 400 clamp(1.5rem, 5vw, 2rem) var(--storybook-title-font); }
 .rules-header .close { flex: none; width: 38px; height: 36px; }
 .rules-content { padding: 16px clamp(14px, 4vw, 24px) 21px; font-size: .95rem; line-height: 1.43; }
 .rules-content ol { margin: 0 0 20px; padding-left: 1.32rem; }
