@@ -81,7 +81,6 @@ const plusStake = byId('more');
 const balanceValue = byId('balance');
 const stakeValue = byId('stake');
 const flower = byId('flower');
-const restingBud = byId('resting-bud');
 const flowerFloat = flower.querySelector('.flower-float');
 const coinIcon = document.querySelector('.balance .coin');
 const sound = byId('sound');
@@ -165,6 +164,8 @@ const petals = petalGeometry.map(({ outline }, i) => {
   slot.style.setProperty('--sway-turn', i % 2 === 0 ? '1.8deg' : '-1.55deg');
   slot.style.setProperty('--impact-spin', (i % 2 === 0 ? 1 : -1) * (72 + (i % 3) * 19) + 'deg');
   slot.style.setProperty('--round-pull-delay', i * 90 + 'ms');
+  slot.style.setProperty('--fold-angle', (-112 + 3 * y) + 'deg');
+  slot.style.setProperty('--unfold-delay', (110 * (1 - y) + 43 * (1 - x)) + 'ms');
   const petal = document.createElement('button');
   petal.type = 'button';
   petal.className = 'petal';
@@ -709,16 +710,17 @@ action.addEventListener('click', async event => {
     state.balance -= stake();
     const trap = crypto.getRandomValues(new Uint8Array(1))[0] % petals.length;
     state.round = { stake: stake(), trap, safe: new Set() };
+    play([[290, 480, 0, 0.2]]);
     if (openBud) {
       state.phase = 'opening';
       status.textContent = 'The flower is opening…';
       render();
-      const unfolding = restingBud.getAnimations().find(animation => animation.animationName === 'resting-bud-open');
-      if (unfolding) await unfolding.finished.catch(() => {});
+      const unfolding = petals.flatMap(petal => petal.nextElementSibling.getAnimations())
+        .filter(animation => animation.animationName === 'unfold-outer-petal');
+      await Promise.allSettled(unfolding.map(animation => animation.finished));
     }
     state.phase = 'playing';
     status.textContent = 'Choose an outer petal';
-    play([[290, 480, 0, 0.2]]);
   }
   render();
   if (event.detail === 0 && state.phase === 'playing') focusNext(-1);
@@ -755,7 +757,6 @@ async function showLoadingScreen(inkReady) {
       pondReadyAt = performance.now();
     }),
     flower.decode(),
-    restingBud.decode(),
     coinIcon.decode(),
   ];
   if (inkReady) assets.push(inkReady);
