@@ -294,7 +294,7 @@ function composePiece(layer, ink, mask, piece, slot, index, input, center, time,
   return layer.canvas;
 }
 
-function drawPiece(ctx, buffers, piece, slot, index, track, input, center, time, compact) {
+function drawPiece(ctx, buffers, piece, slot, index, track, input, center, time) {
   if (slot.opacity <= .006) return;
   const { x, y, width, height } = piece.crop;
   const { a, b, c, d, tx, ty } = slot.globalTransformMatrix;
@@ -302,7 +302,7 @@ function drawPiece(ctx, buffers, piece, slot, index, track, input, center, time,
   ctx.globalAlpha = slot.opacity;
   ctx.translate(center[0], center[1]);
   ctx.transform(a, b, c, d, tx, ty);
-  const shear = compact ? 0 : .009 * ramp(time, 1.18, 1.68) * Math.sin(time * 6 + index);
+  const shear = .009 * ramp(time, 1.18, 1.68) * Math.sin(time * 6 + index);
   ctx.transform(1, 0, shear, 1, -center[0] - shear * center[1], -center[1]);
   const [start, end] = spreadTiming(track);
   const { layer, ink, mask, brush } = buffers;
@@ -313,7 +313,7 @@ function drawPiece(ctx, buffers, piece, slot, index, track, input, center, time,
 }
 
 export async function mountInkLoss({
-  game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion, compactDevice,
+  game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion,
 }) {
   const [db, response] = await Promise.all([loadDragonBones(), fetch(flowerArtwork)]);
   if (!response.ok) throw new Error('Ink flower art could not load.');
@@ -360,7 +360,6 @@ export async function mountInkLoss({
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(scale, 0, 0, scale, (canvas.width - flowerFrame.width * scale) / 2 - flowerFrame.left * scale,
       (canvas.height - flowerFrame.height * scale) / 2 - flowerFrame.top * scale);
-    const compact = compactDevice.matches;
     buffers ??= {
       layer: surface(scratchWidth, scratchHeight),
       ink: surface(scratchWidth, scratchHeight),
@@ -371,14 +370,14 @@ export async function mountInkLoss({
       if (i === 8 || !petals[i].classList.contains('torn')) {
         // Track zero always starts the spread. Rotate the tracks to the clicked petal.
         const track = i === 8 ? 8 : (i - input.index + 8) % 8;
-        drawPiece(ctx, buffers, piece, slots[track], i, track, input, flowerCenter, elapsed, compact);
+        drawPiece(ctx, buffers, piece, slots[track], i, track, input, flowerCenter, elapsed);
       }
     });
   }
 
   function resize() {
     scale = Math.min(1.12, flower.clientWidth / flowerFrame.width *
-      Math.min(devicePixelRatio, compactDevice.matches ? 1.15 : 1.35));
+      Math.min(devicePixelRatio, 1.15));
     const width = Math.max(1, Math.ceil(flowerFrame.width * 1.48 * scale));
     const height = Math.max(1, Math.ceil(flowerFrame.height * 1.48 * scale));
     if (width === canvas.width && height === canvas.height) return;
@@ -395,7 +394,7 @@ export async function mountInkLoss({
   function paint(now) {
     frame = requestAnimationFrame(paint);
     if (now + .5 < nextPaint) return;
-    const interval = 1000 / (compactDevice.matches ? 24 : 30);
+    const interval = 1000 / fps;
     const delta = last ? Math.min(.12, (now - last) / 1000) : 0;
     nextPaint = Math.max(now, nextPaint ? nextPaint + interval : now + interval);
     last = now;
@@ -445,7 +444,6 @@ export async function mountInkLoss({
   const sizing = new ResizeObserver(resize);
   phase.observe(game, { attributeFilter: ['data-phase'] });
   sizing.observe(flower);
-  compactDevice.addEventListener('change', resize, options);
   game.addEventListener('before-ink-loss', ({ detail: { index, point } }) => {
     const bounds = flower.getBoundingClientRect();
     const [x, y] = directions[index];

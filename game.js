@@ -66,7 +66,6 @@ const pond = byId('pond-photo').closest('.pond');
 const gameOptions = new URLSearchParams(location.search);
 const requestedLoss = gameOptions.get('loss');
 const lossStyle = ['afloat', 'bud', 'sink', 'cracked', 'toad', 'wind', 'quiet', 'impact', 'ink'].includes(requestedLoss) ? requestedLoss : 'ink';
-const compactDevice = matchMedia('(max-width: 760px), (pointer: coarse)');
 const foldsOnLoss = lossStyle === 'bud' || lossStyle === 'sink';
 game.dataset.lossStyle = lossStyle;
 if (lossStyle === 'toad') {
@@ -392,7 +391,7 @@ function pressWater(index, event) {
   }
   pond.dispatchEvent(new CustomEvent('pond-impulse', { detail }));
   if (pond.dataset.water !== 'gpgpu') petalWake(index, 365, '12%', 0);
-  if (!compactDevice.matches) pulse(reflections[index], [{
+  pulse(reflections[index], [{
     offset: .28,
     transform: 'translate(calc(1.18 * var(--reflection-x)), calc(1.18 * var(--reflection-y))) scale(1.024)',
     opacity: .19,
@@ -409,7 +408,7 @@ function showSafePick(index) {
   const startY = frame.top + frame.height * (.5 + 205 * y / flowerFrame.height);
   const targetX = coin.left + coin.width / 2;
   const targetY = coin.top + coin.height / 2;
-  const particleCount = compactDevice.matches ? 2 : 4;
+  const particleCount = 4;
   const particles = document.createDocumentFragment();
   for (let i = 0; i < particleCount; i++) {
     const particle = document.createElement('i');
@@ -606,9 +605,8 @@ function play(notes) {
 function showPondResult(phase) {
   const ink = phase === 'lost' && lossStyle === 'ink';
   if ((!ink && phase !== 'won') || reducedMotion.matches) return;
-  const { left, top, width, height } = flower.getBoundingClientRect();
   pond.dispatchEvent(new CustomEvent('pond-round-result', {
-    detail: { x: left + width / 2, y: top + height / 2, kind: ink ? 'ink' : 'gold' },
+    detail: { kind: ink ? 'ink' : 'gold' },
   }));
 }
 
@@ -817,8 +815,8 @@ if (lossStyle === 'quiet') {
 }
 render();
 const inkReady = lossStyle === 'ink' && !reducedMotion.matches
-  ? import('./flower-ink.mjs?v=ink-dissolve').then(({ mountInkLoss }) => mountInkLoss({
-    game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion, compactDevice,
+  ? import('./flower-ink.mjs?v=shared-motion').then(({ mountInkLoss }) => mountInkLoss({
+    game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion,
   })).catch(error => {
     console.warn('Ink animation unavailable.', error);
   })
@@ -837,14 +835,17 @@ if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.m
   });
 }
 void showLoadingScreen(inkReady).then(() => {
-  void import('./pond-motion.mjs?v=ink-dissolve').then(({ mountPondMotion }) => {
-    mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean', compactDevice });
+  void import('./pond-motion.mjs?v=shared-motion').then(({ mountPondMotion }) => {
+    mountPondMotion(pond, {
+      waterMode: gameOptions.get('water') || 'ocean',
+      getResultBounds: () => flower.getBoundingClientRect(),
+    });
     showPondResult(state.phase);
   }).catch(() => {
     // The pond image stays visible if the optional renderer fails.
   });
   const flowerMode = gameOptions.get('flower');
-  if (reducedMotion.matches || flowerMode === 'svg' || (flowerMode !== '3d' && compactDevice.matches)) return;
+  if (reducedMotion.matches || flowerMode !== '3d') return;
   void import('./flower-3d.mjs?v=compact-center-2').then(({ mountFlower3D }) => mountFlower3D({
     game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion,
   })).catch(() => {

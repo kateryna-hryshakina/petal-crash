@@ -1,6 +1,8 @@
 import { createBoneRig, loadDragonBones } from './dragonbones-rig.mjs?v=ink-slots';
 
 const frameRate = 30;
+const renderRate = 24;
+const pixelBudget = 270000;
 const cycleSeconds = 16;
 const gustLength = 2.95;
 const victoryLength = 3.7;
@@ -259,26 +261,11 @@ const vertexSource = (useWaves, surface, regions) => `
   }
 `;
 
-const compactReflections = `
-      vec2 offset = (vUV - uRoundWater.xy) * vec2(1.0, 1.22);
-      float age = uRoundWater.z;
-      float strength = abs(uRoundWater.w);
-      float water = smoothstep(.06, .90, vOpenWater) * (1.0 - foliage(color));
-      float radius = length(offset);
-      float pool = (1.0 - smoothstep(.24, .58, radius)) * smoothstep(.035, .16, radius);
-      vec3 light = vec3(1.0, .70, .21);
-      float bend = sin(offset.x * 29.0 + offset.y * 15.0 + age);
-      float crest = smoothstep(.62, .99, sin(123.0 * offset.y + 8.0 * offset.x + 2.3 * bend - age));
-      float glint = .33 + .67 * smoothstep(-.4, .92, cos(offset.x * 43.0 - offset.y * 25.0 + age));
-      float distanceToRing = abs(radius - (.09 + .19 * age) + .009 * bend);
-      float ring = (1.0 - smoothstep(.006, .027, distanceToRing)) * (1.0 - smoothstep(1.28, 2.65, age));
-      color += light * water * strength * (pool * (.028 + .30 * crest * glint) + .18 * ring * glint);
-`;
-
-const fragmentSource = (useWaves, surface, compact) => `
+const fragmentSource = (useWaves, surface) => `
   precision mediump float;
   uniform sampler2D uPond;
   uniform vec4 uRoundWater;
+  uniform vec2 uResultScale;
   varying vec2 vUV;
   varying float vShimmer;
   varying vec2 vGustSlope;
@@ -298,8 +285,7 @@ const fragmentSource = (useWaves, surface, compact) => `
     color *= 1.0 + .024 * caustics * vShimmer;
     color += vec3(.018, .042, .036) * dot(vGustSlope, vec2(.44, -.75)) * (.35 + .65 * caustics);
     if (uRoundWater.w != 0.0 && vOpenWater > .04) {
-      ${compact ? `if (uRoundWater.w > 0.0) { ${compactReflections} } else {` : ''}
-      vec2 offset = (vUV - uRoundWater.xy) * vec2(1.42, 1.0);
+      vec2 offset = (vUV - uRoundWater.xy) * uResultScale;
       float age = uRoundWater.z;
       float strength = abs(uRoundWater.w);
       float water = smoothstep(.04, .92, vOpenWater) * (1.0 - foliage(color));
@@ -340,7 +326,6 @@ const fragmentSource = (useWaves, surface, compact) => `
           * (crests * (.21 + .79 * glints + .32 * caustics)
             + halos * (.037 + .15 * glints) + swell * (.016 + .077 * caustics));
       }
-      ${compact ? '}' : ''}
     }
     ${useWaves ? `
       vec3 normal = normalize(vec3(clamp(vSlope, -.4, .4) * 5.0, 1.0));
@@ -352,9 +337,9 @@ const fragmentSource = (useWaves, surface, compact) => `
   }
 `;
 
-function pondMesh(compact) {
-  const columns = compact ? 48 : 72;
-  const rows = compact ? 32 : 48;
+function pondMesh(useWaves) {
+  const columns = useWaves ? 72 : 48;
+  const rows = useWaves ? 48 : 32;
   const points = [];
   const triangles = [];
   for (let y = 0; y <= rows; y++) {
@@ -392,12 +377,11 @@ function linkProgram(gl, vertexSource, fragmentSource) {
   }
 }
 
-function createRenderer(canvas, image, waveFactory, surface, compactDevice, regions) {
+function createRenderer(canvas, image, waveFactory, surface, regions, getResultBounds) {
   const gl = canvas.getContext('webgl', {
     alpha: false, antialias: false, depth: false, powerPreference: 'low-power',
   });
   if (!gl) return null;
-  const compact = compactDevice.matches;
 
   let waves;
   let program;
@@ -422,16 +406,16 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice, regi
     if (gl.getError() !== gl.NO_ERROR) throw Error('Pond texture upload failed.');
     waves = waveFactory?.(gl, linkProgram);
     try {
-      program = linkProgram(gl, vertexSource(Boolean(waves), surface, regions), fragmentSource(Boolean(waves), surface, compact));
+      program = linkProgram(gl, vertexSource(Boolean(waves), surface, regions), fragmentSource(Boolean(waves), surface));
     } catch (error) {
       if (!waves && !surface) throw error;
       waves?.dispose();
       waves = null;
       surface = null;
-      program = linkProgram(gl, vertexSource(false, null, regions), fragmentSource(false, null, compact));
+      program = linkProgram(gl, vertexSource(false, null, regions), fragmentSource(false, null));
     }
     gl.useProgram(program);
-    const mesh = pondMesh(compact && !waves);
+    const mesh = pondMesh(Boolean(waves));
     gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.points, gl.STATIC_DRAW);
     const uvLocation = gl.getAttribLocation(program, 'aUV');
@@ -452,6 +436,7 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice, regi
     const padAffine = gl.getUniformLocation(program, 'uPadAffine[0]');
     const gustUniform = gl.getUniformLocation(program, 'uGust');
     const roundWaterUniform = gl.getUniformLocation(program, 'uRoundWater');
+    const resultScaleUniform = gl.getUniformLocation(program, 'uResultScale');
     const displacedPose = new Float32Array(regions.length * 2);
     const padCount = regions.filter(region => !region.water).length;
     const rockedPose = new Float32Array(padCount * 4);
@@ -461,6 +446,15 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice, regi
     let artwork;
     let gust;
     let roundWater;
+    function positionResult() {
+      if (!roundWater || !artwork) return;
+      const { left, top, width, height } = getResultBounds();
+      roundWater.x = (left + width / 2 - artwork.left) / artwork.width;
+      roundWater.y = (top + height / 2 - artwork.top) / artwork.height;
+      // The reflection has the same proportions relative to the flower in both pond images.
+      const diameter = 2 * Math.max(1, width);
+      gl.uniform2f(resultScaleUniform, artwork.width / diameter, artwork.height / diameter);
+    }
 
     function wake(x, y, strength, isGust = false) {
       if (!artwork) return;
@@ -497,9 +491,7 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice, regi
           height: paintedHeight,
         };
         // Water is already soft in motion. Keep the leaf artwork sharp at a bounded pixel cost.
-        const compact = compactDevice.matches;
-        const pixelBudget = compact ? 270000 : 540000;
-        const ratio = Math.min(devicePixelRatio || 1, compact ? .88 : 1,
+        const ratio = Math.min(devicePixelRatio || 1, 1,
           Math.sqrt(pixelBudget / (viewport.width * viewport.height)));
         const w = Math.max(1, Math.round(viewport.width * ratio));
         const h = Math.max(1, Math.round(viewport.height * ratio));
@@ -508,6 +500,7 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice, regi
         gl.viewport(0, 0, w, h);
         gl.uniform4f(frame, left / viewport.width, top / viewport.height,
           paintedWidth / viewport.width, paintedHeight / viewport.height);
+        positionResult();
         return true;
       },
       disturb(x, y, strength) {
@@ -522,10 +515,9 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice, regi
           if (origin.isGust) origin.settlingAt = origin.age;
         });
       },
-      showResult(x, y, kind) {
-        if (artwork) roundWater = {
-          x: (x - artwork.left) / artwork.width, y: (y - artwork.top) / artwork.height, age: 0, kind,
-        };
+      showResult(kind) {
+        roundWater = { x: 0, y: 0, age: 0, kind };
+        positionResult();
       },
       clearResult() { roundWater = undefined; },
       draw(pose, elapsed = 0) {
@@ -593,10 +585,7 @@ function createRenderer(canvas, image, waveFactory, surface, compactDevice, regi
   }
 }
 
-export function mountPondMotion(pond, {
-  waterMode,
-  compactDevice = matchMedia('(max-width: 760px), (pointer: coarse)'),
-} = {}) {
+export function mountPondMotion(pond, { waterMode, getResultBounds }) {
   const experimentalWaves = waterMode === 'gpgpu';
   const surface = ['backdrop', 'ocean'].includes(waterMode) ? waterMode : null;
   const canvas = pond.querySelector('canvas');
@@ -640,7 +629,7 @@ export function mountPondMotion(pond, {
       return;
     }
     if (now + .5 < nextPaint) return;
-    const interval = 1000 / (compactDevice.matches && display.waterMode !== 'gpgpu' ? 24 : frameRate);
+    const interval = 1000 / (display.waterMode === 'gpgpu' ? frameRate : renderRate);
     const elapsed = lastPaint ? now - lastPaint : interval;
     nextPaint = Math.max(now, nextPaint ? nextPaint + interval : now + interval);
     lastPaint = now;
@@ -658,7 +647,7 @@ export function mountPondMotion(pond, {
         void canvas.offsetWidth;
       }
       pond.dataset.renderer = 'dragonbones';
-      pond.dataset.resultRenderer = compactDevice.matches ? 'webgl-compact' : 'webgl';
+      pond.dataset.resultRenderer = 'webgl';
       if (display.waterMode) pond.dataset.water = display.waterMode;
     }
   }
@@ -694,12 +683,11 @@ export function mountPondMotion(pond, {
         rig = createPondRig(dragonBones, activeRegions);
       }
       const isNewDisplay = !display;
-      display ??= createRenderer(canvas, image, waveFactory,
-        compactDevice.matches && surface === 'ocean' ? null : surface, compactDevice, activeRegions);
+      display ??= createRenderer(canvas, image, waveFactory, surface, activeRegions, getResultBounds);
       if (!display) throw Error('WebGL is unavailable.');
       artworkSource = source;
       resize();
-      if (isNewDisplay && result) display.showResult(result.x, result.y, result.kind);
+      if (isNewDisplay && result) display.showResult(result);
       frame = requestAnimationFrame(paint);
     } catch (error) {
       unavailable = true;
@@ -723,7 +711,6 @@ export function mountPondMotion(pond, {
   image.addEventListener('load', () => {
     if (image.currentSrc !== artworkSource) resetArtwork();
   }, options);
-  compactDevice.addEventListener('change', resetArtwork, options);
   document.addEventListener('visibilitychange', sync, options);
   preference.addEventListener('change', sync, options);
   window.addEventListener('pageshow', () => {
@@ -762,8 +749,8 @@ export function mountPondMotion(pond, {
   pond.addEventListener('pond-gust-settle', () => display?.settleGust(), options);
   pond.addEventListener('pond-hit-stop', () => { hitStopUntil = performance.now() + 100; }, options);
   pond.addEventListener('pond-round-result', ({ detail }) => {
-    result = detail;
-    display?.showResult(detail.x, detail.y, detail.kind);
+    result = detail.kind;
+    display?.showResult(result);
   }, options);
   pond.addEventListener('pond-round-clear', () => {
     result = undefined;
