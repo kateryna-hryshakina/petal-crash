@@ -434,16 +434,14 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   visibility: visible;
 }
 .game:is([data-phase="ready"], [data-phase="opening"]) .petal-art { transform-origin: center; }
-.game[data-phase="ready"] .petal-art {
-  transform: var(--closed-petal);
-  filter: saturate(1.11) drop-shadow(0 2px 3px #5918337a);
-}
+.game:is([data-phase="ready"], [data-phase="opening"]) .botanical { filter: none; }
+.game[data-phase="ready"] .petal-art { transform: var(--closed-petal); }
 .game:is([data-phase="ready"], [data-phase="opening"]) .petal-art::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 18% 18%, #ffebc7cf 18%, #ffddab83 48%, transparent 100%);
-  mask: var(--piece-image) center / 100% 100% no-repeat;
+  inset: 32%;
+  background: radial-gradient(ellipse 50% 50%, #ffebc7cf 18%, #ffddab83 48%, transparent 100%);
+  mask: var(--piece-image) center / 277.7778% 277.7778% no-repeat;
   pointer-events: none;
 }
 .game:is([data-phase="ready"], [data-phase="opening"]) .petals { z-index: 1; }
@@ -1030,12 +1028,14 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .flower-float { animation: pond-float 8s ease-in-out infinite; }
   .petal-slot { animation: petal-sway var(--sway-cycle) ease-in-out var(--sway-delay) infinite; }
   .game[data-phase="opening"] .petal-art {
-    animation: unfold-outer-petal 1.35s var(--unfold-delay) cubic-bezier(.43,.03,.27,1) both;
+    transition: none;
+    will-change: transform;
+    animation: unfold-outer-petal 1.42s var(--unfold-delay) cubic-bezier(.31,.12,.27,1) both;
   }
   .game[data-phase="opening"] .petal-art::after {
     animation: bud-fold-light .86s var(--unfold-delay) ease-out both;
   }
-  .game[data-phase="opening"] .heart { animation: spread-inner-petals 1.22s .38s cubic-bezier(.36,.1,.28,1) both; }
+  .game[data-phase="opening"] .heart { animation: spread-inner-petals 1.28s .20s cubic-bezier(.36,.1,.28,1) both; }
   .game[data-phase="opening"] .stamens { animation: reveal-result .74s .56s ease-out both; }
   .game[data-phase="opening"] .water-contact { animation: spread-contact 1.65s ease-in-out both; }
   .game[data-phase="opening"] .petal-reflections {
@@ -1332,22 +1332,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   50% { opacity: .4; }
 }
 @keyframes unfold-outer-petal {
-  0% {
-    transform: var(--closed-petal);
-    filter: saturate(1.11) drop-shadow(0 2px 3px #5918337a);
-  }
-  34% {
-    transform: perspective(1100px) rotate(var(--axis)) translateY(5.5%)
-      rotateX(-33deg) scaleX(1.13) skewX(-5deg) rotate(calc(-1 * var(--axis)));
-  }
-  72% {
-    transform: perspective(1100px) rotate(var(--axis)) translateY(1%)
-      rotateX(-14deg) scaleX(1.035) skewX(-1.5deg) rotate(calc(-1 * var(--axis)));
-  }
-  100% {
+  from { transform: var(--closed-petal); }
+  to {
     transform: perspective(1100px) rotate(var(--axis)) translateY(0)
       rotateX(0deg) scaleX(1) skewX(0deg) rotate(calc(-1 * var(--axis)));
-    filter: saturate(1) drop-shadow(0 2px 3px #59183300);
   }
 }
 @keyframes bud-fold-light {
@@ -1355,9 +1343,8 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   to { opacity: 0; }
 }
 @keyframes spread-inner-petals {
-  from { scale: .7; z-index: 0; }
-  62% { z-index: 0; }
-  to { scale: 1; z-index: 2; }
+  from { scale: .7; opacity: 0; }
+  to { scale: 1; opacity: 1; }
 }
 @keyframes spread-contact {
   from { scale: .73; }
