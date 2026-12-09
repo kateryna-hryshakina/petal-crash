@@ -96,9 +96,9 @@ const resultTitle = byId('round-result-title');
 const resultAmount = byId('round-result-amount');
 const resultMultiplier = byId('round-result-multiplier');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const flowerArtwork = './assets/flower-vector.svg?v=compact-center-2';
+const flowerArtwork = './assets/flower-vector.svg?v=petal-soft-light';
 // Match the scale of the decorative groups in flower-vector.svg.
-const heartScale = .68;
+const heartScale = .61;
 flower.style.setProperty('--heart-scale', heartScale);
 const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const credits = amount => numberFormat.format(amount / unit);

@@ -506,12 +506,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   pointer-events: auto;
 }
 .corolla {
-  --piece-image: url("./assets/flower-vector.svg?v=compact-center-2#corolla");
-  --winning-piece-image: url("./assets/flower-vector.svg?v=compact-center-2#win-corolla");
+  --piece-image: url("./assets/flower-vector.svg?v=petal-soft-light#corolla");
+  --winning-piece-image: url("./assets/flower-vector.svg?v=petal-soft-light#win-corolla");
 }
-.stamens { --piece-image: url("./assets/flower-vector.svg?v=compact-center-2#stamens"); }
+.stamens { --piece-image: url("./assets/flower-vector.svg?v=petal-soft-light#stamens"); }
 .fractured-core {
-  --medallion-face: url("./assets/flower-vector.svg?v=compact-center-2#medallion-face") center / 500% 476.47% no-repeat;
+  --medallion-face: url("./assets/flower-vector.svg?v=petal-soft-light#medallion-face") center / 500% 476.47% no-repeat;
   --shard-saturation: .38;
   display: none;
   position: absolute;
