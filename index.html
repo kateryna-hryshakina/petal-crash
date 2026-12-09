@@ -7,12 +7,12 @@
   <meta name="description" content="Pluck water lily petals, raise the multiplier, and cash out in demo credits.">
   <title>Petal Crash by obby.studio</title>
   <meta property="og:title" content="Petal Crash by obby.studio">
-  <link rel="stylesheet" href="./game.css?v=shared-motion">
+  <link rel="stylesheet" href="./game.css?v=open-on-play">
   <script type="importmap">
     {"imports":{"pixi.js":"./vendor/pixi/pixi.min.mjs","@pixi/3d":"./vendor/pixi/pixijs-3d.min.mjs"}}
   </script>
   <script src="./assets/round-sounds.js?v=ink-sound" defer></script>
-  <script src="./game.js?v=shared-motion" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
+  <script src="./game.js?v=open-on-play" defer onerror="document.getElementById('loading-screen').hidden = true; document.getElementById('startup-error').hidden = false"></script>
 </head>
 <body>
   <div class="pond" aria-hidden="true">
@@ -34,7 +34,7 @@
   </section>
   <p class="startup-error" id="startup-error" hidden>Petal Crash couldn’t start. Reload the page to try again.</p>
   <noscript><style>.loading-screen, .game { display: none !important; }</style><p class="startup-error">Enable JavaScript to play Petal Crash.</p></noscript>
-  <main class="game" inert>
+  <main class="game" data-phase="ready" inert>
     <header class="topbar">
       <section class="multiplier-panel" aria-labelledby="multiplier-label">
         <h1 class="game-logo"><img id="hud-logo" src="./assets/petal-crash-logo.png" width="320" height="320" alt="Petal Crash"></h1>
@@ -262,6 +262,7 @@
           </div>
           <div class="press-wakes" id="press-wakes" aria-hidden="true"></div>
           <div class="botanical">
+            <img class="resting-bud" id="resting-bud" src="./assets/lotus-bud.svg" width="240" height="260" alt="" aria-hidden="true">
             <div class="bud-back" id="bud-back" aria-hidden="true"></div>
             <div class="petals" id="petals" role="group" aria-label="Outer petals"></div>
             <div class="heart" id="heart" aria-hidden="true">

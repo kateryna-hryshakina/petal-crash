@@ -429,6 +429,23 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   filter: grayscale(0) drop-shadow(0 2px 2px #01271f85);
   transition: filter .34s ease-out;
 }
+.resting-bud {
+  position: absolute;
+  z-index: 3;
+  inset: 50% auto auto 50%;
+  width: 44%;
+  height: auto;
+  translate: -50% -66%;
+  transform-origin: 50% 68%;
+  pointer-events: none;
+  visibility: hidden;
+}
+.game[data-phase="ready"] .resting-bud,
+.game[data-phase="opening"] .resting-bud { visibility: visible; }
+.game[data-phase="ready"] :is(.petals, .heart, .water-contact),
+.game:is([data-phase="ready"], [data-phase="opening"]) .flower-3d { visibility: hidden; }
+.game[data-phase="opening"] .botanical :is(.petal-art, .corolla, .inner-petals, .stamens) { visibility: visible; }
+.game[data-phase="ready"] #action:enabled { filter: drop-shadow(0 0 9px #e4ba5860); }
 .water-contact {
   z-index: 0;
   pointer-events: none;
@@ -1003,6 +1020,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .pond[data-motion="paused"] .pond-light { animation-play-state: paused; }
   .flower-float { animation: pond-float 8s ease-in-out infinite; }
   .petal-slot { animation: petal-sway var(--sway-cycle) ease-in-out var(--sway-delay) infinite; }
+  .game[data-phase="opening"] .resting-bud { animation: resting-bud-open .92s ease-in-out both; }
+  .game[data-phase="opening"] .petal-art {
+    animation: unfold-outer-petal .70s calc(.04s + .23 * var(--round-pull-delay)) cubic-bezier(.28,.04,.27,1) both;
+  }
+  .game[data-phase="opening"] .heart { animation: reveal-flower-heart .60s .25s ease-out both; }
+  .game[data-phase="opening"] .water-contact { animation: reveal-result .72s .19s ease-out both; }
   .game[data-phase="playing"] .petal:enabled + .petal-art {
     animation: round-petal-pull .40s var(--round-pull-delay) ease-in-out both;
   }
@@ -1291,6 +1314,23 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 @keyframes petal-contour-glow {
   0%, 100% { opacity: .1; }
   50% { opacity: .4; }
+}
+@keyframes resting-bud-open {
+  0% { opacity: 1; transform: none; }
+  30% { opacity: .92; transform: scale(1.13, .89); }
+  73%, 100% { opacity: 0; transform: scale(1.29, .62); }
+}
+@keyframes unfold-outer-petal {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--axis)) scale(.47, .12) rotate(calc(-1 * var(--axis)));
+  }
+  30% { opacity: .76; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes reveal-flower-heart {
+  0% { opacity: 0; scale: .68; }
+  100% { opacity: 1; scale: 1; }
 }
 @keyframes round-petal-pull {
   0% {

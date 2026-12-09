@@ -81,6 +81,7 @@ const plusStake = byId('more');
 const balanceValue = byId('balance');
 const stakeValue = byId('stake');
 const flower = byId('flower');
+const restingBud = byId('resting-bud');
 const flowerFloat = flower.querySelector('.flower-float');
 const coinIcon = document.querySelector('.balance .coin');
 const sound = byId('sound');
@@ -296,7 +297,8 @@ function render() {
   const previousPhase = game.dataset.phase;
   const count = round?.safe.size ?? 0;
   const active = phase === 'playing';
-  const refill = !active && state.balance < unit;
+  const opening = phase === 'opening';
+  const refill = !active && !opening && state.balance < unit;
   const phaseChanged = previousPhase !== phase;
   const progressChanged = count !== renderedCount;
   setText(balanceValue, credits(state.balance));
@@ -321,12 +323,12 @@ function render() {
     action.dataset.cash = active;
   }
   game.toggleAttribute('data-petal-hint', active && !state.hasPickedPetal);
-  minusStake.disabled = active || state.stakeIndex === 0;
-  plusStake.disabled = active || state.stakeIndex === stakes.length - 1;
+  minusStake.disabled = active || opening || state.stakeIndex === 0;
+  plusStake.disabled = active || opening || state.stakeIndex === stakes.length - 1;
   setText(actionLabel, active ? 'Cash Out' : refill ? 'Refill Credits' : 'Play');
   actionDetail.hidden = !active || count === 0;
   if (active && count) setText(actionDetail, credits(payout(round)));
-  action.disabled = active ? count === 0 : !refill && stake() > state.balance;
+  action.disabled = opening || (active ? count === 0 : !refill && stake() > state.balance);
   if (phaseChanged || progressChanged) {
     setText(multiplierValue, numberFormat.format(phase === 'lost' ? 0 : factor(count)));
   }
@@ -687,7 +689,8 @@ function pluck(index, event) {
   }
 }
 
-action.addEventListener('click', event => {
+action.addEventListener('click', async event => {
+  if (state.phase === 'opening') return;
   if (state.phase === 'lost') stopWindCue(.08);
   if (state.phase === 'lost' && lossStyle === 'ink') stopRoundSound();
   if (state.phase === 'playing') {
@@ -700,11 +703,19 @@ action.addEventListener('click', event => {
     status.textContent = 'Demo credits refilled';
   } else {
     if (stake() > state.balance) return;
+    const openBud = state.phase === 'ready' && !reducedMotion.matches;
     rewardParticles.replaceChildren();
     pressWakes.replaceChildren();
     state.balance -= stake();
     const trap = crypto.getRandomValues(new Uint8Array(1))[0] % petals.length;
     state.round = { stake: stake(), trap, safe: new Set() };
+    if (openBud) {
+      state.phase = 'opening';
+      status.textContent = 'The flower is opening…';
+      render();
+      const unfolding = restingBud.getAnimations().find(animation => animation.animationName === 'resting-bud-open');
+      if (unfolding) await unfolding.finished.catch(() => {});
+    }
     state.phase = 'playing';
     status.textContent = 'Choose an outer petal';
     play([[290, 480, 0, 0.2]]);
@@ -714,7 +725,7 @@ action.addEventListener('click', event => {
 });
 
 function changeStake(step) {
-  if (state.phase === 'playing') return;
+  if (state.phase === 'playing' || state.phase === 'opening') return;
   state.stakeIndex = Math.max(0, Math.min(stakes.length - 1, state.stakeIndex + step));
   if (state.balance >= unit) {
     if (stake() > state.balance) status.textContent = 'Lower your stake to start a round';
@@ -744,6 +755,7 @@ async function showLoadingScreen(inkReady) {
       pondReadyAt = performance.now();
     }),
     flower.decode(),
+    restingBud.decode(),
     coinIcon.decode(),
   ];
   if (inkReady) assets.push(inkReady);
