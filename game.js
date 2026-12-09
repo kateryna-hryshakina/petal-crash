@@ -806,7 +806,7 @@ if (lossStyle === 'quiet') {
 }
 render();
 const inkReady = lossStyle === 'ink' && !reducedMotion.matches
-  ? import('./flower-ink.mjs?v=compact-center-2').then(({ mountInkLoss }) => mountInkLoss({
+  ? import('./flower-ink.mjs?v=ink-dissolve').then(({ mountInkLoss }) => mountInkLoss({
     game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion, compactDevice,
   })).catch(error => {
     console.warn('Ink animation unavailable.', error);
@@ -826,7 +826,7 @@ if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.m
   });
 }
 void showLoadingScreen(inkReady).then(() => {
-  void import('./pond-motion.mjs?v=small-lily-pads').then(({ mountPondMotion }) => {
+  void import('./pond-motion.mjs?v=ink-dissolve').then(({ mountPondMotion }) => {
     mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean', compactDevice });
     showPondResult(state.phase);
   }).catch(() => {

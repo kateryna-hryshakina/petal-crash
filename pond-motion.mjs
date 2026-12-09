@@ -266,7 +266,7 @@ const compactReflections = `
       float water = smoothstep(.06, .90, vOpenWater) * (1.0 - foliage(color));
       float radius = length(offset);
       float pool = (1.0 - smoothstep(.24, .58, radius)) * smoothstep(.035, .16, radius);
-      vec3 light = uRoundWater.w < 0.0 ? vec3(.48, .19, .72) : vec3(1.0, .70, .21);
+      vec3 light = vec3(1.0, .70, .21);
       float bend = sin(offset.x * 29.0 + offset.y * 15.0 + age);
       float crest = smoothstep(.62, .99, sin(123.0 * offset.y + 8.0 * offset.x + 2.3 * bend - age));
       float glint = .33 + .67 * smoothstep(-.4, .92, cos(offset.x * 43.0 - offset.y * 25.0 + age));
@@ -298,7 +298,7 @@ const fragmentSource = (useWaves, surface, compact) => `
     color *= 1.0 + .024 * caustics * vShimmer;
     color += vec3(.018, .042, .036) * dot(vGustSlope, vec2(.44, -.75)) * (.35 + .65 * caustics);
     if (uRoundWater.w != 0.0 && vOpenWater > .04) {
-      ${compact ? compactReflections : `
+      ${compact ? `if (uRoundWater.w > 0.0) { ${compactReflections} } else {` : ''}
       vec2 offset = (vUV - uRoundWater.xy) * vec2(1.42, 1.0);
       float age = uRoundWater.z;
       float strength = abs(uRoundWater.w);
@@ -340,7 +340,7 @@ const fragmentSource = (useWaves, surface, compact) => `
           * (crests * (.21 + .79 * glints + .32 * caustics)
             + halos * (.037 + .15 * glints) + swell * (.016 + .077 * caustics));
       }
-      `}
+      ${compact ? '}' : ''}
     }
     ${useWaves ? `
       vec3 normal = normalize(vec3(clamp(vSlope, -.4, .4) * 5.0, 1.0));

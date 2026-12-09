@@ -304,21 +304,11 @@ function drawPiece(ctx, buffers, piece, slot, index, track, input, center, time,
   ctx.transform(a, b, c, d, tx, ty);
   const shear = compact ? 0 : .009 * ramp(time, 1.18, 1.68) * Math.sin(time * 6 + index);
   ctx.transform(1, 0, shear, 1, -center[0] - shear * center[1], -center[1]);
-  if (compact) {
-    const pulse = index === input.index ? .33 * ramp(time, 0, .10) * (1 - ramp(time, .10, .22)) : 0;
-    const tint = Math.max(pulse, clamp((1 - slot.redMultiplier) * 4));
-    if (tint < .995) ctx.drawImage(piece.textures[0], x, y, width, height);
-    if (tint > .005) {
-      ctx.globalAlpha = tint * slot.opacity;
-      ctx.drawImage(piece.textures[2], x, y, width, height);
-    }
-  } else {
-    const [start, end] = spreadTiming(track);
-    const { layer, ink, mask, brush } = buffers;
-    const source = composePiece(layer, ink, mask, piece, slot, index, input, center, time, start, end, brush);
-    const composited = source === layer.canvas;
-    ctx.drawImage(source, 0, 0, composited ? width : source.width, composited ? height : source.height, x, y, width, height);
-  }
+  const [start, end] = spreadTiming(track);
+  const { layer, ink, mask, brush } = buffers;
+  const source = composePiece(layer, ink, mask, piece, slot, index, input, center, time, start, end, brush);
+  const composited = source === layer.canvas;
+  ctx.drawImage(source, 0, 0, composited ? width : source.width, composited ? height : source.height, x, y, width, height);
   ctx.restore();
 }
 
@@ -371,7 +361,7 @@ export async function mountInkLoss({
     ctx.setTransform(scale, 0, 0, scale, (canvas.width - flowerFrame.width * scale) / 2 - flowerFrame.left * scale,
       (canvas.height - flowerFrame.height * scale) / 2 - flowerFrame.top * scale);
     const compact = compactDevice.matches;
-    if (!compact) buffers ??= {
+    buffers ??= {
       layer: surface(scratchWidth, scratchHeight),
       ink: surface(scratchWidth, scratchHeight),
       mask: surface(scratchWidth, scratchHeight),
