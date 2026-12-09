@@ -338,7 +338,7 @@ function render() {
     const torn = round?.safe.has(i) ?? false;
     petal.disabled = !active || torn;
     petal.classList.toggle('torn', torn);
-    petal.classList.toggle('is-trap', (lossStyle === 'quiet' || lossStyle === 'impact') && phase === 'lost' && round.trap === i);
+    petal.classList.toggle('is-trap', (lossStyle === 'quiet' || lossStyle === 'impact' || lossStyle === 'ink') && phase === 'lost' && round.trap === i);
     if (foldsOnLoss) budPetals[i].hidden = phase !== 'lost' || torn;
     reflections[i].classList.toggle('is-clear', torn);
   });
@@ -714,7 +714,7 @@ function changeStake(step) {
   render();
 }
 
-async function showLoadingScreen() {
+async function showLoadingScreen(inkReady) {
   const screen = byId('loading-screen');
   const logo = byId('loading-logo');
   const track = byId('loading-progress');
@@ -737,6 +737,7 @@ async function showLoadingScreen() {
     flower.decode(),
     coinIcon.decode(),
   ];
+  if (inkReady) assets.push(inkReady);
   const setProgress = progress => {
     track.style.setProperty('--load-progress', progress);
     track.setAttribute('aria-valuenow', Math.round(progress * 100));
@@ -804,13 +805,13 @@ if (lossStyle === 'quiet') {
   });
 }
 render();
-if (lossStyle === 'ink') {
-  void import('./flower-ink.mjs?v=compact-center-2').then(({ mountInkLoss }) => mountInkLoss({
+const inkReady = lossStyle === 'ink' && !reducedMotion.matches
+  ? import('./flower-ink.mjs?v=compact-center-2').then(({ mountInkLoss }) => mountInkLoss({
     game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion, compactDevice,
   })).catch(error => {
     console.warn('Ink animation unavailable.', error);
-  });
-}
+  })
+  : null;
 if (lossStyle === 'wind') {
   void import('./flower-wind.mjs?v=wind-loss-audio').then(({ mountWindLoss }) => mountWindLoss({
     game, pond, petals, directions, flowerFrame, flowerArtwork, reducedMotion,
@@ -824,7 +825,7 @@ if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.m
     // The existing toad sprite still handles the loss scene if 3D can't start.
   });
 }
-void showLoadingScreen().then(() => {
+void showLoadingScreen(inkReady).then(() => {
   void import('./pond-motion.mjs?v=small-lily-pads').then(({ mountPondMotion }) => {
     mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean', compactDevice });
     showPondResult(state.phase);

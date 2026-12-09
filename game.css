@@ -906,7 +906,15 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .game[data-phase="lost"][data-loss-style="ink"] :is(.press-wakes, .reward-particles) { visibility: hidden; }
   .game[data-phase="lost"][data-ink-rig] :is(.flower-float, .petal-slot, .flower-waterline),
   .game[data-phase="won"] .petal-slot { animation-play-state: paused; }
-  .game[data-phase="lost"][data-loss-style="ink"]:not([data-ink-rig]) .flower-float { animation: quiet-flower-sink 1.35s both; }
+  .game[data-phase="lost"][data-loss-style="ink"]:not([data-ink-rig]) .flower-float {
+    animation: ink-flower-fade 1.9s ease-in-out both;
+  }
+  .game[data-phase="lost"][data-loss-style="ink"]:not([data-ink-rig]) .botanical {
+    animation: ink-flower-tint 1s .18s ease-in-out both;
+  }
+  .game[data-phase="lost"][data-loss-style="ink"]:not([data-ink-rig]) .petal.is-trap + .petal-art {
+    animation: ink-flower-tint .45s ease-out both;
+  }
   .game[data-phase="lost"][data-loss-style="ink"] .water-contact { animation: impact-contact .69s .82s both; }
   .game[data-phase="lost"][data-loss-style="impact"] .water-contact { animation: impact-contact .52s .21s both; }
   .game[data-phase="lost"][data-loss-style="impact"] .petal:not(.torn) + .petal-art {
@@ -1130,6 +1138,14 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 @keyframes win-water-shimmer {
   from { opacity: .57; transform: translateX(-.45%) scaleX(.985); }
   to { opacity: .95; transform: translateX(.45%) scaleX(1.015); }
+}
+@keyframes ink-flower-tint {
+  0% { filter: none; }
+  100% { filter: sepia(1) saturate(1.9) hue-rotate(222deg) brightness(.64); }
+}
+@keyframes ink-flower-fade {
+  0%, 44% { opacity: 1; }
+  100% { opacity: 0; scale: .96; }
 }
 @keyframes quiet-flower-sink {
   0% { transform: var(--quiet-start, none); opacity: 1; }
