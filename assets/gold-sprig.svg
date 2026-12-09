@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="62" height="27" viewBox="0 0 62 27">
+  <defs>
+    <linearGradient id="leaf" x2="0" y2="1">
+      <stop stop-color="#fff0a8"/>
+      <stop offset=".45" stop-color="#dfb458"/>
+      <stop offset="1" stop-color="#926126"/>
+    </linearGradient>
+    <linearGradient id="stem">
+      <stop stop-color="#b27c31"/>
+      <stop offset=".55" stop-color="#f5ce76"/>
+      <stop offset="1" stop-color="#ffe6a1"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="url(#stem)" stroke-linecap="round" stroke-width="1.6"
+    d="M60 19C47 21 35 19 25 14C19 11 13 9 6 10M42 19Q35 13 31 7M35 17Q27 19 21 23"/>
+  <g fill="url(#leaf)" stroke="#e0ae57" stroke-width=".5">
+    <path d="M26 14C16 5 7 6 2 9C9 11 12 17 26 14Z"/>
+    <path d="M41 18C40 9 35 5 25 2C30 12 33 16 41 18Z"/>
+    <path d="M34 17C22 16 21 23 15 25C25 26 30 22 34 17Z"/>
+  </g>
+  <path fill="none" stroke="#fff0b5" stroke-opacity=".68" stroke-width=".6" stroke-linecap="round"
+    d="M5 9Q15 9 24 13M27 4Q35 9 39 16M18 24Q24 22 31 18"/>
+</svg>
