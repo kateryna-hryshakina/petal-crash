@@ -248,12 +248,15 @@ if (lossStyle === 'cracked' || lossStyle === 'bud') {
   addCrack([[63, 122], [50, 116], [42, 126], [28, 125]], .51, true);
   addCrack([[44, 78], [36, 91], [21, 92], [14, 103]], .48, true);
 }
-for (const step of [0, 2, 4, safeCount]) {
+const milestoneSteps = [0, 2, 4, safeCount];
+const milestones = milestoneSteps.map((step, index) => {
   const marker = document.createElement('span');
-  marker.style.setProperty('--at', 100 * step / safeCount + '%');
+  marker.className = 'trail-marker';
+  marker.style.setProperty('--at', 100 * index / (milestoneSteps.length - 1) + '%');
   marker.textContent = numberFormat.format(factor(step)) + '×';
-  byId('trail-labels').append(marker);
-}
+  byId('trail-track').append(marker);
+  return marker;
+});
 
 const percentFormat = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
 const oddsMultiplierFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -331,7 +334,15 @@ function render() {
   if (progressChanged) {
     trail.setAttribute('aria-valuenow', count);
     trail.setAttribute('aria-valuetext', count + ' of ' + safeCount);
-    trail.style.setProperty('--progress', 100 * count / safeCount + '%');
+    const next = milestoneSteps.findIndex(step => step > count);
+    const reached = (next < 0 ? milestoneSteps.length : next) - 1;
+    const partial = next < 0 ? 0 :
+      (count - milestoneSteps[reached]) / (milestoneSteps[next] - milestoneSteps[reached]);
+    trail.style.setProperty('--progress', 100 * (reached + partial) / (milestoneSteps.length - 1) + '%');
+    milestones.forEach((marker, index) => {
+      marker.toggleAttribute('data-open', index <= reached);
+      marker.toggleAttribute('data-current', index === reached);
+    });
   }
   if (!phaseChanged && !progressChanged && round === renderedRound) return;
   petals.forEach((petal, i) => {

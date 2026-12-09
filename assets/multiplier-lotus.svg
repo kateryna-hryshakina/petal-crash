@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="44" viewBox="0 0 64 44">
+  <view id="open" viewBox="0 48 64 44"/>
+  <defs>
+    <linearGradient id="rose" x2="0" y2="1">
+      <stop stop-color="#fff2c9"/>
+      <stop offset=".35" stop-color="#ffa8b7"/>
+      <stop offset=".76" stop-color="#e85f8b"/>
+      <stop offset="1" stop-color="#a4325d"/>
+    </linearGradient>
+    <linearGradient id="blush" x2="0" y2="1">
+      <stop stop-color="#fff5d7"/>
+      <stop offset=".38" stop-color="#ffc3c1"/>
+      <stop offset="1" stop-color="#e45b80"/>
+    </linearGradient>
+    <linearGradient id="green" x2=".7" y2=".9">
+      <stop stop-color="#e9df85"/>
+      <stop offset=".53" stop-color="#aeb04c"/>
+      <stop offset="1" stop-color="#506a28"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff2ae"/>
+      <stop offset="1" stop-color="#d78520"/>
+    </linearGradient>
+    <path id="stem" d="M32 32Q30 37 32 41" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+  </defs>
+  <use href="#stem"/>
+  <path d="M32 3C36 10 42 17 41 24C41 33 37 36 32 37C27 36 23 32 23 24C22 17 28 10 32 3Z" fill="url(#rose)" stroke="#ffc6aa" stroke-width=".8"/>
+  <path d="M32 37C21 35 18 28 22 18C27 21 31 27 32 37Z" fill="url(#green)" stroke="#ccbd61" stroke-width=".7"/>
+  <path d="M32 37C43 34 46 25 41 16C35 21 32 28 32 37Z" fill="url(#green)" stroke="#ccbd61" stroke-width=".7"/>
+  <path d="M32 37C26 31 27 23 32 17C37 23 38 31 32 37Z" fill="url(#green)" stroke="#e1ca73" stroke-width=".65"/>
+  <g transform="translate(0 48)" stroke-linejoin="round">
+    <use href="#stem"/>
+    <g fill="url(#rose)" stroke="#ffe1b1" stroke-width=".85">
+      <path d="M32 38C18 40 8 34 3 23C15 24 25 26 32 38Z"/>
+      <path d="M32 38C46 40 56 34 61 23C49 24 39 26 32 38Z"/>
+      <path d="M32 38C18 35 12 23 13 12C22 16 30 22 32 38Z"/>
+      <path d="M32 38C46 35 52 23 51 12C42 16 34 22 32 38Z"/>
+      <path d="M32 38C21 32 21 17 32 5C43 17 43 32 32 38Z"/>
+    </g>
+    <g fill="url(#blush)" stroke="#ffe4bc" stroke-width=".7">
+      <path d="M32 39C17 39 12 30 10 23C20 23 30 30 32 39Z"/>
+      <path d="M32 39C47 39 52 30 54 23C44 23 34 30 32 39Z"/>
+      <path d="M32 39C22 38 18 27 21 20C27 22 33 28 32 39Z"/>
+      <path d="M32 39C42 38 46 27 43 20C37 22 31 28 32 39Z"/>
+    </g>
+    <path d="M32 39C26 36 26 29 32 23C38 29 38 36 32 39Z" fill="url(#gold)" stroke="#ffe4aa" stroke-width=".7"/>
+  </g>
+</svg>

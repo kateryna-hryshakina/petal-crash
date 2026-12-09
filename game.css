@@ -229,13 +229,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   height: auto;
   filter: drop-shadow(0 4px 5px #001612c9);
 }
-.multiplier-gauge { min-width: 0; }
-.multiplier-readout {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px;
-  margin-bottom: 5px;
+.multiplier-gauge {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 1.1vw, 16px);
+  min-width: 0;
 }
 #multiplier-label {
   display: block;
@@ -251,7 +250,10 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   font-weight: 400;
 }
 .multiplier {
-  flex: none;
+  justify-self: end;
+  white-space: nowrap;
+  padding-inline-start: clamp(7px, 1vw, 12px);
+  border-inline-start: 1px solid #b89457a3;
   font-size: clamp(1.32rem, 2.42vw, 1.86rem);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -263,47 +265,79 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .multiplier-sign { font-size: .77em; margin-left: .07em; }
 .game[data-phase="lost"] .multiplier { color: #ffaaa1; }
 .trail {
+  --flower-size: clamp(39px, 4.5vw, 55px);
+  --trail-inset: 24px;
   --progress: 0%;
   position: relative;
-  z-index: 0;
-  height: 12px;
-  overflow: hidden;
-  border: 1px solid #c6a063ba;
-  border-radius: 3px;
-  background: #031c1a;
-  box-shadow: inset 0 2px 4px #011411, 0 1px #b5d8b135;
+  height: 59px;
+  min-width: 0;
 }
-.trail::after {
+.trail-track {
+  position: absolute;
+  inset: 0 var(--trail-inset);
+}
+.trail-track::before, .trail-track::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background-image: linear-gradient(to right, transparent calc(100% - 1px), #ccad7480 0);
-  background-size: calc(100% / 7) 100%;
-  pointer-events: none;
+  width: var(--trail-inset);
+  height: 14px;
+  top: 29px;
+  background: url("./assets/gold-sprig.svg") right center / contain no-repeat;
+  opacity: .86;
 }
-.trail-fill {
+.trail-track::before { right: 100%; }
+.trail-track::after { left: 100%; scale: -1 1; }
+.trail-vine {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: max(6px, var(--progress));
-  border-radius: 2px;
-  background: linear-gradient(180deg, #fff3b0, #efc466 58%, #cc8c30);
-  box-shadow: 0 0 8px #f6cb7275;
-  transition: width .34s cubic-bezier(.2,.65,.23,1);
+  top: 29px;
+  display: block;
+  width: 100%;
+  height: 14px;
+  fill: none;
+  overflow: visible;
 }
-.trail-labels {
-  position: relative;
-  margin-top: 5px;
-  height: 1.2em;
-  color: #a8cbbc;
+.trail-vine use { vector-effect: non-scaling-stroke; }
+.trail-vine-base { stroke: #ab813d; stroke-width: 2px; }
+.trail-vine-lit {
+  stroke: #ffdc82;
+  stroke-width: 2px;
+  clip-path: inset(0 calc(100% - var(--progress)) 0 0);
+  transition: clip-path .34s cubic-bezier(.2,.65,.23,1);
+}
+.trail-marker {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: var(--at);
+  transform: translateX(-50%);
+  color: #d9c69c;
   font-size: .84rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   white-space: nowrap;
 }
-.trail-labels span { position: absolute; left: var(--at); transform: translateX(-50%); }
-.trail-labels span:first-child { transform: none; }
-.trail-labels span:last-child { transform: translateX(-100%); }
+.trail-marker::before, .trail-marker::after {
+  content: "";
+  position: absolute;
+  width: var(--flower-size);
+  aspect-ratio: 64 / 44;
+  inset-inline-start: 50%;
+  inset-block-end: calc(100% + 4px);
+  translate: -50% 0;
+  transform-origin: center 93%;
+  background: url("./assets/multiplier-lotus.svg") center / contain no-repeat;
+}
+.trail-marker::before { transition: opacity .25s .1s, scale .32s .1s; }
+.trail-marker::after {
+  background-image: url("./assets/multiplier-lotus.svg#open");
+  opacity: 0;
+  scale: .5 .75;
+  transition: opacity .26s .1s, scale .46s .1s cubic-bezier(.2,.7,.2,1);
+}
+.trail-marker[data-open] { color: #ffe9ac; }
+.trail-marker[data-open]::before { opacity: 0; scale: .76 1; }
+.trail-marker[data-open]::after { opacity: 1; scale: 1; }
+.trail-marker[data-current]::after { filter: drop-shadow(0 0 5px #ffab667a); }
 
 .field {
   grid-area: 2 / 1;
@@ -1625,12 +1659,17 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .multiplier-panel { width: calc(100% - 8px); padding: 6px 10px 6px 6px; gap: 8px; }
   .game-logo img { width: clamp(47px, 15.6vw, 66px); }
   .multiplier { font-size: clamp(1.16rem, 5.2vw, 1.46rem); }
-  .trail { height: 11px; }
-  .trail-labels { font-size: .74rem; }
+  .trail-marker { font-size: .74rem; }
   .console { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .console > .action { grid-column: 1 / -1; }
   .stake .step { width: 34px; }
   .action { font-size: 1.02rem; }
+}
+@media (max-width: 1020px) {
+  .multiplier-gauge { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
+  .multiplier { border-inline-start: 0; }
+  .trail { grid-area: 2 / 1 / 3 / 3; --flower-size: 42px; --trail-inset: 21px; height: 48px; }
+  .trail-vine, .trail-track::before, .trail-track::after { top: 20px; }
 }
 @media (max-width: 350px) {
   .balance { padding-inline: 3px; gap: 4px; }
@@ -1655,6 +1694,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .trail-marker::before, .trail-marker::after { transition-delay: 0s; }
   .petal:enabled:is(:hover, :focus-visible, :active) + .petal-art { transform: none; }
   .game[data-phase="lost"]:is([data-loss-style="impact"], [data-loss-style="ink"]) .round-result { animation-delay: 0s; }
   .game[data-phase="lost"][data-loss-style="bud"] :is(.petal-art, .corolla, .inner-petals, .water-contact) { opacity: 0; }
