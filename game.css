@@ -1,4 +1,13 @@
 @font-face {
+  font-family: "Lora";
+  src: url("./assets/lora.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF;
+}
+
+@font-face {
   font-family: "Berkshire Swash";
   src: url("./assets/berkshire-swash.woff2") format("woff2");
   font-style: normal;
@@ -10,8 +19,8 @@
 :root {
   color-scheme: dark;
   --ui-font: "Trebuchet MS", system-ui, sans-serif;
-  --storybook-font: "Berkshire Swash", var(--ui-font);
-  --storybook-title-font: "Berkshire Swash", Georgia, "Times New Roman", serif;
+  --storybook-font: "Lora", var(--ui-font);
+  --storybook-title-font: "Lora", Georgia, "Times New Roman", serif;
   font-family: var(--storybook-font);
   color: #fff7de;
   background: #052923;
@@ -173,7 +182,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .balance strong, .stake strong { display: block; font-variant-numeric: tabular-nums; }
 .balance strong { font-size: 1.12rem; line-height: 1.35; }
 .balance .caption { white-space: nowrap; }
-.caption { display: block; color: var(--muted); font-size: .83rem; line-height: 1.2; }
+.caption { display: block; color: #ebdcb6; font-size: .83rem; line-height: 1.2; }
 .coin {
   display: block;
   flex: none;
@@ -229,12 +238,17 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   margin-bottom: 5px;
 }
 #multiplier-label {
-  color: #c2e2ce;
-  font-size: clamp(.78rem, 1.2vw, .96rem);
-  font-weight: 800;
-  letter-spacing: .11em;
+  display: block;
+  color: #ffe4a7;
+  font-size: clamp(.98rem, 1.7vw, 1.26rem);
+  font-weight: 600;
   line-height: 1;
-  text-transform: uppercase;
+  text-shadow: 0 1px #684820;
+}
+#multiplier-label::first-letter, #action-label::first-letter {
+  font-family: "Berkshire Swash", var(--storybook-title-font);
+  font-size: 1.22em;
+  font-weight: 400;
 }
 .multiplier {
   flex: none;
@@ -600,7 +614,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 .round-result strong { font-size: clamp(1.13rem, 2.65vw, 1.54rem); }
 .round-result strong, #win-title-lettering {
   font-family: var(--storybook-title-font);
-  font-weight: 400;
+  font-weight: 700;
 }
 .round-result-amount { color: #ffb7a8; font-size: .94rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .game[data-phase="won"] .round-result {
@@ -1516,6 +1530,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
 }
 .tool:enabled:active::after, .action:enabled:active::after { opacity: .34; transition-duration: 0s; }
 .action:disabled { opacity: .68; }
+#action-label { color: #fff0bf; font-weight: 600; }
 .action span { font-size: .82rem; font-weight: 700; color: #f9e7ac; }
 .action[data-cash="true"]:enabled {
   --frame-art: url("./assets/storybook-frames.svg#amber");
@@ -1598,7 +1613,6 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   .multiplier-panel { width: calc(100% - 8px); padding: 6px 10px 6px 6px; gap: 8px; }
   .game-logo img { width: clamp(47px, 15.6vw, 66px); }
   .multiplier { font-size: clamp(1.16rem, 5.2vw, 1.46rem); }
-  #multiplier-label { letter-spacing: .065em; }
   .trail { height: 11px; }
   .trail-labels { font-size: .74rem; }
   .console { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
