@@ -806,7 +806,7 @@ if (lossStyle === 'toad' && gameOptions.get('toad') === '3d' && !reducedMotion.m
   });
 }
 void showLoadingScreen().then(() => {
-  void import('./pond-motion.mjs?v=render-audit').then(({ mountPondMotion }) => {
+  void import('./pond-motion.mjs?v=small-lily-pads').then(({ mountPondMotion }) => {
     mountPondMotion(pond, { waterMode: gameOptions.get('water') || 'ocean', compactDevice });
     showPondResult(state.phase);
   }).catch(() => {

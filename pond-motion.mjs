@@ -9,21 +9,21 @@ const gustEase = value => {
   return t * t * (3 - 2 * t);
 };
 
-// Footprints and pivots are normalized to pond-reference.png. Travel is in source pixels.
+// Footprints and pivots are normalized to each pond image. Travel is in source pixels.
 // Move the complete leaf and its contact shadow, then blend into the neighbouring water.
 const landscapeRegions = [
-  { name: 'padUpperLeft', area: [.012, .278, .134, .208], pivot: [.015, .274], travel: [7, 5], rock: 1.45, lag: .02 },
+  { name: 'padUpperLeft', area: [.0088, .278, .0978, .1518], pivot: [.011, .2751], travel: [7, 5], rock: 1.45, lag: .02 },
   { name: 'padSmallLeft', area: [.086, .590, .065, .084], travel: [8.5, 6.8], rock: 2.55, lag: .035 },
-  { name: 'padLowerLeft', area: [.015, .917, .165, .224], pivot: [.028, .908], travel: [6.5, 4.8], rock: 1.4, lag: .08 },
-  { name: 'padUpperRight', area: [.921, .266, .111, .152], travel: [7.6, 5.6], rock: 1.75, lag: .055 },
-  { name: 'padLowerRight', area: [.992, .782, .178, .252], travel: [6.3, 5], rock: 1.35, lag: .10 },
+  { name: 'padLowerLeft', area: [.0109, .9394, .1205, .1635], pivot: [.0204, .9328], travel: [6.5, 4.8], rock: 1.4, lag: .08 },
+  { name: 'padUpperRight', area: [.9415, .266, .0821, .1125], travel: [7.6, 5.6], rock: 1.75, lag: .055 },
+  { name: 'padLowerRight', area: [.9942, .843, .1282, .1814], travel: [6.3, 5], rock: 1.35, lag: .10 },
   { name: 'waterWest', area: [.32, .29, .29, .32], travel: [2.8, 2.1], water: true },
   { name: 'waterEast', area: [.69, .45, .31, .39], travel: [2.5, 2.6], water: true },
   { name: 'waterSouth', area: [.47, .80, .37, .32], travel: [2.3, 1.9], water: true },
 ];
 const portraitAreas = [
-  [.022, .170, .235, .126], [.153, .502, .107, .048], [.027, .951, .289, .136],
-  [.861, .162, .195, .092], [.989, .868, .311, .153],
+  [.0161, .170, .1715, .092], [.153, .502, .0909, .0408], [.0197, .9642, .211, .0993],
+  [.8971, .162, .1443, .0681], [.9921, .905, .2239, .1102],
   [.32, .29, .29, .32], [.69, .45, .31, .39], [.47, .80, .37, .32],
 ];
 const portraitRegions = landscapeRegions.map((region, index) => ({
@@ -690,7 +690,7 @@ export function mountPondMotion(pond, {
     try {
       const source = image.currentSrc;
       if (!rig) {
-        activeRegions = source.endsWith('/pond-portrait.webp') ? portraitRegions : landscapeRegions;
+        activeRegions = source.endsWith('/pond-portrait-small.webp') ? portraitRegions : landscapeRegions;
         rig = createPondRig(dragonBones, activeRegions);
       }
       const isNewDisplay = !display;
