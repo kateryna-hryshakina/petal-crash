@@ -96,7 +96,10 @@ const resultTitle = byId('round-result-title');
 const resultAmount = byId('round-result-amount');
 const resultMultiplier = byId('round-result-multiplier');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const flowerArtwork = './assets/flower-vector.svg?v=gold-petal-rims';
+const flowerArtwork = './assets/flower-vector.svg?v=compact-center-2';
+// Match the scale of the decorative groups in flower-vector.svg.
+const heartScale = .68;
+flower.style.setProperty('--heart-scale', heartScale);
 const numberFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const credits = amount => numberFormat.format(amount / unit);
 const stake = () => stakes[state.stakeIndex] * unit;
@@ -106,6 +109,21 @@ const directions = petalGeometry.map(({ tip: [x, y] }) => {
   const dy = y - flowerCenter[1];
   const length = Math.hypot(dx, dy);
   return [dx / length, dy / length];
+});
+// Include the newly exposed bases in the hit regions and the rendered texture crops.
+petalGeometry.forEach(({ outline }, i) => {
+  const [dx, dy] = directions[i];
+  const depth = ([x, y]) => (x - flowerCenter[0]) * dx + (y - flowerCenter[1]) * dy;
+  let rootEdge = 0;
+  let nearest = Infinity;
+  outline.forEach((point, index) => {
+    const distance = depth(point) + depth(outline[(index + 1) % outline.length]);
+    if (distance < nearest) {
+      nearest = distance;
+      rootEdge = index;
+    }
+  });
+  outline.splice(rootEdge + 1, 0, [flowerCenter[0] + 60 * dx, flowerCenter[1] + 60 * dy]);
 });
 const reflectionLayer = byId('petal-reflections');
 const reflections = directions.map(([x, y], i) => {
@@ -165,7 +183,8 @@ const petals = petalGeometry.map(({ outline }, i) => {
   byId('petals').append(slot);
   return petal;
 });
-byId('heart').style.setProperty('--heart-outline', flowerPolygon(heartOutline));
+byId('heart').style.setProperty('--heart-outline', flowerPolygon(heartOutline.map(point =>
+  point.map((coordinate, axis) => flowerCenter[axis] + (coordinate - flowerCenter[axis]) * heartScale))));
 // The inner artwork is drawn as ten petals at 36-degree intervals in the SVG.
 const innerPetals = byId('inner-petals');
 for (let i = 0; i < 10; i++) {
@@ -786,8 +805,8 @@ if (lossStyle === 'quiet') {
 }
 render();
 if (lossStyle === 'ink') {
-  void import('./flower-ink.mjs?v=render-audit').then(({ mountInkLoss }) => mountInkLoss({
-    game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion, compactDevice,
+  void import('./flower-ink.mjs?v=compact-center-2').then(({ mountInkLoss }) => mountInkLoss({
+    game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion, compactDevice,
   })).catch(error => {
     console.warn('Ink animation unavailable.', error);
   });
@@ -814,8 +833,8 @@ void showLoadingScreen().then(() => {
   });
   const flowerMode = gameOptions.get('flower');
   if (reducedMotion.matches || flowerMode === 'svg' || (flowerMode !== '3d' && compactDevice.matches)) return;
-  void import('./flower-3d.mjs?v=render-audit').then(({ mountFlower3D }) => mountFlower3D({
-    game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion,
+  void import('./flower-3d.mjs?v=compact-center-2').then(({ mountFlower3D }) => mountFlower3D({
+    game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion,
   })).catch(() => {
     // The vector flower remains visible if Pixi3D cannot start.
   });

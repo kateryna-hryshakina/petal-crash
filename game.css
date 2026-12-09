@@ -506,12 +506,12 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   pointer-events: auto;
 }
 .corolla {
-  --piece-image: url("./assets/flower-vector.svg?v=gold-petal-rims#corolla");
-  --winning-piece-image: url("./assets/flower-vector.svg?v=gold-petal-rims#win-corolla");
+  --piece-image: url("./assets/flower-vector.svg?v=compact-center-2#corolla");
+  --winning-piece-image: url("./assets/flower-vector.svg?v=compact-center-2#win-corolla");
 }
-.stamens { --piece-image: url("./assets/flower-vector.svg?v=gold-petal-rims#stamens"); }
+.stamens { --piece-image: url("./assets/flower-vector.svg?v=compact-center-2#stamens"); }
 .fractured-core {
-  --medallion-face: url("./assets/flower-vector.svg?v=gold-petal-rims#medallion-face") center / 500% 476.47% no-repeat;
+  --medallion-face: url("./assets/flower-vector.svg?v=compact-center-2#medallion-face") center / 500% 476.47% no-repeat;
   --shard-saturation: .38;
   display: none;
   position: absolute;
@@ -520,6 +520,7 @@ button:focus-visible { outline: 2px solid #fff3b7; outline-offset: 4px; }
   width: 20%;
   aspect-ratio: 1;
   translate: -50% -50%;
+  scale: var(--heart-scale);
 }
 .medallion-piece, .medallion-cracks {
   position: absolute;

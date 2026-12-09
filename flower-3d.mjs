@@ -138,7 +138,9 @@ function animationProgress(element, name) {
     ?.effect.getComputedTiming().progress ?? 0;
 }
 
-export async function mountFlower3D({ game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion }) {
+export async function mountFlower3D({
+  game, petals, reflections, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion,
+}) {
   const botanical = game.querySelector('.botanical');
   const float = botanical.parentElement;
   const canvas = document.createElement('canvas');
@@ -268,7 +270,10 @@ export async function mountFlower3D({ game, petals, reflections, petalGeometry, 
     if (!response.ok) throw new Error('Flower art could not load.');
     const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
     const [cx, cy] = flowerCenter;
-    const centerCrop = region([[cx - 236, cy - 240], [cx + 236, cy + 208]], flowerFrame, 0);
+    const centerCrop = region([
+      [cx - 236 * heartScale, cy - 240 * heartScale],
+      [cx + 236 * heartScale, cy + 208 * heartScale],
+    ], flowerFrame, 12);
     const centerIds = ['corolla', 'stamens', ...Array.from({ length: 10 }, (_, i) => 'inner-' + (i + 1))];
     const crops = petalGeometry.map(({ outline }) => region(outline, flowerFrame, 23));
     const layers = await Promise.allSettled([

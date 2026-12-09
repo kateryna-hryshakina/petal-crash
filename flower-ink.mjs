@@ -323,19 +323,20 @@ function drawPiece(ctx, buffers, piece, slot, index, track, input, center, time,
 }
 
 export async function mountInkLoss({
-  game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, reducedMotion, compactDevice,
+  game, petals, directions, petalGeometry, flowerFrame, flowerCenter, flowerArtwork, heartScale, reducedMotion, compactDevice,
 }) {
   const [db, response] = await Promise.all([loadDragonBones(), fetch(flowerArtwork)]);
   if (!response.ok) throw new Error('Ink flower art could not load.');
   const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
   const names = directions.map((_, i) => 'petal-' + (i + 1)).concat('heart');
   const [cx, cy] = flowerCenter;
+  const heartRadius = 207 * heartScale;
   const heartOutline = Array.from({ length: 24 }, (_, i) => {
     const a = i * Math.PI / 12;
-    return [cx + 207 * Math.cos(a), cy + 207 * Math.sin(a)];
+    return [cx + heartRadius * Math.cos(a), cy + heartRadius * Math.sin(a)];
   });
   const heartIds = ['corolla', 'stamens', ...Array.from({ length: 10 }, (_, i) => 'inner-' + (i + 1))];
-  const structures = [...petalGeometry, { tip: [cx, cy + 215], outline: heartOutline }];
+  const structures = [...petalGeometry, { tip: [cx, cy + heartRadius], outline: heartOutline }];
   const pieces = await Promise.all(structures.map(async ({ tip, outline }, i) => {
     const crop = cropRegion(outline, flowerFrame);
     const textures = await makeTextures(svg, i === 8 ? heartIds : [names[i]], crop);
